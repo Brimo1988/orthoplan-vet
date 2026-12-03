@@ -1,0 +1,240 @@
+"use client";
+/**
+ * Dessin des objets du plan dans le repère ÉCRAN (épaisseurs et textes constants quel que soit le
+ * zoom, jamais en miroir). Les points sont convertis par `toScreen`.
+ */
+import type { Context } from "konva/lib/Context";
+import { Circle, Group, Label, Line, Rect, Shape, Tag, Text } from "react-konva";
+import type { PlanObject, Point } from "@orthoplan/plan-schema";
+import { handlesOf } from "@/lib/workshop/geometry-handles";
+
+export const HANDLE_SIZE = 10;
+const HIT = 14;
+const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+const flat = (pts: Point[]) => pts.flatMap((p) => [p.x, p.y]);
+
+export function MeasureLabel({ at, text, color }: { at: Point; text: string; color: string }) {
+  return (
+    <Label x={at.x} y={at.y} listening={false}>
+      <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
+      <Text text={text} fill={color} fontSize={13} fontFamily={FONT} padding={4} />
+    </Label>
+  );
+}
+
+/** Arc d'angle au sommet `v`, du rayon vers `a` au rayon vers `c` (le plus court). */
+function AngleArc({
+  v,
+  a,
+  c,
+  color,
+  r = 26,
+}: {
+  v: Point;
+  a: Point;
+  c: Point;
+  color: string;
+  r?: number;
+}) {
+  return (
+    <Shape
+      listening={false}
+      stroke={color}
+      strokeWidth={1.5}
+      sceneFunc={(ctx: Context, shape) => {
+        const a1 = Math.atan2(a.y - v.y, a.x - v.x);
+        const a2 = Math.atan2(c.y - v.y, c.x - v.x);
+        let d = a2 - a1;
+        while (d <= -Math.PI) d += 2 * Math.PI;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, r, a1, a1 + d, d < 0);
+        ctx.strokeShape(shape);
+      }}
+    />
+  );
+}
+
+export function labelAnchor(o: PlanObject, s: (p: Point) => Point): Point {
+  switch (o.type) {
+    case "distance":
+    case "referenceLine": {
+      const a = s(o.a);
+      const b = s(o.b);
+      return { x: (a.x + b.x) / 2 + 8, y: (a.y + b.y) / 2 + 8 };
+    }
+    case "angle3": {
+      const v = s(o.vertex);
+      return { x: v.x + 14, y: v.y + 14 };
+    }
+    case "angle2Lines": {
+      const p = [...o.line1, ...o.line2].map(s);
+      return {
+        x: p.reduce((m, q) => m + q.x, 0) / 4 + 8,
+        y: p.reduce((m, q) => m + q.y, 0) / 4 + 8,
+      };
+    }
+    case "circle": {
+      const c = s(o.center);
+      return { x: c.x + 8, y: c.y + 8 };
+    }
+    case "area": {
+      const p = o.points.map(s);
+      return {
+        x: p.reduce((m, q) => m + q.x, 0) / p.length,
+        y: p.reduce((m, q) => m + q.y, 0) / p.length,
+      };
+    }
+    case "text":
+      return s(o.at);
+    case "osteotomy":
+      return s(o.transform.pivot);
+    case "implant":
+      return s(o.position);
+  }
+}
+
+interface ShapeProps {
+  o: PlanObject;
+  s: (p: Point) => Point;
+  zoom: number;
+  selected: boolean;
+  label: string | null;
+}
+
+/** Forme d'un objet de mesure. Les ostéotomies et implants ont leur propre rendu. */
+export function ObjectShape({ o, s, zoom, selected, label }: ShapeProps) {
+  const color = o.style.color;
+  const sw = o.style.strokeWidth + (selected ? 1 : 0);
+  const common = {
+    stroke: color,
+    strokeWidth: sw,
+    hitStrokeWidth: HIT,
+    objId: o.id,
+    shadowColor: "#000",
+    shadowBlur: selected ? 6 : 2,
+    shadowOpacity: 0.8,
+    lineCap: "round" as const,
+    lineJoin: "round" as const,
+  };
+  let body: React.ReactNode;
+  switch (o.type) {
+    case "distance": {
+      const a = s(o.a);
+      const b = s(o.b);
+      // Petites barres d'extrémité perpendiculaires.
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const n = { x: (-(b.y - a.y) / len) * 6, y: ((b.x - a.x) / len) * 6 };
+      body = (
+        <>
+          <Line points={flat([a, b])} {...common} />
+          <Line
+            points={flat([
+              { x: a.x - n.x, y: a.y - n.y },
+              { x: a.x + n.x, y: a.y + n.y },
+            ])}
+            {...common}
+          />
+          <Line
+            points={flat([
+              { x: b.x - n.x, y: b.y - n.y },
+              { x: b.x + n.x, y: b.y + n.y },
+            ])}
+            {...common}
+          />
+        </>
+      );
+      break;
+    }
+    case "referenceLine":
+      body = <Line points={flat([s(o.a), s(o.b)])} {...common} dash={[10, 6]} />;
+      break;
+    case "angle3":
+      body = (
+        <>
+          <Line points={flat([s(o.a), s(o.vertex), s(o.c)])} {...common} />
+          <AngleArc v={s(o.vertex)} a={s(o.a)} c={s(o.c)} color={color} />
+        </>
+      );
+      break;
+    case "angle2Lines":
+      body = (
+        <>
+          <Line points={flat(o.line1.map(s))} {...common} />
+          <Line points={flat(o.line2.map(s))} {...common} />
+        </>
+      );
+      break;
+    case "circle": {
+      const c = s(o.center);
+      body = (
+        <>
+          <Circle x={c.x} y={c.y} radius={o.radiusPx * zoom} {...common} />
+          <Circle x={c.x} y={c.y} radius={2} fill={color} listening={false} />
+        </>
+      );
+      break;
+    }
+    case "area":
+      body = <Line points={flat(o.points.map(s))} closed fill={`${color}22`} {...common} />;
+      break;
+    case "text": {
+      const p = s(o.at);
+      body = (
+        <Label x={p.x} y={p.y} objId={o.id}>
+          <Tag
+            fill="rgba(10,12,15,0.78)"
+            cornerRadius={3}
+            stroke={selected ? color : undefined}
+            objId={o.id}
+          />
+          <Text
+            text={o.text || "…"}
+            fill={color}
+            fontSize={15}
+            fontFamily={FONT}
+            padding={5}
+            objId={o.id}
+          />
+        </Label>
+      );
+      break;
+    }
+    default:
+      return null;
+  }
+  const showLabel = label && o.style.labelVisible && o.type !== "text";
+  return (
+    <Group>
+      {body}
+      {showLabel ? <MeasureLabel at={labelAnchor(o, s)} text={label} color={color} /> : null}
+    </Group>
+  );
+}
+
+/** Poignées carrées d'un objet sélectionné et modifiable. */
+export function Handles({ o, s }: { o: PlanObject; s: (p: Point) => Point }) {
+  return (
+    <>
+      {handlesOf(o).map((h) => {
+        const p = s(h.point);
+        return (
+          <Rect
+            key={h.key}
+            x={p.x - HANDLE_SIZE / 2}
+            y={p.y - HANDLE_SIZE / 2}
+            width={HANDLE_SIZE}
+            height={HANDLE_SIZE}
+            fill="#0A0C0F"
+            stroke="#FFFFFF"
+            strokeWidth={1.5}
+            hitStrokeWidth={HIT}
+            objId={o.id}
+            handleKey={h.key}
+          />
+        );
+      })}
+    </>
+  );
+}

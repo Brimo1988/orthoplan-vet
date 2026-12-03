@@ -203,5 +203,145 @@
     "empty": "Aucune pièce jointe (comptes rendus, bilans, photos).",
     "tooBig": "{name} dépasse 25 Mo.",
     "deleteConfirm": "Supprimer cette pièce jointe ?"
+  },
+  "workshop": {
+    "title": "Atelier de planification",
+    "loading": "Ouverture de l'atelier…",
+    "notFound": "Radiographie introuvable.",
+    "imageError": "Impossible d'afficher l'image.",
+    "loadError": "Le plan enregistré est illisible.",
+    "backToCase": "Retour au cas",
+    "layerNames": {
+      "measures": "Mesures",
+      "osteotomy": "Ostéotomie",
+      "implants": "Implants"
+    },
+    "tools": {
+      "select": "Sélection",
+      "pan": "Déplacer la vue",
+      "calibrate": "Calibration",
+      "distance": "Distance",
+      "angle3": "Angle à 3 points",
+      "angle2Lines": "Angle entre deux droites",
+      "circle": "Cercle (3 points)",
+      "area": "Aire (polygone)",
+      "referenceLine": "Ligne de référence",
+      "text": "Texte"
+    },
+    "toolHints": {
+      "select": "Cliquez un objet pour le sélectionner ; glissez ses poignées pour le modifier.",
+      "pan": "Glissez pour déplacer la vue.",
+      "calibrate": "Tracez un segment sur l'objet de taille connue (bille, règle).",
+      "distance": "Cliquez les deux extrémités.",
+      "angle3": "Cliquez un point, le sommet, puis le second point.",
+      "angle2Lines": "Tracez la première droite (2 clics), puis la seconde (2 clics).",
+      "circle": "Cliquez trois points du contour.",
+      "area": "Cliquez les sommets ; Entrée, double-clic ou clic sur le premier sommet pour terminer.",
+      "referenceLine": "Cliquez les deux points de la ligne.",
+      "text": "Cliquez où placer le texte."
+    },
+    "types": {
+      "distance": "Distance",
+      "referenceLine": "Ligne de référence",
+      "angle3": "Angle",
+      "angle2Lines": "Angle entre droites",
+      "circle": "Cercle",
+      "area": "Aire",
+      "text": "Texte",
+      "osteotomy": "Ostéotomie",
+      "implant": "Implant"
+    },
+    "values": {
+      "length": "Longueur",
+      "angle": "Angle",
+      "diameter": "Diamètre",
+      "radius": "Rayon",
+      "area": "Aire",
+      "perimeter": "Périmètre",
+      "orientation": "Orientation"
+    },
+    "undo": "Annuler (Ctrl+Z)",
+    "redo": "Rétablir (Ctrl+Maj+Z)",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster à l'écran (0)",
+    "panel": "Panneau latéral",
+    "shortcuts": "Raccourcis clavier (?)",
+    "save": {
+      "saved": "Enregistré",
+      "saving": "Enregistrement…",
+      "dirty": "Modifications non enregistrées",
+      "error": "Échec de l'enregistrement",
+      "local": "Enregistré sur cet appareil"
+    },
+    "calibration": {
+      "title": "Calibration",
+      "none": "Non calibré : mesures en pixels",
+      "value": "{mmPerPx} mm/px",
+      "known": "Longueur réelle de l'objet (mm)",
+      "presets": "Valeurs usuelles",
+      "apply": "Appliquer",
+      "redo": "Recalibrer",
+      "remove": "Retirer la calibration",
+      "drawn": "Segment tracé : {px} px",
+      "help": "La calibration n'est exacte qu'au plan de l'objet de référence : placez-le à la hauteur de l'os.",
+      "invalid": "Saisissez une longueur positive."
+    },
+    "tabs": {
+      "objects": "Objets",
+      "layers": "Calques",
+      "image": "Image"
+    },
+    "objects": {
+      "empty": "Aucun objet. Choisissez un outil à gauche pour mesurer.",
+      "label": "Étiquette",
+      "color": "Couleur",
+      "layer": "Calque",
+      "showLabel": "Afficher la mesure",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "lock": "Verrouiller",
+      "unlock": "Déverrouiller",
+      "delete": "Supprimer (Suppr)",
+      "locked": "Verrouillé"
+    },
+    "layers": {
+      "add": "Nouveau calque",
+      "newName": "Calque {n}",
+      "active": "Calque actif pour les nouveaux objets",
+      "rename": "Nom du calque",
+      "delete": "Supprimer le calque et ses objets",
+      "deleteConfirm": "Supprimer le calque « {name} » et ses {count} objet(s) ?",
+      "count": "{count, plural, =0 {aucun objet} one {# objet} other {# objets}}"
+    },
+    "image": {
+      "brightness": "Luminosité",
+      "contrast": "Contraste",
+      "invert": "Inverser (I)",
+      "rotateLeft": "Rotation −90°",
+      "rotateRight": "Rotation +90°",
+      "flipH": "Miroir horizontal",
+      "flipV": "Miroir vertical",
+      "reset": "Réinitialiser l'image",
+      "orientation": "Orientation du patient",
+      "laterality": "Latéralité",
+      "view": "Incidence",
+      "lateralities": {
+        "left": "Gauche",
+        "right": "Droite",
+        "bilateral": "Bilatéral",
+        "unknown": "Non précisée"
+      }
+    },
+    "textPrompt": "Texte de l'annotation",
+    "degenerate": "Points trop proches ou alignés : recommencez.",
+    "help": {
+      "title": "Raccourcis",
+      "tools": "Outils : V sélection, H vue, K calibration, D distance, A angle, L deux droites, O cercle, P aire, R référence, T texte",
+      "edit": "Ctrl+Z annuler, Ctrl+Maj+Z rétablir, Suppr supprimer, flèches déplacer (Maj ×10), Échap annuler le tracé",
+      "view": "Molette ou pincement : zoom ; Espace + glisser ou deux doigts : déplacer ; 0 ajuster ; I inverser",
+      "save": "Ctrl+S enregistrer maintenant (enregistrement automatique sinon)"
+    },
+    "offline": "Hors ligne : l'atelier continue de fonctionner."
   }
 }

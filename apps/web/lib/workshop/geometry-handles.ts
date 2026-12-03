@@ -1,0 +1,183 @@
+/**
+ * Poignées d'édition des objets du plan : chaque point modifiable a une clé stable
+ * (« a », « vertex », « line1.0 », « points.3 », « radius »…).
+ * Tout est exprimé en pixels de l'image originale.
+ */
+import type { PlanObject, Point } from "@orthoplan/plan-schema";
+
+export interface Handle {
+  key: string;
+  point: Point;
+}
+
+const idx = (key: string, prefix: string): number | null => {
+  if (!key.startsWith(prefix)) return null;
+  const n = Number(key.slice(prefix.length));
+  return Number.isInteger(n) && n >= 0 ? n : null;
+};
+
+/** Liste des poignées d'un objet (vide pour un objet sans géométrie éditable ici). */
+export function handlesOf(o: PlanObject): Handle[] {
+  switch (o.type) {
+    case "distance":
+    case "referenceLine":
+      return [
+        { key: "a", point: o.a },
+        { key: "b", point: o.b },
+      ];
+    case "angle3":
+      return [
+        { key: "a", point: o.a },
+        { key: "vertex", point: o.vertex },
+        { key: "c", point: o.c },
+      ];
+    case "angle2Lines":
+      return [
+        { key: "line1.0", point: o.line1[0] },
+        { key: "line1.1", point: o.line1[1] },
+        { key: "line2.0", point: o.line2[0] },
+        { key: "line2.1", point: o.line2[1] },
+      ];
+    case "circle":
+      return [
+        { key: "center", point: o.center },
+        { key: "radius", point: { x: o.center.x + o.radiusPx, y: o.center.y } },
+      ];
+    case "area":
+      return o.points.map((p, i) => ({ key: `points.${i}`, point: p }));
+    case "text":
+      return [{ key: "at", point: o.at }];
+    case "osteotomy": {
+      const pivot = { key: "pivot", point: o.transform.pivot };
+      const cut = o.cut;
+      if (cut.kind === "polygon")
+        return [...cut.points.map((p, i) => ({ key: `cut.points.${i}`, point: p })), pivot];
+      if (cut.kind === "line")
+        return [{ key: "cut.a", point: cut.a }, { key: "cut.b", point: cut.b }, pivot];
+      return [{ key: "cut.center", point: cut.center }, pivot];
+    }
+    case "implant":
+      return [{ key: "position", point: o.position }];
+  }
+}
+
+/** Déplace une poignée. Retourne l'objet inchangé si la clé est inconnue. */
+export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
+  switch (o.type) {
+    case "distance":
+    case "referenceLine":
+      if (key === "a") return { ...o, a: p };
+      if (key === "b") return { ...o, b: p };
+      return o;
+    case "angle3":
+      if (key === "a" || key === "vertex" || key === "c") return { ...o, [key]: p };
+      return o;
+    case "angle2Lines": {
+      const m = /^line([12])\.([01])$/.exec(key);
+      if (!m) return o;
+      const lineKey = m[1] === "1" ? "line1" : "line2";
+      const line = [...o[lineKey]] as [Point, Point];
+      line[Number(m[2])] = p;
+      return { ...o, [lineKey]: line };
+    }
+    case "circle":
+      if (key === "center") return { ...o, center: p };
+      if (key === "radius") {
+        const r = Math.hypot(p.x - o.center.x, p.y - o.center.y);
+        return r > 0 ? { ...o, radiusPx: r } : o;
+      }
+      return o;
+    case "area": {
+      const i = idx(key, "points.");
+      if (i === null || i >= o.points.length) return o;
+      const points = o.points.slice();
+      points[i] = p;
+      return { ...o, points };
+    }
+    case "text":
+      return key === "at" ? { ...o, at: p } : o;
+    case "osteotomy": {
+      if (key === "pivot") return { ...o, transform: { ...o.transform, pivot: p } };
+      const cut = o.cut;
+      if (cut.kind === "polygon") {
+        const i = idx(key, "cut.points.");
+        if (i === null || i >= cut.points.length) return o;
+        const points = cut.points.slice();
+        points[i] = p;
+        return { ...o, cut: { ...cut, points } };
+      }
+      if (cut.kind === "line") {
+        if (key === "cut.a") return { ...o, cut: { ...cut, a: p } };
+        if (key === "cut.b") return { ...o, cut: { ...cut, b: p } };
+        return o;
+      }
+      return key === "cut.center" ? { ...o, cut: { ...cut, center: p } } : o;
+    }
+    case "implant":
+      return key === "position" ? { ...o, position: p } : o;
+  }
+}
+
+const shift = (p: Point, d: Point): Point => ({ x: p.x + d.x, y: p.y + d.y });
+
+/**
+ * Translation de tout l'objet. Pour une ostéotomie, on déplace le TRACÉ de coupe et le pivot
+ * (pas le fragment : son déplacement est `transform.translation`).
+ */
+export function translateObject(o: PlanObject, d: Point): PlanObject {
+  switch (o.type) {
+    case "distance":
+    case "referenceLine":
+      return { ...o, a: shift(o.a, d), b: shift(o.b, d) };
+    case "angle3":
+      return { ...o, a: shift(o.a, d), vertex: shift(o.vertex, d), c: shift(o.c, d) };
+    case "angle2Lines":
+      return {
+        ...o,
+        line1: [shift(o.line1[0], d), shift(o.line1[1], d)],
+        line2: [shift(o.line2[0], d), shift(o.line2[1], d)],
+      };
+    case "circle":
+      return { ...o, center: shift(o.center, d) };
+    case "area":
+      return { ...o, points: o.points.map((p) => shift(p, d)) };
+    case "text":
+      return { ...o, at: shift(o.at, d) };
+    case "osteotomy": {
+      const cut = o.cut;
+      const moved =
+        cut.kind === "polygon"
+          ? { ...cut, points: cut.points.map((p) => shift(p, d)) }
+          : cut.kind === "line"
+            ? { ...cut, a: shift(cut.a, d), b: shift(cut.b, d) }
+            : { ...cut, center: shift(cut.center, d) };
+      return {
+        ...o,
+        cut: moved,
+        transform: { ...o.transform, pivot: shift(o.transform.pivot, d) },
+      };
+    }
+    case "implant":
+      return { ...o, position: shift(o.position, d) };
+  }
+}
+
+/** Boîte englobante (pixels image) des poignées : sert au cadrage et à l'étiquette. */
+export function boundsOf(o: PlanObject): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+} {
+  const pts = handlesOf(o).map((h) => h.point);
+  if (o.type === "circle") {
+    pts.push({ x: o.center.x - o.radiusPx, y: o.center.y - o.radiusPx });
+    pts.push({ x: o.center.x + o.radiusPx, y: o.center.y + o.radiusPx });
+  }
+  return {
+    minX: Math.min(...pts.map((p) => p.x)),
+    minY: Math.min(...pts.map((p) => p.y)),
+    maxX: Math.max(...pts.map((p) => p.x)),
+    maxY: Math.max(...pts.map((p) => p.y)),
+  };
+}

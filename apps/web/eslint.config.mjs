@@ -7,4 +7,5 @@ export default [
   { ignores: ["next-env.d.ts"] },
   reactHooks.configs.flat["recommended-latest"] ?? reactHooks.configs["recommended-latest"],
   { files: ["**/*.tsx"], languageOptions: { globals: { ...globals.browser } } },
+  { files: ["public/sw.js"], languageOptions: { globals: { ...globals.serviceworker } } },
 ];

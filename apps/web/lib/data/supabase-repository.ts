@@ -16,7 +16,13 @@ import type {
   RadiographRecord,
 } from "@/lib/domain/case";
 import { toPrefixTsQuery } from "@/lib/domain/search";
-import type { CaseRepository, NewRadiograph, RadiographPatch } from "./repository";
+import { Plan } from "@orthoplan/plan-schema";
+import {
+  PlanConflictError,
+  type CaseRepository,
+  type NewRadiograph,
+  type RadiographPatch,
+} from "./repository";
 import {
   CASE_COLUMNS,
   attachmentFromRow,
@@ -341,5 +347,36 @@ export class SupabaseRepository implements CaseRepository {
       await this.sb.from("attachments").select("storage_path").eq("id", a.id).single(),
     ) as { storage_path: string };
     return this.signed("attachments", row.storage_path);
+  }
+
+  // --- Plans (table annotations, ajout seul) --------------------------------------------------
+
+  async getLatestPlan(radiographId: string): Promise<Plan | null> {
+    const row = check(
+      await this.sb
+        .from("annotations")
+        .select("plan")
+        .eq("radiograph_id", radiographId)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ) as { plan: unknown } | null;
+    return row ? Plan.parse(row.plan) : null;
+  }
+
+  async savePlan(plan: Plan): Promise<void> {
+    const uid = await this.userId();
+    const res = await this.sb.from("annotations").insert({
+      radiograph_id: plan.radiographId,
+      case_id: plan.caseId,
+      version: plan.revision,
+      schema_version: plan.schemaVersion,
+      plan,
+      created_by: uid,
+      client_platform: "web",
+    });
+    // 23505 = violation d'unicité (radiograph_id, version) : un autre appareil a enregistré avant.
+    if (res.error?.code === "23505") throw new PlanConflictError();
+    check(res);
   }
 }
