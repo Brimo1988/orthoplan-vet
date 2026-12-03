@@ -438,7 +438,7 @@ function PlanningPanel({
   );
 }
 
-function NumberField({
+export function NumberField({
   label,
   value,
   unit,

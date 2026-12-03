@@ -44,22 +44,34 @@ lisent et écrivent exactement ce format.
 Champs communs : `id`, `layerId` (doit exister dans `layers`), `label?`, `locked`, `visible`,
 `style { color, strokeWidth, labelVisible }`, `createdAt`.
 
-| `type`          | Géométrie                                                                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `distance`      | `a`, `b`                                                                                                                                              |
-| `referenceLine` | `a`, `b` (ligne de référence, sans mesure affichée)                                                                                                   |
-| `angle3`        | `a`, `vertex`, `c` — angle au sommet `vertex`                                                                                                         |
-| `angle2Lines`   | `line1: [p, q]`, `line2: [p, q]`                                                                                                                      |
-| `circle`        | `center`, `radiusPx`                                                                                                                                  |
-| `area`          | `points` (≥ 3, polygone fermé implicite)                                                                                                              |
-| `text`          | `at`, `text`                                                                                                                                          |
-| `osteotomy`     | `cut` (`polygon` \| `line` + `keepSide` \| `arc`), `transform { pivot, rotationDeg, translation }` : rotation autour de `pivot`, **puis** translation |
-| `implant`       | `implantId`, `sizeId`, `catalogSnapshot` (copie figée fabricant/nom/taille/référence pour les PDF), `position`, `rotationDeg`, `flipped`              |
+| `type`          | Géométrie                                                                                                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `distance`      | `a`, `b`                                                                                                                                                                                                                                                                                                  |
+| `referenceLine` | `a`, `b` (ligne de référence, sans mesure affichée)                                                                                                                                                                                                                                                       |
+| `angle3`        | `a`, `vertex`, `c` — angle au sommet `vertex`                                                                                                                                                                                                                                                             |
+| `angle2Lines`   | `line1: [p, q]`, `line2: [p, q]`                                                                                                                                                                                                                                                                          |
+| `circle`        | `center`, `radiusPx`                                                                                                                                                                                                                                                                                      |
+| `area`          | `points` (≥ 3, polygone fermé implicite)                                                                                                                                                                                                                                                                  |
+| `text`          | `at`, `text`                                                                                                                                                                                                                                                                                              |
+| `osteotomy`     | `cut` (`polygon` \| `line` + `keepSide` \| `arc`), `transform { pivot, rotationDeg, translation }` : rotation autour de `pivot`, **puis** translation                                                                                                                                                     |
+| `implant`       | `implantId`, `sizeId` (identifiants du catalogue), `catalogSnapshot` (copie figée `manufacturer`, `name`, `sizeLabel`, `reference?`, et depuis la phase 5 `shape?` + `dimensionsMm?` pour redessiner sans catalogue), `position` (centre, px image), `rotationDeg` (horaire, 0 = axe vertical), `flipped` |
 
 ### Assistants (`wizards`)
 
 - `tplo` : `step`, `targetTpaDeg` (défaut 5), `tibialPlateau`, `mechanicalAxis`, `bladeRadiusMm`, `osteotomyObjectId`.
 - `cblo`, `ccwo`, `tta`, `thr`, `angular-deformity`, `fracture` : `step` + `data` libre (typé au fil des phases 4–5).
+
+### Catalogue d'implants (`implant-catalog.schema.json`)
+
+`{ catalogVersion: 1, implants: ImplantDefinition[] }`. Chaque définition : `id`, `name { fr, en }`,
+`manufacturer`, `type` (plaque, vis, cage TTA, broche, cerclage, cupule, tête, tige…), `shape`
+(forme de dessin), `system?`, `notes?`, `sizes[] { id, label, reference?, dimensionsMm }`. Les
+dimensions exigées dépendent de `shape` (p. ex. plaque : `lengthMm`, `widthMm`). Le catalogue
+générique livré (`generic-implants.json`) suit ce format ; l'import CSV/JSON de l'utilisateur aussi.
+
+Repère d'un implant : millimètres, origine au centre, axe principal le long de +y. Placement sur
+l'image : miroir (x → −x) puis rotation `rotationDeg`, mise à l'échelle par `calibration.mmPerPx`,
+translation à `position`.
 
 ## Versionnement
 

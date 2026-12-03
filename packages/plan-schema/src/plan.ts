@@ -9,6 +9,7 @@
  *  - Toute modification incompatible du format incrémente la version MAJEURE de `schemaVersion`.
  */
 import { z } from "zod";
+import { ImplantDimensions, ImplantShape } from "./implants.js";
 
 export const PLAN_SCHEMA_VERSION = "1.0.0" as const;
 
@@ -118,12 +119,19 @@ export const ImplantObject = z
         name: z.string().max(200),
         sizeLabel: z.string().max(60),
         reference: z.string().max(80).optional(),
+        shape: ImplantShape.optional().describe("Forme paramétrique dessinée (phase 5)"),
+        dimensionsMm: ImplantDimensions.optional().describe(
+          "Dimensions figées : le plan se redessine même si l'implant est supprimé du catalogue",
+        ),
       })
       .strict()
       .describe("Copie figée pour l'export PDF, même si le catalogue change"),
-    position: Point,
-    rotationDeg: finite,
-    flipped: z.boolean().default(false),
+    position: Point.describe("Point d'ancrage (centre de l'implant)"),
+    rotationDeg: finite.describe("Rotation ; 0 = axe principal vertical, vers le bas"),
+    flipped: z
+      .boolean()
+      .default(false)
+      .describe("Miroir gauche/droite dans le repère de l'implant"),
   })
   .strict();
 

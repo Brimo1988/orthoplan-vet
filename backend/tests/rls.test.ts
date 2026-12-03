@@ -287,3 +287,50 @@ describe("pièces jointes (phase 2)", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("implants personnels (phase 5)", () => {
+  const IMP = "f0000000-0000-4000-8000-00000000000f";
+  it("chacun ne voit que ses implants importés", async () => {
+    await commitAs(db, A, async (tx) => {
+      await tx.query(
+        "insert into public.implants (id, owner_id, key, manufacturer, name, type, characteristics) values ($1, $2, 'ma-plaque', 'Générique', 'Ma plaque', 'plate', '{\"shape\":\"plate\"}')",
+        [IMP, A],
+      );
+      await tx.query(
+        "insert into public.implant_sizes (implant_id, key, label, dimensions_mm) values ($1, '6', '6 trous', '{\"lengthMm\":60,\"widthMm\":8}')",
+        [IMP],
+      );
+    });
+    const mine = await asUser(db, A, async (tx) => [
+      (await tx.query("select 1 from public.implants")).rows.length,
+      (await tx.query("select 1 from public.implant_sizes")).rows.length,
+    ]);
+    const theirs = await asUser(db, B, async (tx) => [
+      (await tx.query("select 1 from public.implants")).rows.length,
+      (await tx.query("select 1 from public.implant_sizes")).rows.length,
+    ]);
+    expect(mine).toEqual([1, 1]);
+    expect(theirs).toEqual([0, 0]);
+  });
+  it("refuse une clé exotique ou en double pour le même utilisateur", async () => {
+    const insert = (key: string) =>
+      commitAs(db, A, async (tx) => {
+        await tx.query(
+          "insert into public.implants (owner_id, key, manufacturer, name, type) values ($1, $2, 'Générique', 'X', 'plate')",
+          [A, key],
+        );
+      });
+    await expect(insert("a b")).rejects.toThrow();
+    await expect(insert("ma-plaque")).rejects.toThrow();
+  });
+  it("un tiers ne peut pas ajouter de taille à l'implant d'autrui", async () => {
+    await expect(
+      commitAs(db, B, async (tx) => {
+        await tx.query(
+          "insert into public.implant_sizes (implant_id, key, label) values ($1, '8', '8 trous')",
+          [IMP],
+        );
+      }),
+    ).rejects.toThrow();
+  });
+});

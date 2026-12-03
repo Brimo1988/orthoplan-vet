@@ -1,21 +1,34 @@
-// Génère plan.schema.json à partir du schéma Zod. `--check` échoue si le fichier committé diverge.
+// Génère les fichiers dérivés du schéma Zod : plan.schema.json, implant-catalog.schema.json et
+// generic-implants.json (catalogue générique pour iOS). `--check` échoue si un fichier diverge.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { toJsonSchema } from "../src/validate.js";
+import { GENERIC_IMPLANT_CATALOG } from "../src/generic-catalog.js";
+import { toImplantCatalogJsonSchema, toJsonSchema } from "../src/validate.js";
 
-const out = fileURLToPath(new URL("../plan.schema.json", import.meta.url));
-const next = JSON.stringify(toJsonSchema(), null, 2) + "\n";
+const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
+const files: [string, string][] = [
+  ["../plan.schema.json", json(toJsonSchema())],
+  ["../implant-catalog.schema.json", json(toImplantCatalogJsonSchema())],
+  ["../generic-implants.json", json(GENERIC_IMPLANT_CATALOG)],
+];
 
-if (process.argv.includes("--check")) {
-  const current = existsSync(out) ? readFileSync(out, "utf8") : "";
-  if (current !== next) {
-    console.error(
-      "plan.schema.json est désynchronisé : lancez `pnpm --filter @orthoplan/plan-schema generate`.",
-    );
-    process.exit(1);
+const check = process.argv.includes("--check");
+let stale = false;
+for (const [rel, next] of files) {
+  const out = fileURLToPath(new URL(rel, import.meta.url));
+  if (check) {
+    const current = existsSync(out) ? readFileSync(out, "utf8") : "";
+    if (current !== next) {
+      console.error(`${rel.slice(3)} est désynchronisé.`);
+      stale = true;
+    }
+  } else {
+    writeFileSync(out, next);
+    console.log(`Écrit ${out}`);
   }
-  console.log("plan.schema.json à jour.");
-} else {
-  writeFileSync(out, next);
-  console.log(`Écrit ${out}`);
 }
+if (stale) {
+  console.error("Lancez `pnpm --filter @orthoplan/plan-schema generate`.");
+  process.exit(1);
+}
+if (check) console.log("Fichiers générés à jour.");

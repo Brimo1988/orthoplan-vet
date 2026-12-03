@@ -11,12 +11,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./plan.schema.json": "./plan.schema.json"
+    "./plan.schema.json": "./plan.schema.json",
+    "./implant-catalog.schema.json": "./implant-catalog.schema.json",
+    "./generic-implants.json": "./generic-implants.json"
   },
   "files": [
     "dist",
     "plan.schema.json",
-    "fixtures"
+    "fixtures",
+    "implant-catalog.schema.json",
+    "generic-implants.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "catalogVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "implants": {
+      "maxItems": 2000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "name": {
+            "type": "object",
+            "properties": {
+              "fr": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "fr",
+              "en"
+            ],
+            "additionalProperties": false
+          },
+          "manufacturer": {
+            "default": "Générique",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "tplo_plate",
+              "screw",
+              "cage",
+              "pin",
+              "wire",
+              "thr_cup",
+              "thr_stem",
+              "thr_head",
+              "other"
+            ]
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "plate",
+              "tPlate",
+              "tploPlate",
+              "screw",
+              "pin",
+              "nail",
+              "cage",
+              "cup",
+              "stem",
+              "head",
+              "rect"
+            ]
+          },
+          "system": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "sizes": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "reference": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "dimensionsMm": {
+                  "type": "object",
+                  "properties": {
+                    "lengthMm": {
+                      "description": "Longueur totale le long de l'axe principal",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 500
+                    },
+                    "widthMm": {
+                      "description": "Largeur (plaque, cage, tige proximale)",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    },
+                    "diameterMm": {
+                      "description": "Diamètre (vis, broche, clou, cupule, tête)",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 80
+                    },
+                    "headDiameterMm": {
+                      "description": "Diamètre de la tête de vis",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 30
+                    },
+                    "headWidthMm": {
+                      "description": "Largeur de la tête de plaque (T, TPLO)",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    },
+                    "headLengthMm": {
+                      "description": "Longueur de la tête de plaque (T, TPLO)",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    },
+                    "holes": {
+                      "description": "Trous de la partie droite",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 40
+                    },
+                    "headHoles": {
+                      "description": "Trous de la tête",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "holeDiameterMm": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 15
+                    },
+                    "holeSpacingMm": {
+                      "description": "Entraxe des trous (défaut : réparti)",
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 50
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "dimensionsMm"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "shape",
+          "sizes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "catalogVersion",
+    "implants"
+  ],
+  "additionalProperties": false,
+  "$id": "https://schemas.orthoplan.vet/implant-catalog/1.json",
+  "title": "OrthoPlan Vet — Catalogue d'implants génériques"
+}

@@ -492,5 +492,65 @@
       "thrGeneric": "Tailles génériques uniquement : utilisez les gabarits de votre fabricant.",
       "parallel": "Axes parallèles : aucune angulation détectée."
     }
+  },
+  "implants": {
+    "tab": "Implants",
+    "library": "Bibliothèque générique",
+    "needsCalibration": "Calibrez d'abord la radiographie : les implants sont dessinés à l'échelle réelle (mm).",
+    "search": "Rechercher (plaque 3,5, vis, cupule…)",
+    "category": "Catégorie",
+    "manufacturer": "Fabricant",
+    "allManufacturers": "Tous les fabricants",
+    "favoritesOnly": "Favoris seulement",
+    "favorite": "Ajouter « {name} » aux favoris",
+    "unfavorite": "Retirer « {name} » des favoris",
+    "noFavorite": "Aucun favori : touchez l'étoile d'un implant pour l'ajouter.",
+    "noResult": "Aucun implant ne correspond.",
+    "sizeLabel": "Taille",
+    "place": "Placer sur la radiographie",
+    "placeHint": "Cliquez à l'endroit où centrer l'implant.",
+    "selected": "Implant sélectionné",
+    "selectHelp": "Sélectionnez un implant posé pour changer sa taille, son orientation ou le retourner.",
+    "notInLibrary": "Cet implant n'est plus dans la bibliothèque : son dessin reste figé dans le plan.",
+    "reference": "réf.",
+    "rotation": "Rotation (°, horaire +)",
+    "rotateLeft": "Tourner de 90° vers la gauche",
+    "rotateRight": "Tourner de 90° vers la droite",
+    "flip": "Miroir",
+    "handles": "Glissez l'implant pour le déplacer et la poignée ronde pour le faire pivoter.",
+    "collision": "Chevauche : {names}. Vérifiez l'encombrement (contrôle simplifié par enveloppe).",
+    "collisionCount": "{count, plural, one {# implant se chevauche} other {# implants se chevauchent}} sur ce plan.",
+    "noScale": "échelle inconnue",
+    "genericNotice": "Gabarits génériques et schématiques, sans données de fabricant : vérifiez toujours les dimensions de l'implant réellement utilisé.",
+    "types": {
+      "all": "Toutes les catégories",
+      "plate": "Plaques",
+      "tplo_plate": "Plaques d'ostéotomie (TPLO, CBLO)",
+      "screw": "Vis",
+      "cage": "Cages (TTA)",
+      "pin": "Broches et clous",
+      "wire": "Fils (broches de Kirschner)",
+      "thr_cup": "PTH — cupules",
+      "thr_stem": "PTH — tiges",
+      "thr_head": "PTH — têtes",
+      "other": "Autres"
+    },
+    "size": {
+      "holes": "{n, plural, one {# trou} other {# trous}}",
+      "headHoles": "{head}+{n} trous"
+    },
+    "import": {
+      "title": "Mes implants (import)",
+      "help": "Importez vos propres implants en CSV ou JSON (une ligne par taille). Ils restent dans votre compte et ne sont partagés avec personne.",
+      "button": "Importer CSV / JSON",
+      "importing": "Import…",
+      "template": "Modèle CSV",
+      "failed": "L'import a échoué. Réessayez.",
+      "result": "{count, plural, =0 {Aucun implant importé.} one {# implant importé.} other {# implants importés.}}",
+      "more": "… et {count} autres problèmes",
+      "reservedId": "identifiant réservé au catalogue générique : choisissez un autre implant_id",
+      "sizes": "{count, plural, one {# taille} other {# tailles}}",
+      "delete": "Supprimer « {name} »"
+    }
   }
 }

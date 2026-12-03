@@ -24,6 +24,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -91,6 +92,28 @@ export interface WorkshopExtension {
   imageOverlays?: (ctx: ExtensionContext) => ReactNode;
   screenOverlays?: (ctx: ExtensionContext) => ReactNode;
 }
+/** Réunit plusieurs extensions (planification, implants…) en une seule, dans l'ordre donné. */
+export function combineExtensions(...exts: WorkshopExtension[]): WorkshopExtension {
+  return {
+    tools: exts.flatMap((e) => e.tools ?? []),
+    panelTabs: (ctx) => exts.flatMap((e) => e.panelTabs?.(ctx) ?? []),
+    imageOverlays: (ctx) => (
+      <>
+        {exts.map((e, i) => (
+          <Fragment key={i}>{e.imageOverlays?.(ctx)}</Fragment>
+        ))}
+      </>
+    ),
+    screenOverlays: (ctx) => (
+      <>
+        {exts.map((e, i) => (
+          <Fragment key={i}>{e.screenOverlays?.(ctx)}</Fragment>
+        ))}
+      </>
+    ),
+  };
+}
+
 export interface ExtensionContext {
   plan: Plan;
   dispatch: (a: EditorAction) => void;
