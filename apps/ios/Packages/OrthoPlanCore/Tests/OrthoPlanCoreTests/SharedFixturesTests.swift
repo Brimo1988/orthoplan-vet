@@ -3,14 +3,17 @@ import XCTest
 
 /// Lit les fixtures partagées avec TypeScript (packages/plan-schema/fixtures).
 final class SharedFixturesTests: XCTestCase {
+    /// Racine du dépôt : premier dossier parent contenant `pnpm-workspace.yaml`.
     private var repoRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent() // OrthoPlanCoreTests
-            .deletingLastPathComponent() // Tests
-            .deletingLastPathComponent() // OrthoPlanCore
-            .deletingLastPathComponent() // Packages
-            .deletingLastPathComponent() // ios
-            .deletingLastPathComponent() // apps
+        var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        while dir.path != "/" {
+            if FileManager.default.fileExists(atPath: dir.appendingPathComponent("pnpm-workspace.yaml").path) {
+                return dir
+            }
+            dir = dir.deletingLastPathComponent()
+        }
+        XCTFail("Racine du dépôt introuvable depuis \(#filePath)")
+        return dir
     }
 
     func testDecodesEveryValidFixture() throws {
