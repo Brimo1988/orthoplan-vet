@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "OrthoPlan Vet",
+    "tagline": "Orthopedic pre-operative planning for dogs and cats",
+    "disclaimer": "Planning aid only. Measurements and recommendations must be verified by the responsible surgeon, who remains solely responsible for the clinical decision."
+  },
+  "home": {
+    "title": "Plan your orthopedic surgeries with precision",
+    "lead": "Calibration, measurements, virtual osteotomies and implant templates, on the web and on iPad.",
+    "status": "Phase 0: project foundations. The app arrives phase by phase.",
+    "designSystem": "View the design system"
+  },
+  "design": {
+    "title": "Design system",
+    "colors": "Colours",
+    "annotations": "Annotation colours (canvas)",
+    "buttons": "Buttons",
+    "toolbar": "Floating toolbar",
+    "typography": "Typography",
+    "measurement": "Measurement",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "theme": "Theme"
+  },
+  "tools": {
+    "select": "Select",
+    "pan": "Pan",
+    "distance": "Distance",
+    "angle": "Angle",
+    "circle": "Circle",
+    "osteotomy": "Osteotomy",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "actions": {
+    "newCase": "New case",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "export": "Export"
+  }
+}

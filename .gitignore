@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+# iOS
+apps/ios/*.xcodeproj/
+apps/ios/build/
+apps/ios/**/.build/
+apps/ios/**/xcuserdata/
+backend/supabase/.temp/
+playwright-report/
+test-results/

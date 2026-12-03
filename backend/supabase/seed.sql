@@ -1,0 +1,1 @@
+-- Données de démonstration locales (supabase db reset). Le catalogue d'implants génériques arrive en Phase 5.

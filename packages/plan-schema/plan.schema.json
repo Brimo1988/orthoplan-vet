@@ -1,0 +1,1610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Identifiant stable (UUID v4 recommandé)"
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Identifiant stable (UUID v4 recommandé)"
+    },
+    "radiographId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Identifiant stable (UUID v4 recommandé)"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Incrémenté à chaque enregistrement (historique des versions)"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "widthPx": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "heightPx": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "brightness": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "contrast": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "invert": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rotationDeg": {
+          "default": 0,
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "flipHorizontal": {
+          "default": false,
+          "type": "boolean"
+        },
+        "flipVertical": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "widthPx",
+        "heightPx"
+      ],
+      "additionalProperties": false
+    },
+    "orientation": {
+      "type": "object",
+      "properties": {
+        "laterality": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "bilateral",
+            "unknown"
+          ]
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "ML",
+            "LM",
+            "CrCd",
+            "CdCr",
+            "VD",
+            "DV",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "laterality",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "calibration": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false,
+              "description": "Point en pixels de l'image originale"
+            },
+            "b": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false,
+              "description": "Point en pixels de l'image originale"
+            },
+            "knownLengthMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2000
+            },
+            "mmPerPx": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "method": {
+              "default": "line",
+              "type": "string",
+              "enum": [
+                "line",
+                "sphere"
+              ]
+            }
+          },
+          "required": [
+            "a",
+            "b",
+            "knownLengthMm",
+            "mmPerPx"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "layers": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Identifiant stable (UUID v4 recommandé)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visible": {
+            "default": true,
+            "type": "boolean"
+          },
+          "locked": {
+            "default": false,
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "objects": {
+      "maxItems": 5000,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "distance"
+              },
+              "a": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "b": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "a",
+              "b"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "referenceLine"
+              },
+              "a": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "b": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "a",
+              "b"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "angle3"
+              },
+              "a": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "vertex": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "c": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "a",
+              "vertex",
+              "c"
+            ],
+            "additionalProperties": false,
+            "description": "Angle à 3 points ; le sommet est `vertex`"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "angle2Lines"
+              },
+              "line1": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "line2": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "line1",
+              "line2"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "circle"
+              },
+              "center": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "radiusPx": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "center",
+              "radiusPx"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "area"
+              },
+              "points": {
+                "minItems": 3,
+                "maxItems": 2000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Point en pixels de l'image originale"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "text"
+              },
+              "at": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "at",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "osteotomy"
+              },
+              "cut": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "polygon"
+                      },
+                      "points": {
+                        "minItems": 3,
+                        "maxItems": 2000,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Point en pixels de l'image originale"
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "points"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "line"
+                      },
+                      "a": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Point en pixels de l'image originale"
+                      },
+                      "b": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Point en pixels de l'image originale"
+                      },
+                      "keepSide": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "right"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "a",
+                      "b",
+                      "keepSide"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "arc"
+                      },
+                      "center": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Point en pixels de l'image originale"
+                      },
+                      "radiusPx": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "startDeg": {
+                        "type": "number"
+                      },
+                      "endDeg": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "center",
+                      "radiusPx",
+                      "startDeg",
+                      "endDeg"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "pivot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Centre de rotation"
+                  },
+                  "rotationDeg": {
+                    "type": "number"
+                  },
+                  "translation": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Translation en pixels appliquée après la rotation"
+                  }
+                },
+                "required": [
+                  "pivot",
+                  "rotationDeg",
+                  "translation"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "cut",
+              "transform"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "layerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "locked": {
+                "default": false,
+                "type": "boolean"
+              },
+              "visible": {
+                "default": true,
+                "type": "boolean"
+              },
+              "style": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "strokeWidth": {
+                    "default": 2,
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  },
+                  "labelVisible": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "type": {
+                "type": "string",
+                "const": "implant"
+              },
+              "implantId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Référence vers la table implants"
+              },
+              "sizeId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Référence vers la table implant_sizes"
+              },
+              "catalogSnapshot": {
+                "type": "object",
+                "properties": {
+                  "manufacturer": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "sizeLabel": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "reference": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "manufacturer",
+                  "name",
+                  "sizeLabel"
+                ],
+                "additionalProperties": false,
+                "description": "Copie figée pour l'export PDF, même si le catalogue change"
+              },
+              "position": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false,
+                "description": "Point en pixels de l'image originale"
+              },
+              "rotationDeg": {
+                "type": "number"
+              },
+              "flipped": {
+                "default": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "layerId",
+              "style",
+              "createdAt",
+              "type",
+              "implantId",
+              "sizeId",
+              "catalogSnapshot",
+              "position",
+              "rotationDeg"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "wizards": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "tplo"
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "targetTpaDeg": {
+                "default": 5,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "tibialPlateau": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "mechanicalAxis": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Point en pixels de l'image originale"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bladeRadiusMm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "osteotomyObjectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Identifiant stable (UUID v4 recommandé)"
+              }
+            },
+            "required": [
+              "kind",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "cblo",
+                  "ccwo",
+                  "tta",
+                  "thr",
+                  "angular-deformity",
+                  "fracture"
+                ]
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "data": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "kind",
+              "step",
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "client": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "web",
+            "ios"
+          ]
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "platform",
+        "appVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "caseId",
+    "radiographId",
+    "revision",
+    "createdAt",
+    "updatedAt",
+    "image",
+    "orientation",
+    "calibration",
+    "layers",
+    "objects",
+    "client"
+  ],
+  "additionalProperties": false,
+  "$id": "https://schemas.orthoplan.vet/plan/1.0.0.json",
+  "title": "OrthoPlan Vet — Plan préopératoire"
+}

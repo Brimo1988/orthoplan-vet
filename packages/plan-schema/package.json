@@ -1,0 +1,39 @@
+{
+  "name": "@orthoplan/plan-schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Format de plan OrthoPlan Vet : schéma Zod (source de vérité), JSON Schema généré, types et validation.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plan.schema.json": "./plan.schema.json"
+  },
+  "files": [
+    "dist",
+    "plan.schema.json",
+    "fixtures"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src scripts",
+    "test": "vitest run",
+    "generate": "tsx scripts/generate-json-schema.ts",
+    "check:generated": "tsx scripts/generate-json-schema.ts --check"
+  },
+  "dependencies": {
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

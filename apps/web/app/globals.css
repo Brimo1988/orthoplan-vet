@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@orthoplan/design-tokens/tokens.css";
+
+/* Expose les jetons OrthoPlan comme utilitaires Tailwind (bg-surface, text-muted, …). */
+@theme inline {
+  --color-bg: var(--op-color-bg);
+  --color-surface: var(--op-color-surface);
+  --color-surface-2: var(--op-color-surface2);
+  --color-border: var(--op-color-border);
+  --color-fg: var(--op-color-text);
+  --color-muted: var(--op-color-text-muted);
+  --color-primary: var(--op-color-primary);
+  --color-primary-hover: var(--op-color-primary-hover);
+  --color-primary-fg: var(--op-color-primary-fg);
+  --color-accent: var(--op-color-accent);
+  --color-accent-fg: var(--op-color-accent-fg);
+  --color-danger: var(--op-color-danger);
+  --color-danger-fg: var(--op-color-danger-fg);
+  --color-warning: var(--op-color-warning);
+  --color-success: var(--op-color-success);
+  --color-focus: var(--op-color-focus);
+  --color-canvas: var(--op-color-canvas);
+  --color-annot-cyan: var(--op-annot-cyan);
+  --color-annot-yellow: var(--op-annot-yellow);
+  --color-annot-magenta: var(--op-annot-magenta);
+  --color-annot-lime: var(--op-annot-lime);
+  --color-annot-orange: var(--op-annot-orange);
+  --font-sans: var(--op-font-sans);
+  --font-mono: var(--op-font-mono);
+  --radius-sm: var(--op-radius-sm);
+  --radius-md: var(--op-radius-md);
+  --radius-lg: var(--op-radius-lg);
+  --shadow-toolbar: var(--op-shadow-toolbar);
+}
+
+html,
+body {
+  background: var(--op-color-bg);
+  color: var(--op-color-text);
+  font-family: var(--op-font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--op-color-focus);
+  outline-offset: 2px;
+}
+
+/* Mesures : chiffres tabulaires pour l'alignement des valeurs. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

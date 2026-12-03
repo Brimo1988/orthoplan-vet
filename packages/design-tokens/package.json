@@ -1,0 +1,22 @@
+{
+  "name": "@orthoplan/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jetons de design OrthoPlan Vet (couleurs, typographie, espacements) → CSS (web) et Swift (iOS).",
+  "type": "module",
+  "main": "./src/tokens.mjs",
+  "exports": {
+    ".": "./src/tokens.mjs",
+    "./tokens.css": "./generated/tokens.css"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:generated": "node scripts/build.mjs --check",
+    "lint": "eslint src scripts",
+    "typecheck": "echo 'JS pur, rien à vérifier'",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0"
+  }
+}

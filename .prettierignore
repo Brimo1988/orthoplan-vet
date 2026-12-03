@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+apps/ios
+packages/plan-schema/plan.schema.json
+packages/design-tokens/generated
+*.sql

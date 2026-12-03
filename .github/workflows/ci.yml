@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web, paquets et base de données
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Tests (core, format de plan, jetons, RLS Postgres)
+        run: pnpm test
+      - name: Fichiers générés à jour (JSON Schema, CSS, Swift)
+        run: pnpm check:generated
+      - name: Build web
+        run: pnpm build
+
+  ios:
+    name: iOS (SwiftPM + Xcode)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests OrthoPlanCore (fixtures partagées avec TypeScript)
+        working-directory: apps/ios/Packages/OrthoPlanCore
+        run: swift test
+      - name: Génération du projet Xcode
+        working-directory: apps/ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build iOS (simulateur, sans signature)
+        working-directory: apps/ios
+        run: |
+          xcodebuild build-for-testing \
+            -project OrthoPlanVet.xcodeproj \
+            -scheme OrthoPlanVet \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify

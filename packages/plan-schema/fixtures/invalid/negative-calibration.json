@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "p1",
+  "caseId": "c1",
+  "radiographId": "r1",
+  "revision": 0,
+  "createdAt": "2026-12-01T14:00:00.000Z",
+  "updatedAt": "2026-12-01T14:00:00.000Z",
+  "image": { "widthPx": 100, "heightPx": 100 },
+  "orientation": { "laterality": "right", "view": "CrCd" },
+  "calibration": {
+    "a": { "x": 0, "y": 0 },
+    "b": { "x": 10, "y": 0 },
+    "knownLengthMm": -25,
+    "mmPerPx": 2.5
+  },
+  "layers": [{ "id": "L1", "name": "Mesures", "order": 0 }],
+  "objects": [],
+  "client": { "platform": "web", "appVersion": "0.1.0" }
+}

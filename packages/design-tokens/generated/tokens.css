@@ -1,0 +1,94 @@
+/* Fichier généré par packages/design-tokens/scripts/build.mjs — ne pas modifier à la main. */
+:root {
+  color-scheme: light;
+  --op-color-bg: #F6F7F9;
+  --op-color-surface: #FFFFFF;
+  --op-color-surface2: #EDF0F3;
+  --op-color-border: #D3D9E0;
+  --op-color-text: #141920;
+  --op-color-text-muted: #4C5663;
+  --op-color-primary: #1B6670;
+  --op-color-primary-hover: #155159;
+  --op-color-primary-fg: #FFFFFF;
+  --op-color-accent: #9A5B00;
+  --op-color-accent-fg: #FFFFFF;
+  --op-color-danger: #B42318;
+  --op-color-danger-fg: #FFFFFF;
+  --op-color-warning: #8A5A00;
+  --op-color-success: #1C7442;
+  --op-color-focus: #1B6670;
+  --op-color-canvas: #1A1D21;
+  --op-annot-cyan: #2EC4D6;
+  --op-annot-yellow: #F2C14E;
+  --op-annot-magenta: #E05AB8;
+  --op-annot-lime: #8BD346;
+  --op-annot-orange: #F2894E;
+  --op-annot-white: #FFFFFF;
+  --op-radius-sm: 6px;
+  --op-radius-md: 10px;
+  --op-radius-lg: 16px;
+  --op-radius-full: 9999px;
+  --op-space-0: 0px;
+  --op-space-1: 4px;
+  --op-space-2: 8px;
+  --op-space-3: 12px;
+  --op-space-4: 16px;
+  --op-space-5: 20px;
+  --op-space-6: 24px;
+  --op-space-8: 32px;
+  --op-space-10: 40px;
+  --op-space-12: 48px;
+  --op-space-16: 64px;
+  --op-font-sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --op-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --op-text-xs: 12px;
+  --op-text-sm: 14px;
+  --op-text-md: 16px;
+  --op-text-lg: 18px;
+  --op-text-xl: 22px;
+  --op-text-2xl: 28px;
+  --op-text-3xl: 36px;
+  --op-shadow-toolbar: 0 6px 24px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --op-color-bg: #0A0C0F;
+  --op-color-surface: #13171C;
+  --op-color-surface2: #1B2027;
+  --op-color-border: #2A313A;
+  --op-color-text: #E6E9ED;
+  --op-color-text-muted: #9BA5B1;
+  --op-color-primary: #5CC0CB;
+  --op-color-primary-hover: #7ED0D9;
+  --op-color-primary-fg: #052A2E;
+  --op-color-accent: #F0B14A;
+  --op-color-accent-fg: #2A1A00;
+  --op-color-danger: #F97066;
+  --op-color-danger-fg: #2B0603;
+  --op-color-warning: #F5B544;
+  --op-color-success: #4CCB88;
+  --op-color-focus: #7ED0D9;
+  --op-color-canvas: #000000;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --op-color-bg: #0A0C0F;
+    --op-color-surface: #13171C;
+    --op-color-surface2: #1B2027;
+    --op-color-border: #2A313A;
+    --op-color-text: #E6E9ED;
+    --op-color-text-muted: #9BA5B1;
+    --op-color-primary: #5CC0CB;
+    --op-color-primary-hover: #7ED0D9;
+    --op-color-primary-fg: #052A2E;
+    --op-color-accent: #F0B14A;
+    --op-color-accent-fg: #2A1A00;
+    --op-color-danger: #F97066;
+    --op-color-danger-fg: #2B0603;
+    --op-color-warning: #F5B544;
+    --op-color-success: #4CCB88;
+    --op-color-focus: #7ED0D9;
+    --op-color-canvas: #000000;
+  }
+}

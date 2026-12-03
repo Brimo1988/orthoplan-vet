@@ -1,0 +1,89 @@
+{
+  "$schema": "../../plan.schema.json",
+  "schemaVersion": "1.0.0",
+  "id": "6f1c1b7e-2a51-4f0e-9d0b-0b1f3a7c9e01",
+  "caseId": "0d6f2b8a-7c1e-4b62-9a5e-5f3d2c1b0a99",
+  "radiographId": "a3e1c5d7-9b2f-4e6a-8c0d-1f2e3d4c5b6a",
+  "revision": 3,
+  "createdAt": "2026-12-01T14:00:00.000Z",
+  "updatedAt": "2026-12-01T14:32:10.000Z",
+  "image": {
+    "widthPx": 2048,
+    "heightPx": 2560,
+    "brightness": 0.1,
+    "contrast": 0.2,
+    "invert": false,
+    "rotationDeg": 0,
+    "flipHorizontal": false,
+    "flipVertical": false
+  },
+  "orientation": { "laterality": "left", "view": "ML" },
+  "calibration": {
+    "a": { "x": 100, "y": 200 },
+    "b": { "x": 350, "y": 200 },
+    "knownLengthMm": 25,
+    "mmPerPx": 0.1,
+    "method": "line"
+  },
+  "layers": [
+    { "id": "layer-mesures", "name": "Mesures", "visible": true, "locked": false, "order": 0 },
+    { "id": "layer-osteo", "name": "Ostéotomie", "visible": true, "locked": false, "order": 1 }
+  ],
+  "objects": [
+    {
+      "id": "obj-1",
+      "layerId": "layer-mesures",
+      "type": "distance",
+      "locked": false,
+      "visible": true,
+      "style": { "color": "#2EC4D6", "strokeWidth": 2, "labelVisible": true },
+      "createdAt": "2026-12-01T14:05:00.000Z",
+      "a": { "x": 800, "y": 900 },
+      "b": { "x": 800, "y": 1400 }
+    },
+    {
+      "id": "obj-2",
+      "layerId": "layer-mesures",
+      "type": "angle3",
+      "label": "TPA",
+      "style": { "color": "#F2C14E", "strokeWidth": 2, "labelVisible": true },
+      "createdAt": "2026-12-01T14:06:00.000Z",
+      "a": { "x": 700, "y": 820 },
+      "vertex": { "x": 900, "y": 800 },
+      "c": { "x": 900, "y": 1800 }
+    },
+    {
+      "id": "obj-3",
+      "layerId": "layer-osteo",
+      "type": "osteotomy",
+      "style": { "color": "#E05AB8", "strokeWidth": 2, "labelVisible": true },
+      "createdAt": "2026-12-01T14:10:00.000Z",
+      "cut": {
+        "kind": "arc",
+        "center": { "x": 880, "y": 900 },
+        "radiusPx": 240,
+        "startDeg": 200,
+        "endDeg": 340
+      },
+      "transform": {
+        "pivot": { "x": 880, "y": 900 },
+        "rotationDeg": -18.5,
+        "translation": { "x": 0, "y": 0 }
+      }
+    }
+  ],
+  "wizards": [
+    {
+      "kind": "tplo",
+      "step": 2,
+      "targetTpaDeg": 5,
+      "tibialPlateau": [
+        { "x": 700, "y": 820 },
+        { "x": 900, "y": 800 }
+      ],
+      "bladeRadiusMm": 24,
+      "osteotomyObjectId": "obj-3"
+    }
+  ],
+  "client": { "platform": "web", "appVersion": "0.1.0" }
+}

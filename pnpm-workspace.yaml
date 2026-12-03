@@ -1,0 +1,8 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+  - "backend"
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver

@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "OrthoPlan Vet",
+    "tagline": "Planification préopératoire orthopédique pour chiens et chats",
+    "disclaimer": "Outil d'aide à la planification. Les mesures et recommandations doivent être vérifiées par le chirurgien responsable, qui demeure seul responsable de la décision clinique."
+  },
+  "home": {
+    "title": "Planifiez vos chirurgies orthopédiques avec précision",
+    "lead": "Calibration, mesures, ostéotomies virtuelles et gabarits d'implants, sur le Web et sur iPad.",
+    "status": "Phase 0 : fondations du projet. L'application arrive au fil des phases.",
+    "designSystem": "Voir le système de design"
+  },
+  "design": {
+    "title": "Système de design",
+    "colors": "Couleurs",
+    "annotations": "Couleurs d'annotation (canevas)",
+    "buttons": "Boutons",
+    "toolbar": "Barre d'outils flottante",
+    "typography": "Typographie",
+    "measurement": "Mesure",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "theme": "Thème"
+  },
+  "tools": {
+    "select": "Sélection",
+    "pan": "Déplacer",
+    "distance": "Distance",
+    "angle": "Angle",
+    "circle": "Cercle",
+    "osteotomy": "Ostéotomie",
+    "undo": "Annuler",
+    "redo": "Rétablir"
+  },
+  "actions": {
+    "newCase": "Nouveau cas",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "export": "Exporter"
+  }
+}
