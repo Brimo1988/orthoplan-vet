@@ -1,0 +1,131 @@
+/** Conversion lignes SQL (snake_case) ↔ modèle de l'app (camelCase). Pure, testée. */
+import type { AttachmentRecord, CaseFields, CaseRecord, RadiographRecord } from "@/lib/domain/case";
+
+export interface CaseRow {
+  id: string;
+  title: string;
+  species: CaseRecord["species"];
+  breed: string | null;
+  age_months: number | null;
+  sex: CaseRecord["sex"];
+  weight_kg: number | string | null;
+  affected_side: CaseRecord["affectedSide"];
+  status: CaseRecord["status"];
+  clinical_notes: string | null;
+  history: string | null;
+  workup: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const CASE_COLUMNS =
+  "id,title,species,breed,age_months,sex,weight_kg,affected_side,status,clinical_notes,history,workup,created_at,updated_at";
+
+export function caseFromRow(
+  r: CaseRow,
+  stats: { radiographCount: number; coverThumbnail: string | null },
+): CaseRecord {
+  return {
+    id: r.id,
+    title: r.title,
+    species: r.species,
+    breed: r.breed,
+    ageMonths: r.age_months,
+    sex: r.sex,
+    // numeric(5,2) arrive en chaîne depuis PostgREST
+    weightKg: r.weight_kg == null ? null : Number(r.weight_kg),
+    affectedSide: r.affected_side,
+    status: r.status,
+    clinicalNotes: r.clinical_notes,
+    history: r.history,
+    workup: r.workup,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+    ...stats,
+  };
+}
+
+export function caseToRow(f: CaseFields) {
+  return {
+    title: f.title,
+    species: f.species,
+    breed: f.breed,
+    age_months: f.ageMonths,
+    sex: f.sex,
+    weight_kg: f.weightKg,
+    affected_side: f.affectedSide,
+    status: f.status,
+    clinical_notes: f.clinicalNotes,
+    history: f.history,
+    workup: f.workup,
+  };
+}
+
+export interface RadiographRow {
+  id: string;
+  case_id: string;
+  storage_path: string;
+  thumbnail_path: string | null;
+  display_path: string | null;
+  mime_type: RadiographRecord["mimeType"];
+  width_px: number;
+  height_px: number;
+  view: RadiographRecord["view"];
+  laterality: RadiographRecord["laterality"];
+  taken_on: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export function radiographFromRow(r: RadiographRow): RadiographRecord {
+  return {
+    id: r.id,
+    caseId: r.case_id,
+    fileName: r.storage_path.split("/").pop() ?? r.storage_path,
+    mimeType: r.mime_type,
+    widthPx: r.width_px,
+    heightPx: r.height_px,
+    view: r.view,
+    laterality: r.laterality,
+    takenOn: r.taken_on,
+    sortOrder: r.sort_order,
+    createdAt: r.created_at,
+  };
+}
+
+export interface AttachmentRow {
+  id: string;
+  case_id: string;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export function attachmentFromRow(r: AttachmentRow): AttachmentRecord {
+  return {
+    id: r.id,
+    caseId: r.case_id,
+    fileName: r.file_name,
+    mimeType: r.mime_type,
+    sizeBytes: Number(r.size_bytes),
+    createdAt: r.created_at,
+  };
+}
+
+/** Nom de fichier sûr pour un chemin de stockage (pas de « / », pas de caractères de contrôle). */
+export function safeFileName(name: string): string {
+  const cleaned = name
+    .normalize("NFC")
+    // eslint-disable-next-line no-control-regex -- on retire précisément les caractères de contrôle
+    .replace(/[/\\\u0000-\u001f]+/g, "_")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(-120);
+  return cleaned || "fichier";
+}
+
+export function extensionFor(mime: RadiographRecord["mimeType"]): string {
+  return mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "dcm";
+}

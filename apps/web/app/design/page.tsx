@@ -6,14 +6,16 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Disclaimer } from "@/components/disclaimer";
-import { getMessages } from "@/lib/i18n";
+import { getLocale } from "next-intl/server";
+import { getMessages, isLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Système de design" };
 
 const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
-export default function DesignPage() {
-  const t = getMessages("fr");
+export default async function DesignPage() {
+  const locale = await getLocale();
+  const t = getMessages(isLocale(locale) ? locale : "fr");
   const tools = [
     [MousePointer2, t.tools.select, "V"],
     [Hand, t.tools.pan, "H"],

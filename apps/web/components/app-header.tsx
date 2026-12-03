@@ -1,0 +1,54 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { LogOut } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { supabaseConfig } from "@/lib/config";
+import { browserSupabase } from "@/lib/supabase/browser";
+
+export function AppHeader() {
+  const t = useTranslations();
+  const router = useRouter();
+  const signedMode = supabaseConfig() !== null;
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-4">
+      <Link href="/cases" aria-label={t("dashboard.title")} className="shrink-0">
+        <Logo size={28} />
+      </Link>
+      {!signedMode && (
+        <span className="hidden rounded-sm bg-surface-2 px-2 py-0.5 text-xs text-muted md:inline">
+          {t("auth.demoTitle")}
+        </span>
+      )}
+      <div className="ml-auto flex items-center gap-2">
+        <LocaleSwitcher />
+        <ThemeToggle
+          labels={{
+            light: t("design.themeLight"),
+            dark: t("design.themeDark"),
+            system: t("design.themeSystem"),
+            group: t("design.theme"),
+          }}
+        />
+        {signedMode && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={async () => {
+              await browserSupabase().auth.signOut();
+              router.push("/login");
+              router.refresh();
+            }}
+          >
+            <LogOut size={16} aria-hidden />
+            <span className="sr-only sm:not-sr-only">{t("actions.signOut")}</span>
+          </Button>
+        )}
+      </div>
+    </header>
+  );
+}

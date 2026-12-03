@@ -1,10 +1,15 @@
-// i18n minimal de la Phase 0. En Phase 2, ces mêmes fichiers sont branchés sur next-intl (routage /fr, /en).
+// Catalogues FR/EN, branchés sur next-intl (i18n/request.ts). Langue mémorisée dans un cookie.
 import fr from "../messages/fr.json";
 import en from "../messages/en.json";
 
 export const locales = ["fr", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "fr";
+export const LOCALE_COOKIE = "op-locale";
+
+export function isLocale(v: unknown): v is Locale {
+  return v === "fr" || v === "en";
+}
 export type Messages = typeof fr;
 
 const catalogs: Record<Locale, Messages> = { fr, en };

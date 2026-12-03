@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 // En-têtes de sécurité appliqués à toutes les routes. La CSP sera resserrée (nonces) en Phase 9.
 const securityHeaders = [
@@ -36,4 +39,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default withNextIntl(config);
