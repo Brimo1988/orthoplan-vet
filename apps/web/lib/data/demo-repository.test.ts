@@ -84,7 +84,10 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     expect(withStats?.radiographCount).toBe(2);
     expect(withStats?.coverThumbnail).toMatch(/^blob:/);
 
-    const att = await repo.addAttachment(c.id, new File(["pdf"], "bilan.pdf", { type: "application/pdf" }));
+    const att = await repo.addAttachment(
+      c.id,
+      new File(["pdf"], "bilan.pdf", { type: "application/pdf" }),
+    );
     expect((await repo.listAttachments(c.id)).map((a) => a.fileName)).toEqual(["bilan.pdf"]);
     expect(await repo.attachmentUrl(att)).toMatch(/^blob:/);
 

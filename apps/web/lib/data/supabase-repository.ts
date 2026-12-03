@@ -52,7 +52,9 @@ export class SupabaseRepository implements CaseRepository {
   }
 
   private async signed(bucket: string, path: string): Promise<string> {
-    const { data, error } = await this.sb.storage.from(bucket).createSignedUrl(path, SIGNED_URL_TTL_S);
+    const { data, error } = await this.sb.storage
+      .from(bucket)
+      .createSignedUrl(path, SIGNED_URL_TTL_S);
     if (error || !data) throw new Error(error?.message ?? "signed_url");
     return data.signedUrl;
   }
@@ -73,7 +75,8 @@ export class SupabaseRepository implements CaseRepository {
       const s = out.get(r.case_id) ?? { radiographCount: 0, coverThumbnail: null };
       s.radiographCount += 1;
       out.set(r.case_id, s);
-      if (r.thumbnail_path && !firstThumb.has(r.case_id)) firstThumb.set(r.case_id, r.thumbnail_path);
+      if (r.thumbnail_path && !firstThumb.has(r.case_id))
+        firstThumb.set(r.case_id, r.thumbnail_path);
     }
     if (firstThumb.size > 0) {
       const { data } = await this.sb.storage
@@ -136,7 +139,12 @@ export class SupabaseRepository implements CaseRepository {
 
   async updateCase(id: string, fields: CaseFields): Promise<CaseRecord> {
     const row = check(
-      await this.sb.from("cases").update(caseToRow(fields)).eq("id", id).select(CASE_COLUMNS).single(),
+      await this.sb
+        .from("cases")
+        .update(caseToRow(fields))
+        .eq("id", id)
+        .select(CASE_COLUMNS)
+        .single(),
     ) as unknown as CaseRow;
     return (await this.withStats([row]))[0]!;
   }
@@ -144,10 +152,16 @@ export class SupabaseRepository implements CaseRepository {
   async deleteCase(id: string): Promise<void> {
     // Fichiers d'abord (la cascade SQL ne touche pas le stockage), puis la ligne.
     const [radios, atts] = await Promise.all([
-      this.sb.from("radiographs").select("storage_path,thumbnail_path,display_path").eq("case_id", id),
+      this.sb
+        .from("radiographs")
+        .select("storage_path,thumbnail_path,display_path")
+        .eq("case_id", id),
       this.sb.from("attachments").select("storage_path").eq("case_id", id),
     ]);
-    const r = (radios.data ?? []) as Pick<RadiographRow, "storage_path" | "thumbnail_path" | "display_path">[];
+    const r = (radios.data ?? []) as Pick<
+      RadiographRow,
+      "storage_path" | "thumbnail_path" | "display_path"
+    >[];
     const thumbs = r.flatMap((x) => [x.thumbnail_path, x.display_path]).filter(Boolean) as string[];
     if (r.length) await this.sb.storage.from("radiographs").remove(r.map((x) => x.storage_path));
     if (thumbs.length) await this.sb.storage.from("thumbnails").remove(thumbs);
@@ -291,7 +305,9 @@ export class SupabaseRepository implements CaseRepository {
     const id = crypto.randomUUID();
     const path = `${caseId}/${id}/${safeFileName(file.name)}`;
     const mime = file.type || "application/octet-stream";
-    const { error } = await this.sb.storage.from("attachments").upload(path, file, { contentType: mime });
+    const { error } = await this.sb.storage
+      .from("attachments")
+      .upload(path, file, { contentType: mime });
     if (error) throw new Error(error.message);
     const row = check(
       await this.sb

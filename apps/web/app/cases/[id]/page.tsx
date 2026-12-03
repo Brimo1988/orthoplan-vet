@@ -20,7 +20,10 @@ export default function CasePage() {
   const repo = useRepository();
   const router = useRouter();
   const qc = useQueryClient();
-  const { data: c, isLoading } = useQuery({ queryKey: qk.case(id), queryFn: () => repo.getCase(id) });
+  const { data: c, isLoading } = useQuery({
+    queryKey: qk.case(id),
+    queryFn: () => repo.getCase(id),
+  });
   const del = useMutation({
     mutationFn: () => repo.deleteCase(id),
     onSuccess: async () => {
@@ -34,7 +37,10 @@ export default function CasePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-      <Link href="/cases" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg lg:hidden">
+      <Link
+        href="/cases"
+        className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg lg:hidden"
+      >
         <ArrowLeft size={16} aria-hidden /> {t("actions.back")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -43,7 +49,12 @@ export default function CasePage() {
           <p className="text-sm text-muted">
             {t(`species.${c.species}`)}
             {c.breed ? ` · ${c.breed}` : ""} · {t(`statuses.${c.status}`)} ·{" "}
-            {t("case.updated", { date: format.dateTime(new Date(c.updatedAt), { dateStyle: "medium", timeStyle: "short" }) })}
+            {t("case.updated", {
+              date: format.dateTime(new Date(c.updatedAt), {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }),
+            })}
           </p>
         </div>
         <Button

@@ -28,11 +28,13 @@ export function encryptField(plain: string | null, key: Buffer): string | null {
 export function decryptField(enc: string | null, key: Buffer): string | null {
   if (enc == null || enc === "") return null;
   const [version, ivB64, bodyB64] = enc.split(":");
-  if (version !== VERSION || !ivB64 || !bodyB64) throw new ContactKeyError("format chiffré inconnu");
+  if (version !== VERSION || !ivB64 || !bodyB64)
+    throw new ContactKeyError("format chiffré inconnu");
   const body = Buffer.from(bodyB64, "base64");
   const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(ivB64, "base64"));
   decipher.setAuthTag(body.subarray(body.length - 16));
-  return Buffer.concat([decipher.update(body.subarray(0, body.length - 16)), decipher.final()]).toString(
-    "utf8",
-  );
+  return Buffer.concat([
+    decipher.update(body.subarray(0, body.length - 16)),
+    decipher.final(),
+  ]).toString("utf8");
 }
