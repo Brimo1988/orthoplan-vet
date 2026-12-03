@@ -343,5 +343,154 @@
       "save": "Ctrl+S enregistrer maintenant (enregistrement automatique sinon)"
     },
     "offline": "Hors ligne : l'atelier continue de fonctionner."
+  },
+  "planning": {
+    "tab": "Planification",
+    "degenerate": "Géométrie dégénérée : points confondus ou alignés. Reprenez le tracé.",
+    "cut": {
+      "title": "Ostéotomie virtuelle",
+      "polygon": "Coupe polygonale",
+      "line": "Coupe linéaire",
+      "arc": "Coupe en arc",
+      "help": "Tracez la coupe : le fragment est détaché de l'image et peut ensuite être déplacé et tourné.",
+      "fragment": "Fragment",
+      "rotation": "Rotation (°, horaire +)",
+      "dx": "Translation horizontale",
+      "dy": "Translation verticale",
+      "flipSide": "Garder l'autre côté de la coupe",
+      "reset": "Remettre en place",
+      "handles": "Glissez le fragment pour le déplacer, la poignée ronde pour le tourner et la croix pour déplacer le pivot.",
+      "hint": {
+        "polygon": "Cliquez les sommets du fragment ; double-cliquez ou revenez au premier point pour fermer.",
+        "line": "Cliquez deux points sur le trait de coupe.",
+        "arc": "Cliquez trois points sur l'arc de coupe (début, milieu, fin)."
+      }
+    },
+    "compare": {
+      "title": "Comparaison avant / après",
+      "enable": "Activer le curseur de comparaison",
+      "before": "Avant",
+      "after": "Après",
+      "slider": "Position du curseur de comparaison",
+      "reattach": "Rattacher le fragment (masquer la zone d'origine)"
+    },
+    "wizards": {
+      "title": "Assistants chirurgicaux",
+      "pick": "Placer",
+      "redo": "Refaire",
+      "incomplete": "Complétez les étapes pour obtenir les mesures.",
+      "tplo": {
+        "name": "TPLO",
+        "intro": "Ostéotomie de nivellement du plateau tibial : rotation du fragment proximal autour du centre de la lame.",
+        "apply": "Créer l'ostéotomie et appliquer la rotation",
+        "steps": {
+          "plateau": "Plateau tibial : point crânial puis point caudal",
+          "axis": "Axe mécanique du tibia : proximal puis distal",
+          "center": "Centre de la lame (centre de l'arc de coupe)"
+        }
+      },
+      "cblo": {
+        "name": "CBLO",
+        "intro": "Ostéotomie en arc centrée sur le centre de rotation du genou ; même calcul de rotation que la TPLO, centre placé plus proximalement.",
+        "apply": "Créer l'ostéotomie et appliquer la rotation",
+        "steps": {
+          "plateau": "Plateau tibial : point crânial puis point caudal",
+          "axis": "Axe mécanique du tibia : proximal puis distal",
+          "center": "Centre de l'arc (centre de rotation du genou)"
+        }
+      },
+      "ccwo": {
+        "name": "CCWO",
+        "intro": "Ostéotomie cunéiforme crâniale : angle de coin pour atteindre l'angle de plateau visé (convention simplifiée).",
+        "apply": "Appliquer",
+        "steps": {
+          "plateau": "Plateau tibial : point crânial puis point caudal",
+          "axis": "Axe mécanique du tibia : proximal puis distal"
+        }
+      },
+      "tta": {
+        "name": "TTA",
+        "intro": "Avancement de la tubérosité tibiale : avancement nécessaire pour un tendon rotulien perpendiculaire au plateau.",
+        "apply": "Créer le fragment et l'avancer",
+        "steps": {
+          "plateau": "Plateau tibial : deux points",
+          "tibialAxis": "Axe tibial : proximal puis distal",
+          "patella": "Insertion proximale du tendon rotulien (rotule)",
+          "tuberosity": "Insertion du tendon sur la tubérosité tibiale",
+          "fragment": "Contour du fragment de tubérosité (polygone)"
+        }
+      },
+      "thr": {
+        "name": "Prothèse totale de hanche",
+        "intro": "Gabarit générique : cupule, tige et tête ajustables. Aucune donnée de fabricant.",
+        "apply": "Ajouter le gabarit de cupule",
+        "steps": {
+          "acetabulum": "Rebord acétabulaire : trois points",
+          "nativeHead": "Centre de la tête fémorale native",
+          "pelvicReference": "Ligne de référence pelvienne : deux points",
+          "cupFace": "Plan d'ouverture de la cupule : deux points",
+          "canal": "Largeur du canal médullaire : deux points"
+        }
+      },
+      "angular-deformity": {
+        "name": "Déformation angulaire",
+        "intro": "Axes proximal et distal, CORA et correction par ostéotomie au CORA.",
+        "apply": "Créer l'ostéotomie au CORA",
+        "steps": {
+          "proximalAxis": "Axe du segment proximal : deux points",
+          "distalAxis": "Axe du segment distal : deux points"
+        }
+      },
+      "fracture": {
+        "name": "Reconstruction de fracture",
+        "intro": "Détourez un fragment puis indiquez deux repères avant et après réduction.",
+        "apply": "Ajouter le fragment réduit",
+        "steps": {
+          "fragment": "Contour du fragment (polygone)",
+          "source": "Deux repères sur le fragment",
+          "target": "Les mêmes repères en position réduite"
+        }
+      }
+    },
+    "params": {
+      "targetTpa": "TPA visé",
+      "bladeRadius": "Rayon de lame",
+      "cutLength": "Longueur de coupe",
+      "cupSize": "Cupule (0 = auto)"
+    },
+    "results": {
+      "tpa": "Angle du plateau tibial (TPA)",
+      "targetTpa": "TPA visé",
+      "rotation": "Rotation",
+      "chord": "Déplacement le long de la coupe (corde)",
+      "arc": "Longueur d'arc",
+      "predictedTpa": "TPA prévu",
+      "suggestedBlade": "Lame suggérée",
+      "wedge": "Angle du coin",
+      "wedgeBase": "Base du coin",
+      "tendonAngle": "Angle tendon rotulien / plateau",
+      "advancement": "Avancement",
+      "cage": "Cage (taille générique)",
+      "acetabulumDiameter": "Diamètre acétabulaire",
+      "cup": "Cupule (taille générique)",
+      "lateralOpening": "Angle d'ouverture latérale",
+      "centerOffset": "Décalage du centre de rotation",
+      "canalWidth": "Largeur du canal",
+      "angulation": "Angulation",
+      "correction": "Correction",
+      "translation": "Translation"
+    },
+    "warnings": {
+      "calibration": "Calibration requise pour cet assistant.",
+      "degenerate": "Géométrie dégénérée : reprenez le tracé.",
+      "noCalibrationChord": "Sans calibration, la corde et l'arc sont en pixels.",
+      "tploOffCenter": "Le centre est loin de l'intersection plateau/axe : le TPA prévu s'écarte de la cible.",
+      "tpaBelowTarget": "Le TPA mesuré est déjà inférieur à la cible.",
+      "ccwoSimplified": "Convention simplifiée : vérifiez la correction de la translation de l'axe.",
+      "ttaExtension": "Mesure à faire sur une radiographie en extension (environ 135°).",
+      "noSize": "Aucune taille générique ne couvre l'avancement calculé.",
+      "thrGeneric": "Tailles génériques uniquement : utilisez les gabarits de votre fabricant.",
+      "parallel": "Axes parallèles : aucune angulation détectée."
+    }
   }
 }

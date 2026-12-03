@@ -15,7 +15,8 @@ export const DRAW_TOOLS = [
   "text",
 ] as const;
 export type DrawTool = (typeof DRAW_TOOLS)[number];
-export type Tool = "select" | "pan" | "calibrate" | DrawTool;
+/** `pick` : saisie de points demandée par un assistant (phase 4). */
+export type Tool = "select" | "pan" | "calibrate" | "pick" | DrawTool;
 
 /** Raccourcis clavier (une lettre, sans modificateur). */
 export const TOOL_SHORTCUTS: Record<string, Tool> = {
@@ -49,6 +50,7 @@ export function pointsNeeded(tool: Tool): number | null {
     case "text":
       return 1;
     case "area":
+    case "pick":
       return null;
     default:
       return 0;

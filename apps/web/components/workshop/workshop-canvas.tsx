@@ -126,7 +126,7 @@ export function WorkshopCanvas(p: CanvasProps) {
 
     if (drawing) {
       const img = toImage(pos);
-      if (tool === "area" && p.draft.length >= 3) {
+      if ((tool === "area" || tool === "pick") && p.draft.length >= 3) {
         const first = p.draft[0] as Point;
         if (distancePx(s(first), pos) <= CLOSE_POLYGON_SCREEN_PX) {
           p.onFinishArea();
@@ -246,8 +246,8 @@ export function WorkshopCanvas(p: CanvasProps) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={() => p.onHover(null)}
-      onDblClick={() => tool === "area" && p.onFinishArea()}
-      onDblTap={() => tool === "area" && p.onFinishArea()}
+      onDblClick={() => (tool === "area" || tool === "pick") && p.onFinishArea()}
+      onDblTap={() => (tool === "area" || tool === "pick") && p.onFinishArea()}
       onWheel={onWheel}
       style={{ touchAction: "none", cursor }}
     >

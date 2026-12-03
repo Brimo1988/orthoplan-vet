@@ -1,6 +1,6 @@
 "use client";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
-import { GeometryError } from "@orthoplan/core";
+import { GeometryError, applyToPoint } from "@orthoplan/core";
 import {
   ArrowLeft,
   Circle,
@@ -57,7 +57,7 @@ import {
   type DrawTool,
   type Tool,
 } from "@/lib/workshop/tools";
-import { fitToView, zoomAt, type Viewport } from "@/lib/workshop/viewport";
+import { fitToView, imageToScreenMatrix, zoomAt, type Viewport } from "@/lib/workshop/viewport";
 import { cn } from "@/lib/utils";
 import { SidePanel, type PanelTab } from "./side-panel";
 import { useAutosave } from "./use-autosave";
@@ -98,6 +98,22 @@ export interface ExtensionContext {
   onSelect: (id: string | null) => void;
   activeLayerId: string;
   viewport: Viewport;
+  /** Taille de la zone de dessin (px écran). */
+  size: { width: number; height: number };
+  /** Conversion pixels image → écran. */
+  s: (p: Point) => Point;
+  /** Demande une saisie de points sur l'image ; null annule la saisie en cours. */
+  requestPoints: (req: PickRequest | null) => void;
+  /** Saisie en cours, s'il y en a une. */
+  pick: PickRequest | null;
+  /** Message bref affiché sur le canevas. */
+  flash: (msg: string) => void;
+}
+export interface PickRequest {
+  /** Nombre de points ; null = contour libre (≥ 3 points, terminé par Entrée ou double-clic). */
+  count: number | null;
+  hint: string;
+  onDone: (pts: Point[]) => void;
 }
 
 export function WorkshopEditor({
@@ -142,6 +158,7 @@ export function WorkshopEditor({
   const [calDraft, setCalDraft] = useState<[Point, Point] | null>(null);
   const [textAt, setTextAt] = useState<Point | null>(null);
   const [spaceDown, setSpaceDown] = useState(false);
+  const [pick, setPick] = useState<PickRequest | null>(null);
 
   // Taille de la zone de dessin et cadrage initial.
   const host = useRef<HTMLDivElement>(null);
@@ -182,7 +199,22 @@ export function WorkshopEditor({
     setToolRaw(next);
     setDraft([]);
     setHover(null);
+    if (next !== "pick") setPick(null);
   }, []);
+  const requestPoints = useCallback((req: PickRequest | null) => {
+    setPick(req);
+    setToolRaw(req ? "pick" : "select");
+    setDraft([]);
+    setHover(null);
+  }, []);
+  const finishPick = useCallback(
+    (pts: Point[]) => {
+      const req = pick;
+      requestPoints(null);
+      req?.onDone(pts);
+    },
+    [pick, requestPoints],
+  );
 
   const flash = useCallback((msg: string) => {
     setNotice(msg);
@@ -221,6 +253,11 @@ export function WorkshopEditor({
         setTextAt(pt);
         return;
       }
+      if (tool === "pick") {
+        if (pick?.count != null && pts.length >= pick.count) finishPick(pts);
+        else setDraft(pts);
+        return;
+      }
       if (needed !== null && pts.length >= needed) {
         if (tool === "calibrate") {
           setCalDraft([pts[0] as Point, pts[1] as Point]);
@@ -230,12 +267,13 @@ export function WorkshopEditor({
       }
       setDraft(pts);
     },
-    [draft, tool, create],
+    [draft, tool, create, pick, finishPick],
   );
 
   const finishArea = useCallback(() => {
     if (tool === "area" && draft.length >= 3) create("area", draft);
-  }, [tool, draft, create]);
+    if (tool === "pick" && pick?.count === null && draft.length >= 3) finishPick(draft);
+  }, [tool, draft, create, pick, finishPick]);
 
   // Raccourcis clavier.
   useEffect(() => {
@@ -320,9 +358,26 @@ export function WorkshopEditor({
     [plan.calibration, locale],
   );
 
-  const ctx: ExtensionContext | null = viewport
-    ? { plan, dispatch, selection, onSelect: setSelection, activeLayerId, viewport }
-    : null;
+  const toScreen = useMemo(
+    () => (viewport ? imageToScreenMatrix(viewport, plan.image) : null),
+    [viewport, plan.image],
+  );
+  const ctx: ExtensionContext | null =
+    viewport && toScreen
+      ? {
+          plan,
+          dispatch,
+          selection,
+          onSelect: setSelection,
+          activeLayerId,
+          viewport,
+          size,
+          s: (q) => applyToPoint(toScreen, q),
+          requestPoints,
+          pick,
+          flash,
+        }
+      : null;
 
   const saveLabel = useMemo(() => {
     if (status === "saved") return repo.mode === "demo" ? t("save.local") : t("save.saved");
@@ -510,7 +565,11 @@ export function WorkshopEditor({
                 "pointer-events-none absolute bottom-10 left-1/2 max-w-[90%] -translate-x-1/2 px-3 py-1.5 text-center text-xs",
               )}
             >
-              {t.has(`toolHints.${tool}`) ? t(`toolHints.${tool}`) : null}
+              {tool === "pick"
+                ? pick?.hint
+                : t.has(`toolHints.${tool}`)
+                  ? t(`toolHints.${tool}`)
+                  : null}
             </p>
           )}
           {notice && (

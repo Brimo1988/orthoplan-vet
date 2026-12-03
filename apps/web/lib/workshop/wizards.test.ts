@@ -1,0 +1,214 @@
+import { applyFragmentTransform, tibialPlateauAngleDeg } from "@orthoplan/core";
+import { Plan } from "@orthoplan/plan-schema";
+import { describe, expect, it } from "vitest";
+import { isOsteotomy } from "./osteotomy";
+import { createPlan, findObject, prepareForSave, setCalibration } from "./plan-ops";
+import {
+  computeWizard,
+  isComplete,
+  placeTploCenter,
+  readWizard,
+  WIZARDS,
+  writeWizard,
+  type ApplyContext,
+} from "./wizards";
+
+let n = 0;
+const ctx = (plan: Plan): ApplyContext => ({
+  newId: () => `id-${++n}`,
+  now: "2026-01-01T00:00:00.000Z",
+  osteotomyLayerId: plan.layers[1]!.id,
+  implantLayerId: plan.layers[2]!.id,
+});
+
+const base = () =>
+  createPlan(
+    {
+      id: "r",
+      caseId: "c",
+      widthPx: 1000,
+      heightPx: 1000,
+      view: "ML",
+      laterality: "left",
+    },
+    { appVersion: "test", layerNames: ["M", "O", "I"], now: "2026-01-01T00:00:00.000Z" },
+  );
+
+const deg = (d: number) => (d * Math.PI) / 180;
+
+describe("assistant TPLO", () => {
+  it("saisie, calcul et application : le plateau tourné atteint la cible", () => {
+    let plan = base();
+    const t = deg(24);
+    const cranial = { x: 500, y: 300 };
+    const caudal = { x: 500 - Math.cos(t) * 100, y: 300 + Math.sin(t) * 100 };
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [cranial, caudal],
+        axis: [
+          { x: 480, y: 310 },
+          { x: 480, y: 900 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 24 },
+    });
+    expect(computeWizard("tplo", plan)).toBeNull(); // centre manquant
+    plan = placeTploCenter(plan, { x: 470, y: 340 }, ctx(plan));
+    const input = readWizard(plan, "tplo");
+    expect(input.points.center).toEqual([{ x: 470, y: 340 }]);
+    expect(isComplete(WIZARDS.tplo, input)).toBe(true);
+
+    const r = computeWizard("tplo", plan)!;
+    expect(r.rows.find((x) => x.key === "tpa")!.value).toBeCloseTo(24, 9);
+    expect(r.warnings).toContain("noCalibrationChord");
+
+    const applied = r.apply!(plan, ctx(plan)).plan;
+    const o = findObject(applied, readWizard(applied, "tplo").objectId!);
+    expect(isOsteotomy(o)).toBe(true);
+    if (!isOsteotomy(o)) return;
+    const moved = [cranial, caudal].map((p) => applyFragmentTransform(o.transform, p)) as [
+      typeof cranial,
+      typeof caudal,
+    ];
+    expect(
+      tibialPlateauAngleDeg(moved, [
+        { x: 480, y: 310 },
+        { x: 480, y: 900 },
+      ]),
+    ).toBeCloseTo(5, 9);
+    // Le plan reste valide pour l'enregistrement.
+    expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
+    // Une seconde application réutilise la même ostéotomie.
+    const again = computeWizard("tplo", applied)!.apply!(applied, ctx(applied)).plan;
+    expect(again.objects.filter((x) => x.type === "osteotomy")).toHaveLength(1);
+  });
+});
+
+describe("assistants génériques", () => {
+  it("TTA exige une calibration", () => {
+    let plan = base();
+    plan = writeWizard(plan, "tta", {
+      points: {
+        plateau: [
+          { x: 0, y: 0 },
+          { x: 100, y: 0 },
+        ],
+        tibialAxis: [
+          { x: 50, y: 0 },
+          { x: 50, y: 400 },
+        ],
+        patella: [{ x: 120, y: -80 }],
+        tuberosity: [{ x: 100, y: 60 }],
+        fragment: [
+          { x: 90, y: 50 },
+          { x: 110, y: 50 },
+          { x: 110, y: 200 },
+        ],
+      },
+      params: {},
+    });
+    expect(computeWizard("tta", plan)!.warnings).toEqual(["calibration"]);
+    plan = setCalibration(plan, {
+      a: { x: 0, y: 0 },
+      b: { x: 100, y: 0 },
+      knownLengthMm: 10,
+      mmPerPx: 0.1,
+      method: "line",
+    });
+    const r = computeWizard("tta", plan)!;
+    expect(r.rows.find((x) => x.key === "advancement")!.value).toBeCloseTo(2, 9);
+    expect(r.rows.find((x) => x.key === "cage")!.value).toBe(3);
+    const applied = r.apply!(plan, ctx(plan)).plan;
+    const o = applied.objects.find((x) => x.type === "osteotomy");
+    expect(isOsteotomy(o) && o.transform.translation.x).toBeCloseTo(30, 9); // 3 mm = 30 px
+    expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
+  });
+
+  it("fracture : chaque application ajoute un fragment", () => {
+    let plan = base();
+    plan = writeWizard(plan, "fracture", {
+      points: {
+        fragment: [
+          { x: 0, y: 0 },
+          { x: 50, y: 0 },
+          { x: 50, y: 50 },
+        ],
+        source: [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+        target: [
+          { x: 20, y: 20 },
+          { x: 20, y: 30 },
+        ],
+      },
+      params: {},
+    });
+    const r = computeWizard("fracture", plan)!;
+    expect(r.rows[0]!.value).toBeCloseTo(90, 9);
+    let p = r.apply!(plan, ctx(plan)).plan;
+    p = computeWizard("fracture", p)!.apply!(p, ctx(p)).plan;
+    expect(p.objects.filter((x) => x.type === "osteotomy")).toHaveLength(2);
+  });
+
+  it("déformation angulaire : ostéotomie linéaire au CORA", () => {
+    let plan = base();
+    plan = writeWizard(plan, "angular-deformity", {
+      points: {
+        proximalAxis: [
+          { x: 500, y: 0 },
+          { x: 500, y: 500 },
+        ],
+        distalAxis: [
+          { x: 500, y: 500 },
+          { x: 700, y: 900 },
+        ],
+      },
+      params: {},
+    });
+    const r = computeWizard("angular-deformity", plan)!;
+    expect(r.rows[0]!.value).toBeGreaterThan(20);
+    const p = r.apply!(plan, ctx(plan)).plan;
+    const o = p.objects.find((x) => x.type === "osteotomy");
+    expect(isOsteotomy(o) && o.cut.kind).toBe("line");
+    expect(() => Plan.parse(prepareForSave(p))).not.toThrow();
+  });
+
+  it("PTH : gabarit de cupule générique", () => {
+    let plan = setCalibration(base(), {
+      a: { x: 0, y: 0 },
+      b: { x: 100, y: 0 },
+      knownLengthMm: 10,
+      mmPerPx: 0.1,
+      method: "line",
+    });
+    plan = writeWizard(plan, "thr", {
+      points: {
+        acetabulum: [
+          { x: 220, y: 100 },
+          { x: 100, y: 220 },
+          { x: -20, y: 100 },
+        ],
+        nativeHead: [{ x: 100, y: 130 }],
+        pelvicReference: [
+          { x: 0, y: 0 },
+          { x: 0, y: 100 },
+        ],
+        cupFace: [
+          { x: 0, y: 0 },
+          { x: 100, y: 100 },
+        ],
+        canal: [
+          { x: 0, y: 500 },
+          { x: 80, y: 500 },
+        ],
+      },
+      params: { cupSize: 0 },
+    });
+    const r = computeWizard("thr", plan)!;
+    expect(r.rows.find((x) => x.key === "cup")!.value).toBe(24);
+    expect(r.rows.find((x) => x.key === "canalWidth")!.value).toBeCloseTo(8, 9);
+    const p = r.apply!(plan, ctx(plan)).plan;
+    expect(p.objects.at(-1)!.type).toBe("circle");
+  });
+});

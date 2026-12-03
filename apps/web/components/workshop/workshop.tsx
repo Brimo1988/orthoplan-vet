@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { qk, useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
 import { DEFAULT_LAYER_NAMES, createPlan } from "@/lib/workshop/plan-ops";
+import { usePlanningExtension } from "./planning";
 import { WorkshopEditor } from "./workshop-editor";
 
 export const APP_VERSION = "0.4.0";
@@ -96,9 +97,11 @@ function Ready({
         layerNames: DEFAULT_LAYER_NAMES.map((k) => t(`layerNames.${k}`)),
       }),
   );
+  const extension = usePlanningExtension(image);
   return (
     <WorkshopEditor
       radio={radio}
+      extension={extension}
       initialPlan={initial}
       initialRevision={saved?.revision ?? 0}
       initiallySaved={!!saved}
