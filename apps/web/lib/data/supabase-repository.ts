@@ -16,7 +16,14 @@ import type {
   RadiographRecord,
 } from "@/lib/domain/case";
 import { toPrefixTsQuery } from "@/lib/domain/search";
-import { Plan } from "@orthoplan/plan-schema";
+import { Plan, type ImplantDefinition } from "@orthoplan/plan-schema";
+import {
+  IMPLANT_SELECT,
+  implantFromRow,
+  implantToRow,
+  sizesToRows,
+  type ImplantRow,
+} from "@/lib/implants/rows";
 import {
   PlanConflictError,
   type CaseRepository,
@@ -378,5 +385,30 @@ export class SupabaseRepository implements CaseRepository {
     // 23505 = violation d'unicité (radiograph_id, version) : un autre appareil a enregistré avant.
     if (res.error?.code === "23505") throw new PlanConflictError();
     check(res);
+  }
+
+  async listCustomImplants(): Promise<ImplantDefinition[]> {
+    const uid = await this.userId();
+    const rows = check(
+      await this.sb.from("implants").select(IMPLANT_SELECT).eq("owner_id", uid).order("created_at"),
+    ) as ImplantRow[];
+    return rows.flatMap((r) => implantFromRow(r) ?? []);
+  }
+
+  async saveCustomImplants(implants: ImplantDefinition[]): Promise<void> {
+    const uid = await this.userId();
+    for (const imp of implants) {
+      // Remplacement : l'ancienne version (et ses tailles, en cascade) disparaît d'abord.
+      check(await this.sb.from("implants").delete().eq("owner_id", uid).eq("key", imp.id));
+      const row = check(
+        await this.sb.from("implants").insert(implantToRow(imp, uid)).select("id").single(),
+      ) as { id: string };
+      check(await this.sb.from("implant_sizes").insert(sizesToRows(imp, row.id)));
+    }
+  }
+
+  async deleteCustomImplant(id: string): Promise<void> {
+    const uid = await this.userId();
+    check(await this.sb.from("implants").delete().eq("owner_id", uid).eq("key", id));
   }
 }

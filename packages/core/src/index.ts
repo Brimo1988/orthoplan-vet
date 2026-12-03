@@ -15,4 +15,5 @@ export * from "./cora.js";
 export * from "./tplo.js";
 export * from "./osteotomy.js";
 export * from "./procedures.js";
+export * from "./implant-outline.js";
 export type { Point } from "@orthoplan/plan-schema";

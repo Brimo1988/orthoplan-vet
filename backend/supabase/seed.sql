@@ -1,1 +1,2 @@
--- Données de démonstration locales (supabase db reset). Le catalogue d'implants génériques arrive en Phase 5.
+-- Données de démonstration locales (supabase db reset). Le catalogue d'implants génériques est livré
+-- avec les apps (@orthoplan/plan-schema, generic-implants.json) et n'est pas inséré en base (D36).

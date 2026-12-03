@@ -4,6 +4,7 @@
  * Tout est exprimé en pixels de l'image originale.
  */
 import type { PlanObject, Point } from "@orthoplan/plan-schema";
+import { rotationToward } from "@/lib/implants/library";
 import { displayedPivot, movePivot, rotateHandlePoint, rotationFromHandle } from "./osteotomy";
 
 export interface Handle {
@@ -121,6 +122,8 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
       return key === "cut.center" ? { ...o, cut: { ...cut, center: p } } : o;
     }
     case "implant":
+      // « rotate » : poignée dessinée par l'extension Implants, au-delà de l'extrémité haute.
+      if (key === "rotate") return { ...o, rotationDeg: rotationToward(o, p) };
       return key === "position" ? { ...o, position: p } : o;
   }
 }

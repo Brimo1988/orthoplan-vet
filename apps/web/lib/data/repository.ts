@@ -15,7 +15,7 @@ import type {
   RadiographView,
   Side,
 } from "@/lib/domain/case";
-import type { Plan } from "@orthoplan/plan-schema";
+import type { ImplantDefinition, Plan } from "@orthoplan/plan-schema";
 
 export interface NewRadiograph {
   fileName: string;
@@ -71,6 +71,15 @@ export interface CaseRepository {
    * version. Lève `PlanConflictError` si cette version existe déjà (autre appareil plus rapide).
    */
   savePlan(plan: Plan): Promise<void>;
+
+  /**
+   * Implants importés par l'utilisateur (phase 5) ; ils restent dans son compte. Le catalogue
+   * générique est livré avec l'application et n'est pas renvoyé ici.
+   */
+  listCustomImplants(): Promise<ImplantDefinition[]>;
+  /** Ajoute ou remplace (même identifiant) des implants importés. */
+  saveCustomImplants(implants: ImplantDefinition[]): Promise<void>;
+  deleteCustomImplant(id: string): Promise<void>;
 }
 
 export class PlanConflictError extends Error {

@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { GENERIC_IMPLANT_CATALOG } from "@orthoplan/plan-schema";
 import { CaseInput } from "@/lib/domain/case";
 import { createPlan, prepareForSave } from "@/lib/workshop/plan-ops";
 import { DemoRepository } from "./demo-repository";
@@ -121,5 +122,18 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     await expect(repo.savePlan(p2)).rejects.toBeInstanceOf(PlanConflictError);
     await repo.deleteRadiograph(r.id);
     expect(await repo.getLatestPlan(r.id)).toBeNull();
+  });
+
+  it("garde les implants importés, les remplace par identifiant et les supprime", async () => {
+    const repo = new DemoRepository("implants-test");
+    const imp = GENERIC_IMPLANT_CATALOG.implants[0]!;
+    const mine = { ...imp, id: "ma-plaque", manufacturer: "Labo X" };
+    await repo.saveCustomImplants([mine]);
+    await repo.saveCustomImplants([{ ...mine, notes: "v2" }]);
+    const list = await repo.listCustomImplants();
+    expect(list).toHaveLength(1);
+    expect(list[0]!.notes).toBe("v2");
+    await repo.deleteCustomImplant("ma-plaque");
+    expect(await repo.listCustomImplants()).toEqual([]);
   });
 });

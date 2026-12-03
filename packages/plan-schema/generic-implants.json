@@ -1,0 +1,1927 @@
+{
+  "catalogVersion": 1,
+  "implants": [
+    {
+      "id": "gen-plate-1.5",
+      "name": {
+        "fr": "Plaque droite 1,5 mm",
+        "en": "Straight plate 1.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "1.5 mm",
+      "sizes": [
+        {
+          "id": "4h",
+          "label": "4 trous",
+          "dimensionsMm": {
+            "lengthMm": 21,
+            "widthMm": 4,
+            "holes": 4,
+            "holeDiameterMm": 1.7,
+            "holeSpacingMm": 4.5
+          }
+        },
+        {
+          "id": "5h",
+          "label": "5 trous",
+          "dimensionsMm": {
+            "lengthMm": 25,
+            "widthMm": 4,
+            "holes": 5,
+            "holeDiameterMm": 1.7,
+            "holeSpacingMm": 4.5
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 30,
+            "widthMm": 4,
+            "holes": 6,
+            "holeDiameterMm": 1.7,
+            "holeSpacingMm": 4.5
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 39,
+            "widthMm": 4,
+            "holes": 8,
+            "holeDiameterMm": 1.7,
+            "holeSpacingMm": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-plate-2.0",
+      "name": {
+        "fr": "Plaque droite 2 mm",
+        "en": "Straight plate 2.0 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "2.0 mm",
+      "sizes": [
+        {
+          "id": "4h",
+          "label": "4 trous",
+          "dimensionsMm": {
+            "lengthMm": 25,
+            "widthMm": 5,
+            "holes": 4,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "5h",
+          "label": "5 trous",
+          "dimensionsMm": {
+            "lengthMm": 31,
+            "widthMm": 5,
+            "holes": 5,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 36,
+            "widthMm": 5,
+            "holes": 6,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "7h",
+          "label": "7 trous",
+          "dimensionsMm": {
+            "lengthMm": 42,
+            "widthMm": 5,
+            "holes": 7,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 47,
+            "widthMm": 5,
+            "holes": 8,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 58,
+            "widthMm": 5,
+            "holes": 10,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-plate-2.4",
+      "name": {
+        "fr": "Plaque droite 2,4 mm",
+        "en": "Straight plate 2.4 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "2.4 mm",
+      "sizes": [
+        {
+          "id": "4h",
+          "label": "4 trous",
+          "dimensionsMm": {
+            "lengthMm": 28,
+            "widthMm": 6.5,
+            "holes": 4,
+            "holeDiameterMm": 2.6,
+            "holeSpacingMm": 6
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 40,
+            "widthMm": 6.5,
+            "holes": 6,
+            "holeDiameterMm": 2.6,
+            "holeSpacingMm": 6
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 52,
+            "widthMm": 6.5,
+            "holes": 8,
+            "holeDiameterMm": 2.6,
+            "holeSpacingMm": 6
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 64,
+            "widthMm": 6.5,
+            "holes": 10,
+            "holeDiameterMm": 2.6,
+            "holeSpacingMm": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-plate-2.7",
+      "name": {
+        "fr": "Plaque droite 2,7 mm",
+        "en": "Straight plate 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "4h",
+          "label": "4 trous",
+          "dimensionsMm": {
+            "lengthMm": 32,
+            "widthMm": 8,
+            "holes": 4,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "5h",
+          "label": "5 trous",
+          "dimensionsMm": {
+            "lengthMm": 39,
+            "widthMm": 8,
+            "holes": 5,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 46,
+            "widthMm": 8,
+            "holes": 6,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "7h",
+          "label": "7 trous",
+          "dimensionsMm": {
+            "lengthMm": 53,
+            "widthMm": 8,
+            "holes": 7,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 60,
+            "widthMm": 8,
+            "holes": 8,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 74,
+            "widthMm": 8,
+            "holes": 10,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "12h",
+          "label": "12 trous",
+          "dimensionsMm": {
+            "lengthMm": 88,
+            "widthMm": 8,
+            "holes": 12,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-plate-3.5",
+      "name": {
+        "fr": "Plaque droite 3,5 mm",
+        "en": "Straight plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "5h",
+          "label": "5 trous",
+          "dimensionsMm": {
+            "lengthMm": 56,
+            "widthMm": 11,
+            "holes": 5,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 66,
+            "widthMm": 11,
+            "holes": 6,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "7h",
+          "label": "7 trous",
+          "dimensionsMm": {
+            "lengthMm": 76,
+            "widthMm": 11,
+            "holes": 7,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 86,
+            "widthMm": 11,
+            "holes": 8,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 106,
+            "widthMm": 11,
+            "holes": 10,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "12h",
+          "label": "12 trous",
+          "dimensionsMm": {
+            "lengthMm": 126,
+            "widthMm": 11,
+            "holes": 12,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "14h",
+          "label": "14 trous",
+          "dimensionsMm": {
+            "lengthMm": 146,
+            "widthMm": 11,
+            "holes": 14,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-plate-3.5-broad",
+      "name": {
+        "fr": "Plaque large 3,5 mm",
+        "en": "Broad plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 86,
+            "widthMm": 14.3,
+            "holes": 8,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 106,
+            "widthMm": 14.3,
+            "holes": 10,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "12h",
+          "label": "12 trous",
+          "dimensionsMm": {
+            "lengthMm": 126,
+            "widthMm": 14.3,
+            "holes": 12,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "14h",
+          "label": "14 trous",
+          "dimensionsMm": {
+            "lengthMm": 146,
+            "widthMm": 14.3,
+            "holes": 14,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-recon-2.7",
+      "name": {
+        "fr": "Plaque de reconstruction 2,7 mm",
+        "en": "Reconstruction plate 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "2.7 mm",
+      "notes": "Plaque modelable : le contour réel suit l'os.",
+      "sizes": [
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 46,
+            "widthMm": 7.2,
+            "holes": 6,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 60,
+            "widthMm": 7.2,
+            "holes": 8,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 74,
+            "widthMm": 7.2,
+            "holes": 10,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "12h",
+          "label": "12 trous",
+          "dimensionsMm": {
+            "lengthMm": 88,
+            "widthMm": 7.2,
+            "holes": 12,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-recon-3.5",
+      "name": {
+        "fr": "Plaque de reconstruction 3,5 mm",
+        "en": "Reconstruction plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "3.5 mm",
+      "notes": "Plaque modelable : le contour réel suit l'os.",
+      "sizes": [
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 66,
+            "widthMm": 9.9,
+            "holes": 6,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "8h",
+          "label": "8 trous",
+          "dimensionsMm": {
+            "lengthMm": 86,
+            "widthMm": 9.9,
+            "holes": 8,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 106,
+            "widthMm": 9.9,
+            "holes": 10,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "12h",
+          "label": "12 trous",
+          "dimensionsMm": {
+            "lengthMm": 126,
+            "widthMm": 9.9,
+            "holes": 12,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "14h",
+          "label": "14 trous",
+          "dimensionsMm": {
+            "lengthMm": 146,
+            "widthMm": 9.9,
+            "holes": 14,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-arthrodesis-2.7-3.5",
+      "name": {
+        "fr": "Plaque d'arthrodèse 3,5 mm",
+        "en": "Arthrodesis plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "plate",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "9h",
+          "label": "9 trous",
+          "dimensionsMm": {
+            "lengthMm": 96,
+            "widthMm": 9.4,
+            "holes": 9,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "10h",
+          "label": "10 trous",
+          "dimensionsMm": {
+            "lengthMm": 106,
+            "widthMm": 9.4,
+            "holes": 10,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "11h",
+          "label": "11 trous",
+          "dimensionsMm": {
+            "lengthMm": 116,
+            "widthMm": 9.4,
+            "holes": 11,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cblo-2.7",
+      "name": {
+        "fr": "Plaque CBLO générique 2,7 mm",
+        "en": "Generic CBLO plate 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "tplo_plate",
+      "shape": "plate",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "5h",
+          "label": "5 trous",
+          "dimensionsMm": {
+            "lengthMm": 39,
+            "widthMm": 8,
+            "holes": 5,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "6h",
+          "label": "6 trous",
+          "dimensionsMm": {
+            "lengthMm": 46,
+            "widthMm": 8,
+            "holes": 6,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplate-2.0",
+      "name": {
+        "fr": "Plaque en T 2 mm",
+        "en": "T-plate 2.0 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "tPlate",
+      "system": "2.0 mm",
+      "sizes": [
+        {
+          "id": "3-3",
+          "label": "3+3",
+          "dimensionsMm": {
+            "lengthMm": 29,
+            "widthMm": 5,
+            "headWidthMm": 10.5,
+            "headLengthMm": 9.9,
+            "holes": 3,
+            "headHoles": 3,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        },
+        {
+          "id": "3-5",
+          "label": "3+5",
+          "dimensionsMm": {
+            "lengthMm": 40,
+            "widthMm": 5,
+            "headWidthMm": 10.5,
+            "headLengthMm": 9.9,
+            "holes": 5,
+            "headHoles": 3,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplate-2.7",
+      "name": {
+        "fr": "Plaque en T 2,7 mm",
+        "en": "T-plate 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "tPlate",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "3-4",
+          "label": "3+4",
+          "dimensionsMm": {
+            "lengthMm": 43,
+            "widthMm": 8,
+            "headWidthMm": 16.8,
+            "headLengthMm": 12.6,
+            "holes": 4,
+            "headHoles": 3,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "3-6",
+          "label": "3+6",
+          "dimensionsMm": {
+            "lengthMm": 57,
+            "widthMm": 8,
+            "headWidthMm": 16.8,
+            "headLengthMm": 12.6,
+            "holes": 6,
+            "headHoles": 3,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplate-3.5",
+      "name": {
+        "fr": "Plaque en T 3,5 mm",
+        "en": "T-plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "plate",
+      "shape": "tPlate",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "3-4",
+          "label": "3+4",
+          "dimensionsMm": {
+            "lengthMm": 62,
+            "widthMm": 11,
+            "headWidthMm": 23.1,
+            "headLengthMm": 18,
+            "holes": 4,
+            "headHoles": 3,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "3-6",
+          "label": "3+6",
+          "dimensionsMm": {
+            "lengthMm": 82,
+            "widthMm": 11,
+            "headWidthMm": 23.1,
+            "headLengthMm": 18,
+            "holes": 6,
+            "headHoles": 3,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplo-2.0",
+      "name": {
+        "fr": "Plaque TPLO générique 2 mm",
+        "en": "Generic TPLO plate 2.0 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "tplo_plate",
+      "shape": "tploPlate",
+      "system": "2.0 mm",
+      "sizes": [
+        {
+          "id": "s",
+          "label": "S",
+          "dimensionsMm": {
+            "lengthMm": 29,
+            "widthMm": 5,
+            "headWidthMm": 10.5,
+            "headLengthMm": 9.9,
+            "holes": 3,
+            "headHoles": 3,
+            "holeDiameterMm": 2.2,
+            "holeSpacingMm": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplo-2.7",
+      "name": {
+        "fr": "Plaque TPLO générique 2,7 mm",
+        "en": "Generic TPLO plate 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "tplo_plate",
+      "shape": "tploPlate",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "s",
+          "label": "S",
+          "dimensionsMm": {
+            "lengthMm": 36,
+            "widthMm": 8,
+            "headWidthMm": 16.8,
+            "headLengthMm": 12.6,
+            "holes": 3,
+            "headHoles": 3,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        },
+        {
+          "id": "m",
+          "label": "M",
+          "dimensionsMm": {
+            "lengthMm": 43,
+            "widthMm": 8,
+            "headWidthMm": 16.8,
+            "headLengthMm": 12.6,
+            "holes": 4,
+            "headHoles": 3,
+            "holeDiameterMm": 3,
+            "holeSpacingMm": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tplo-3.5",
+      "name": {
+        "fr": "Plaque TPLO générique 3,5 mm",
+        "en": "Generic TPLO plate 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "tplo_plate",
+      "shape": "tploPlate",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "m",
+          "label": "M",
+          "dimensionsMm": {
+            "lengthMm": 52,
+            "widthMm": 11,
+            "headWidthMm": 23.1,
+            "headLengthMm": 18,
+            "holes": 3,
+            "headHoles": 3,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        },
+        {
+          "id": "l",
+          "label": "L",
+          "dimensionsMm": {
+            "lengthMm": 72,
+            "widthMm": 11,
+            "headWidthMm": 23.1,
+            "headLengthMm": 18,
+            "holes": 5,
+            "headHoles": 3,
+            "holeDiameterMm": 4,
+            "holeSpacingMm": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cortical-1.5",
+      "name": {
+        "fr": "Vis corticale 1,5 mm",
+        "en": "Cortical screw 1.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "1.5 mm",
+      "sizes": [
+        {
+          "id": "6mm",
+          "label": "6 mm",
+          "dimensionsMm": {
+            "lengthMm": 6,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        },
+        {
+          "id": "8mm",
+          "label": "8 mm",
+          "dimensionsMm": {
+            "lengthMm": 8,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        },
+        {
+          "id": "10mm",
+          "label": "10 mm",
+          "dimensionsMm": {
+            "lengthMm": 10,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        },
+        {
+          "id": "12mm",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 12,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        },
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 1.5,
+            "headDiameterMm": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cortical-2.0",
+      "name": {
+        "fr": "Vis corticale 2 mm",
+        "en": "Cortical screw 2 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "2 mm",
+      "sizes": [
+        {
+          "id": "8mm",
+          "label": "8 mm",
+          "dimensionsMm": {
+            "lengthMm": 8,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "10mm",
+          "label": "10 mm",
+          "dimensionsMm": {
+            "lengthMm": 10,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "12mm",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 12,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 2,
+            "headDiameterMm": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cortical-2.4",
+      "name": {
+        "fr": "Vis corticale 2,4 mm",
+        "en": "Cortical screw 2.4 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "2.4 mm",
+      "sizes": [
+        {
+          "id": "10mm",
+          "label": "10 mm",
+          "dimensionsMm": {
+            "lengthMm": 10,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "12mm",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 12,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "22mm",
+          "label": "22 mm",
+          "dimensionsMm": {
+            "lengthMm": 22,
+            "diameterMm": 2.4,
+            "headDiameterMm": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cortical-2.7",
+      "name": {
+        "fr": "Vis corticale 2,7 mm",
+        "en": "Cortical screw 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "10mm",
+          "label": "10 mm",
+          "dimensionsMm": {
+            "lengthMm": 10,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "12mm",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 12,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "24mm",
+          "label": "24 mm",
+          "dimensionsMm": {
+            "lengthMm": 24,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        },
+        {
+          "id": "28mm",
+          "label": "28 mm",
+          "dimensionsMm": {
+            "lengthMm": 28,
+            "diameterMm": 2.7,
+            "headDiameterMm": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cortical-3.5",
+      "name": {
+        "fr": "Vis corticale 3,5 mm",
+        "en": "Cortical screw 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "24mm",
+          "label": "24 mm",
+          "dimensionsMm": {
+            "lengthMm": 24,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "28mm",
+          "label": "28 mm",
+          "dimensionsMm": {
+            "lengthMm": 28,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "32mm",
+          "label": "32 mm",
+          "dimensionsMm": {
+            "lengthMm": 32,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "36mm",
+          "label": "36 mm",
+          "dimensionsMm": {
+            "lengthMm": 36,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "40mm",
+          "label": "40 mm",
+          "dimensionsMm": {
+            "lengthMm": 40,
+            "diameterMm": 3.5,
+            "headDiameterMm": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-locking-2.7",
+      "name": {
+        "fr": "Vis verrouillée 2,7 mm",
+        "en": "Locking screw 2.7 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "2.7 mm",
+      "sizes": [
+        {
+          "id": "10mm",
+          "label": "10 mm",
+          "dimensionsMm": {
+            "lengthMm": 10,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "12mm",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 12,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        },
+        {
+          "id": "24mm",
+          "label": "24 mm",
+          "dimensionsMm": {
+            "lengthMm": 24,
+            "diameterMm": 2.7,
+            "headDiameterMm": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-locking-3.5",
+      "name": {
+        "fr": "Vis verrouillée 3,5 mm",
+        "en": "Locking screw 3.5 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "3.5 mm",
+      "sizes": [
+        {
+          "id": "14mm",
+          "label": "14 mm",
+          "dimensionsMm": {
+            "lengthMm": 14,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "16mm",
+          "label": "16 mm",
+          "dimensionsMm": {
+            "lengthMm": 16,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "18mm",
+          "label": "18 mm",
+          "dimensionsMm": {
+            "lengthMm": 18,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "24mm",
+          "label": "24 mm",
+          "dimensionsMm": {
+            "lengthMm": 24,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "28mm",
+          "label": "28 mm",
+          "dimensionsMm": {
+            "lengthMm": 28,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        },
+        {
+          "id": "32mm",
+          "label": "32 mm",
+          "dimensionsMm": {
+            "lengthMm": 32,
+            "diameterMm": 3.5,
+            "headDiameterMm": 5.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-cancellous-4.0",
+      "name": {
+        "fr": "Vis spongieuse 4 mm",
+        "en": "Cancellous screw 4 mm"
+      },
+      "manufacturer": "Générique",
+      "type": "screw",
+      "shape": "screw",
+      "system": "4 mm",
+      "sizes": [
+        {
+          "id": "20mm",
+          "label": "20 mm",
+          "dimensionsMm": {
+            "lengthMm": 20,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "25mm",
+          "label": "25 mm",
+          "dimensionsMm": {
+            "lengthMm": 25,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "30mm",
+          "label": "30 mm",
+          "dimensionsMm": {
+            "lengthMm": 30,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "35mm",
+          "label": "35 mm",
+          "dimensionsMm": {
+            "lengthMm": 35,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "40mm",
+          "label": "40 mm",
+          "dimensionsMm": {
+            "lengthMm": 40,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        },
+        {
+          "id": "45mm",
+          "label": "45 mm",
+          "dimensionsMm": {
+            "lengthMm": 45,
+            "diameterMm": 4,
+            "headDiameterMm": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-kwire",
+      "name": {
+        "fr": "Broche de Kirschner",
+        "en": "Kirschner wire"
+      },
+      "manufacturer": "Générique",
+      "type": "wire",
+      "shape": "pin",
+      "sizes": [
+        {
+          "id": "d0_8",
+          "label": "Ø 0,8 mm",
+          "dimensionsMm": {
+            "lengthMm": 100,
+            "diameterMm": 0.8
+          }
+        },
+        {
+          "id": "d1",
+          "label": "Ø 1 mm",
+          "dimensionsMm": {
+            "lengthMm": 100,
+            "diameterMm": 1
+          }
+        },
+        {
+          "id": "d1_25",
+          "label": "Ø 1,25 mm",
+          "dimensionsMm": {
+            "lengthMm": 100,
+            "diameterMm": 1.25
+          }
+        },
+        {
+          "id": "d1_6",
+          "label": "Ø 1,6 mm",
+          "dimensionsMm": {
+            "lengthMm": 100,
+            "diameterMm": 1.6
+          }
+        },
+        {
+          "id": "d2",
+          "label": "Ø 2 mm",
+          "dimensionsMm": {
+            "lengthMm": 100,
+            "diameterMm": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-pin",
+      "name": {
+        "fr": "Broche centromédullaire",
+        "en": "Intramedullary pin"
+      },
+      "manufacturer": "Générique",
+      "type": "pin",
+      "shape": "pin",
+      "sizes": [
+        {
+          "id": "d2",
+          "label": "Ø 2 mm",
+          "dimensionsMm": {
+            "lengthMm": 150,
+            "diameterMm": 2
+          }
+        },
+        {
+          "id": "d2_4",
+          "label": "Ø 2,4 mm",
+          "dimensionsMm": {
+            "lengthMm": 150,
+            "diameterMm": 2.4
+          }
+        },
+        {
+          "id": "d3_2",
+          "label": "Ø 3,2 mm",
+          "dimensionsMm": {
+            "lengthMm": 150,
+            "diameterMm": 3.2
+          }
+        },
+        {
+          "id": "d4",
+          "label": "Ø 4 mm",
+          "dimensionsMm": {
+            "lengthMm": 150,
+            "diameterMm": 4
+          }
+        },
+        {
+          "id": "d4_8",
+          "label": "Ø 4,8 mm",
+          "dimensionsMm": {
+            "lengthMm": 150,
+            "diameterMm": 4.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-nail",
+      "name": {
+        "fr": "Clou verrouillé",
+        "en": "Interlocking nail"
+      },
+      "manufacturer": "Générique",
+      "type": "pin",
+      "shape": "nail",
+      "sizes": [
+        {
+          "id": "d4",
+          "label": "Ø 4 mm",
+          "dimensionsMm": {
+            "lengthMm": 88,
+            "diameterMm": 4,
+            "holes": 4,
+            "holeDiameterMm": 1.8
+          }
+        },
+        {
+          "id": "d6",
+          "label": "Ø 6 mm",
+          "dimensionsMm": {
+            "lengthMm": 132,
+            "diameterMm": 6,
+            "holes": 4,
+            "holeDiameterMm": 2.7
+          }
+        },
+        {
+          "id": "d8",
+          "label": "Ø 8 mm",
+          "dimensionsMm": {
+            "lengthMm": 176,
+            "diameterMm": 8,
+            "holes": 4,
+            "holeDiameterMm": 3.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-tta-cage",
+      "name": {
+        "fr": "Cage TTA générique",
+        "en": "Generic TTA cage"
+      },
+      "manufacturer": "Générique",
+      "type": "cage",
+      "shape": "cage",
+      "sizes": [
+        {
+          "id": "d3",
+          "label": "3 mm",
+          "dimensionsMm": {
+            "lengthMm": 23,
+            "widthMm": 3
+          }
+        },
+        {
+          "id": "d4_5",
+          "label": "4,5 mm",
+          "dimensionsMm": {
+            "lengthMm": 25,
+            "widthMm": 4.5
+          }
+        },
+        {
+          "id": "d6",
+          "label": "6 mm",
+          "dimensionsMm": {
+            "lengthMm": 26,
+            "widthMm": 6
+          }
+        },
+        {
+          "id": "d7_5",
+          "label": "7,5 mm",
+          "dimensionsMm": {
+            "lengthMm": 28,
+            "widthMm": 7.5
+          }
+        },
+        {
+          "id": "d9",
+          "label": "9 mm",
+          "dimensionsMm": {
+            "lengthMm": 29,
+            "widthMm": 9
+          }
+        },
+        {
+          "id": "d10_5",
+          "label": "10,5 mm",
+          "dimensionsMm": {
+            "lengthMm": 31,
+            "widthMm": 10.5
+          }
+        },
+        {
+          "id": "d12",
+          "label": "12 mm",
+          "dimensionsMm": {
+            "lengthMm": 32,
+            "widthMm": 12
+          }
+        },
+        {
+          "id": "d13_5",
+          "label": "13,5 mm",
+          "dimensionsMm": {
+            "lengthMm": 34,
+            "widthMm": 13.5
+          }
+        },
+        {
+          "id": "d15",
+          "label": "15 mm",
+          "dimensionsMm": {
+            "lengthMm": 35,
+            "widthMm": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-thr-cup",
+      "name": {
+        "fr": "Cupule PTH générique",
+        "en": "Generic THR cup"
+      },
+      "manufacturer": "Générique",
+      "type": "thr_cup",
+      "shape": "cup",
+      "sizes": [
+        {
+          "id": "d14",
+          "label": "Ø 14 mm",
+          "dimensionsMm": {
+            "diameterMm": 14
+          }
+        },
+        {
+          "id": "d16",
+          "label": "Ø 16 mm",
+          "dimensionsMm": {
+            "diameterMm": 16
+          }
+        },
+        {
+          "id": "d18",
+          "label": "Ø 18 mm",
+          "dimensionsMm": {
+            "diameterMm": 18
+          }
+        },
+        {
+          "id": "d20",
+          "label": "Ø 20 mm",
+          "dimensionsMm": {
+            "diameterMm": 20
+          }
+        },
+        {
+          "id": "d22",
+          "label": "Ø 22 mm",
+          "dimensionsMm": {
+            "diameterMm": 22
+          }
+        },
+        {
+          "id": "d24",
+          "label": "Ø 24 mm",
+          "dimensionsMm": {
+            "diameterMm": 24
+          }
+        },
+        {
+          "id": "d26",
+          "label": "Ø 26 mm",
+          "dimensionsMm": {
+            "diameterMm": 26
+          }
+        },
+        {
+          "id": "d28",
+          "label": "Ø 28 mm",
+          "dimensionsMm": {
+            "diameterMm": 28
+          }
+        },
+        {
+          "id": "d30",
+          "label": "Ø 30 mm",
+          "dimensionsMm": {
+            "diameterMm": 30
+          }
+        },
+        {
+          "id": "d32",
+          "label": "Ø 32 mm",
+          "dimensionsMm": {
+            "diameterMm": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-thr-stem",
+      "name": {
+        "fr": "Tige fémorale PTH générique",
+        "en": "Generic THR femoral stem"
+      },
+      "manufacturer": "Générique",
+      "type": "thr_stem",
+      "shape": "stem",
+      "sizes": [
+        {
+          "id": "s5",
+          "label": "#5",
+          "dimensionsMm": {
+            "lengthMm": 80,
+            "widthMm": 15.5
+          }
+        },
+        {
+          "id": "s6",
+          "label": "#6",
+          "dimensionsMm": {
+            "lengthMm": 86,
+            "widthMm": 17
+          }
+        },
+        {
+          "id": "s7",
+          "label": "#7",
+          "dimensionsMm": {
+            "lengthMm": 92,
+            "widthMm": 18.5
+          }
+        },
+        {
+          "id": "s8",
+          "label": "#8",
+          "dimensionsMm": {
+            "lengthMm": 98,
+            "widthMm": 20
+          }
+        },
+        {
+          "id": "s9",
+          "label": "#9",
+          "dimensionsMm": {
+            "lengthMm": 104,
+            "widthMm": 21.5
+          }
+        },
+        {
+          "id": "s10",
+          "label": "#10",
+          "dimensionsMm": {
+            "lengthMm": 110,
+            "widthMm": 23
+          }
+        },
+        {
+          "id": "s11",
+          "label": "#11",
+          "dimensionsMm": {
+            "lengthMm": 116,
+            "widthMm": 24.5
+          }
+        },
+        {
+          "id": "s12",
+          "label": "#12",
+          "dimensionsMm": {
+            "lengthMm": 122,
+            "widthMm": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "gen-thr-head",
+      "name": {
+        "fr": "Tête fémorale PTH générique",
+        "en": "Generic THR femoral head"
+      },
+      "manufacturer": "Générique",
+      "type": "thr_head",
+      "shape": "head",
+      "sizes": [
+        {
+          "id": "d8",
+          "label": "Ø 8 mm",
+          "dimensionsMm": {
+            "diameterMm": 8
+          }
+        },
+        {
+          "id": "d10",
+          "label": "Ø 10 mm",
+          "dimensionsMm": {
+            "diameterMm": 10
+          }
+        },
+        {
+          "id": "d12",
+          "label": "Ø 12 mm",
+          "dimensionsMm": {
+            "diameterMm": 12
+          }
+        },
+        {
+          "id": "d14",
+          "label": "Ø 14 mm",
+          "dimensionsMm": {
+            "diameterMm": 14
+          }
+        },
+        {
+          "id": "d17",
+          "label": "Ø 17 mm",
+          "dimensionsMm": {
+            "diameterMm": 17
+          }
+        }
+      ]
+    }
+  ]
+}

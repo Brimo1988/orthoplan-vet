@@ -7,12 +7,13 @@ import type { Plan } from "@orthoplan/plan-schema";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { qk, useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
 import { DEFAULT_LAYER_NAMES, createPlan } from "@/lib/workshop/plan-ops";
+import { useImplantsExtension } from "./implants";
 import { usePlanningExtension } from "./planning";
-import { WorkshopEditor } from "./workshop-editor";
+import { WorkshopEditor, combineExtensions } from "./workshop-editor";
 
 export const APP_VERSION = "0.4.0";
 
@@ -97,7 +98,9 @@ function Ready({
         layerNames: DEFAULT_LAYER_NAMES.map((k) => t(`layerNames.${k}`)),
       }),
   );
-  const extension = usePlanningExtension(image);
+  const planning = usePlanningExtension(image);
+  const implants = useImplantsExtension();
+  const extension = useMemo(() => combineExtensions(planning, implants), [planning, implants]);
   return (
     <WorkshopEditor
       radio={radio}

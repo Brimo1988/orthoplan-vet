@@ -14,7 +14,7 @@ import type {
   RadiographRecord,
 } from "@/lib/domain/case";
 import { applyCaseQuery } from "@/lib/domain/search";
-import { Plan } from "@orthoplan/plan-schema";
+import { ImplantDefinition, Plan } from "@orthoplan/plan-schema";
 import {
   PlanConflictError,
   type CaseRepository,
@@ -57,6 +57,7 @@ interface DemoDb extends DBSchema {
     value: StoredPlan;
     indexes: { byCase: string; byRadiograph: string };
   };
+  implants: { key: string; value: { id: string; implant: unknown; savedAt: string } };
 }
 
 export const DEMO_DB_NAME = "orthoplan-demo";
@@ -74,7 +75,7 @@ export class DemoRepository implements CaseRepository {
 
   /** Ouverture paresseuse : rien ne touche IndexedDB pendant le rendu serveur. */
   private get db(): Promise<IDBPDatabase<DemoDb>> {
-    this.dbPromise ??= openDB<DemoDb>(this.dbName, 2, {
+    this.dbPromise ??= openDB<DemoDb>(this.dbName, 3, {
       upgrade(db, oldVersion) {
         if (oldVersion < 1) {
           db.createObjectStore("cases", { keyPath: "id" });
@@ -88,6 +89,7 @@ export class DemoRepository implements CaseRepository {
           plans.createIndex("byCase", "caseId");
           plans.createIndex("byRadiograph", "radiographId");
         }
+        if (oldVersion < 3) db.createObjectStore("implants", { keyPath: "id" });
       },
     });
     return this.dbPromise;
@@ -329,6 +331,27 @@ export class DemoRepository implements CaseRepository {
     const c = await tx.objectStore("cases").get(plan.caseId);
     if (c) await tx.objectStore("cases").put({ ...c, updatedAt: now() });
     await tx.done;
+  }
+
+  async listCustomImplants(): Promise<ImplantDefinition[]> {
+    const rows = await (await this.db).getAll("implants");
+    rows.sort((a, b) => a.savedAt.localeCompare(b.savedAt) || a.id.localeCompare(b.id));
+    return rows.flatMap((r) => {
+      const p = ImplantDefinition.safeParse(r.implant);
+      return p.success ? [p.data] : [];
+    });
+  }
+
+  async saveCustomImplants(implants: ImplantDefinition[]): Promise<void> {
+    const tx = (await this.db).transaction("implants", "readwrite");
+    const at = now();
+    for (const imp of implants)
+      await tx.store.put({ id: imp.id, implant: JSON.parse(JSON.stringify(imp)), savedAt: at });
+    await tx.done;
+  }
+
+  async deleteCustomImplant(id: string): Promise<void> {
+    await (await this.db).delete("implants", id);
   }
 
   private async touch(caseId: string) {

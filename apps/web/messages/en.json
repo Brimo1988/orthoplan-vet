@@ -492,5 +492,65 @@
       "thrGeneric": "Generic sizes only: use your manufacturer's templates.",
       "parallel": "Parallel axes: no angulation detected."
     }
+  },
+  "implants": {
+    "tab": "Implants",
+    "library": "Generic library",
+    "needsCalibration": "Calibrate the radiograph first: implants are drawn at true scale (mm).",
+    "search": "Search (3.5 plate, screw, cup…)",
+    "category": "Category",
+    "manufacturer": "Manufacturer",
+    "allManufacturers": "All manufacturers",
+    "favoritesOnly": "Favourites only",
+    "favorite": "Add “{name}” to favourites",
+    "unfavorite": "Remove “{name}” from favourites",
+    "noFavorite": "No favourites yet: tap an implant's star to add it.",
+    "noResult": "No matching implant.",
+    "sizeLabel": "Size",
+    "place": "Place on the radiograph",
+    "placeHint": "Click where the implant should be centred.",
+    "selected": "Selected implant",
+    "selectHelp": "Select a placed implant to change its size, orientation or mirror it.",
+    "notInLibrary": "This implant is no longer in the library: its outline stays frozen in the plan.",
+    "reference": "ref.",
+    "rotation": "Rotation (°, clockwise +)",
+    "rotateLeft": "Rotate 90° left",
+    "rotateRight": "Rotate 90° right",
+    "flip": "Mirror",
+    "handles": "Drag the implant to move it and the round handle to rotate it.",
+    "collision": "Overlaps: {names}. Check the fit (simplified envelope check).",
+    "collisionCount": "{count, plural, one {# implant overlaps} other {# implants overlap}} on this plan.",
+    "noScale": "unknown scale",
+    "genericNotice": "Generic, schematic templates with no manufacturer data: always check the dimensions of the implant actually used.",
+    "types": {
+      "all": "All categories",
+      "plate": "Plates",
+      "tplo_plate": "Osteotomy plates (TPLO, CBLO)",
+      "screw": "Screws",
+      "cage": "Cages (TTA)",
+      "pin": "Pins and nails",
+      "wire": "Wires (Kirschner wires)",
+      "thr_cup": "THR — cups",
+      "thr_stem": "THR — stems",
+      "thr_head": "THR — heads",
+      "other": "Other"
+    },
+    "size": {
+      "holes": "{n, plural, one {# hole} other {# holes}}",
+      "headHoles": "{head}+{n} holes"
+    },
+    "import": {
+      "title": "My implants (import)",
+      "help": "Import your own implants as CSV or JSON (one row per size). They stay in your account and are not shared with anyone.",
+      "button": "Import CSV / JSON",
+      "importing": "Importing…",
+      "template": "CSV template",
+      "failed": "Import failed. Please try again.",
+      "result": "{count, plural, =0 {No implant imported.} one {# implant imported.} other {# implants imported.}}",
+      "more": "… and {count} more issues",
+      "reservedId": "ID reserved for the generic catalogue: choose another implant_id",
+      "sizes": "{count, plural, one {# size} other {# sizes}}",
+      "delete": "Delete “{name}”"
+    }
   }
 }

@@ -1353,6 +1353,89 @@
                   "reference": {
                     "type": "string",
                     "maxLength": 80
+                  },
+                  "shape": {
+                    "description": "Forme paramétrique dessinée (phase 5)",
+                    "type": "string",
+                    "enum": [
+                      "plate",
+                      "tPlate",
+                      "tploPlate",
+                      "screw",
+                      "pin",
+                      "nail",
+                      "cage",
+                      "cup",
+                      "stem",
+                      "head",
+                      "rect"
+                    ]
+                  },
+                  "dimensionsMm": {
+                    "description": "Dimensions figées : le plan se redessine même si l'implant est supprimé du catalogue",
+                    "type": "object",
+                    "properties": {
+                      "lengthMm": {
+                        "description": "Longueur totale le long de l'axe principal",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 500
+                      },
+                      "widthMm": {
+                        "description": "Largeur (plaque, cage, tige proximale)",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "diameterMm": {
+                        "description": "Diamètre (vis, broche, clou, cupule, tête)",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 80
+                      },
+                      "headDiameterMm": {
+                        "description": "Diamètre de la tête de vis",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 30
+                      },
+                      "headWidthMm": {
+                        "description": "Largeur de la tête de plaque (T, TPLO)",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "headLengthMm": {
+                        "description": "Longueur de la tête de plaque (T, TPLO)",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 100
+                      },
+                      "holes": {
+                        "description": "Trous de la partie droite",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 40
+                      },
+                      "headHoles": {
+                        "description": "Trous de la tête",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "holeDiameterMm": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 15
+                      },
+                      "holeSpacingMm": {
+                        "description": "Entraxe des trous (défaut : réparti)",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 50
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -1378,13 +1461,15 @@
                   "y"
                 ],
                 "additionalProperties": false,
-                "description": "Point en pixels de l'image originale"
+                "description": "Point d'ancrage (centre de l'implant)"
               },
               "rotationDeg": {
-                "type": "number"
+                "type": "number",
+                "description": "Rotation ; 0 = axe principal vertical, vers le bas"
               },
               "flipped": {
                 "default": false,
+                "description": "Miroir gauche/droite dans le repère de l'implant",
                 "type": "boolean"
               }
             },
