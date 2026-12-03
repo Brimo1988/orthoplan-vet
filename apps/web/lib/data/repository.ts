@@ -1,0 +1,68 @@
+/**
+ * Accès aux données de l'app web. Deux implémentations :
+ *  - SupabaseRepository : production, RLS appliquée par la base, contacts chiffrés côté serveur ;
+ *  - DemoRepository : sans compte ni serveur, tout reste dans le navigateur (IndexedDB).
+ * Les écrans ne connaissent que cette interface.
+ */
+import type {
+  AttachmentRecord,
+  CaseFields,
+  CaseQuery,
+  CaseRecord,
+  ContactFields,
+  ContactKind,
+  RadiographRecord,
+  RadiographView,
+  Side,
+} from "@/lib/domain/case";
+
+export interface NewRadiograph {
+  fileName: string;
+  mimeType: RadiographRecord["mimeType"];
+  widthPx: number;
+  heightPx: number;
+  /** Fichier d'origine, conservé tel quel (y compris DICOM). */
+  original: Blob;
+  /** Rendu affichable (PNG) : identique à l'original pour JPG/PNG, converti pour DICOM. */
+  display: Blob;
+  /** Miniature JPEG (≤ 320 px). */
+  thumbnail: Blob;
+  view?: RadiographView;
+  laterality?: Side;
+  takenOn?: string | null;
+}
+
+export interface RadiographPatch {
+  view?: RadiographView;
+  laterality?: Side;
+  takenOn?: string | null;
+  sortOrder?: number;
+}
+
+export interface CaseRepository {
+  readonly mode: "supabase" | "demo";
+
+  listCases(query: CaseQuery): Promise<CaseRecord[]>;
+  getCase(id: string): Promise<CaseRecord | null>;
+  createCase(fields: CaseFields): Promise<CaseRecord>;
+  updateCase(id: string, fields: CaseFields): Promise<CaseRecord>;
+  deleteCase(id: string): Promise<void>;
+
+  getContacts(caseId: string): Promise<Partial<Record<ContactKind, ContactFields>>>;
+  saveContact(caseId: string, contact: ContactFields): Promise<void>;
+
+  listRadiographs(caseId: string): Promise<RadiographRecord[]>;
+  addRadiograph(caseId: string, r: NewRadiograph): Promise<RadiographRecord>;
+  updateRadiograph(id: string, patch: RadiographPatch): Promise<void>;
+  deleteRadiograph(id: string): Promise<void>;
+  /** URL temporaire (signée ou blob:) de l'image affichable. */
+  radiographUrl(r: RadiographRecord, variant: "display" | "thumbnail"): Promise<string>;
+
+  listAttachments(caseId: string): Promise<AttachmentRecord[]>;
+  addAttachment(caseId: string, file: File): Promise<AttachmentRecord>;
+  deleteAttachment(id: string): Promise<void>;
+  attachmentUrl(a: AttachmentRecord): Promise<string>;
+}
+
+export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export const MAX_RADIOGRAPH_BYTES = 80 * 1024 * 1024;

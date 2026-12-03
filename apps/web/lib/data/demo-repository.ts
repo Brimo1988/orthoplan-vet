@@ -1,0 +1,275 @@
+/**
+ * Source de données de démonstration : tout reste dans ce navigateur (IndexedDB). Aucune donnée
+ * ne quitte l'appareil. Les coordonnées sont chiffrées (AES-GCM) avec une clé non exportable
+ * propre à l'appareil, comme le sont celles de la version Supabase côté serveur.
+ */
+import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type {
+  AttachmentRecord,
+  CaseFields,
+  CaseQuery,
+  CaseRecord,
+  ContactFields,
+  ContactKind,
+  RadiographRecord,
+} from "@/lib/domain/case";
+import { applyCaseQuery } from "@/lib/domain/search";
+import type { CaseRepository, NewRadiograph, RadiographPatch } from "./repository";
+
+type StoredCase = Omit<CaseRecord, "radiographCount" | "coverThumbnail">;
+interface StoredContact {
+  key: string; // `${caseId}:${kind}`
+  caseId: string;
+  iv: Uint8Array;
+  data: ArrayBuffer;
+}
+interface StoredRadiograph extends RadiographRecord {
+  original: Blob;
+  display: Blob;
+  thumbnail: Blob;
+}
+interface StoredAttachment extends AttachmentRecord {
+  blob: Blob;
+}
+
+interface DemoDb extends DBSchema {
+  cases: { key: string; value: StoredCase };
+  contacts: { key: string; value: StoredContact; indexes: { byCase: string } };
+  radiographs: { key: string; value: StoredRadiograph; indexes: { byCase: string } };
+  attachments: { key: string; value: StoredAttachment; indexes: { byCase: string } };
+  keys: { key: string; value: CryptoKey };
+}
+
+export const DEMO_DB_NAME = "orthoplan-demo";
+
+function now(): string {
+  return new Date().toISOString();
+}
+
+export class DemoRepository implements CaseRepository {
+  readonly mode = "demo" as const;
+  private dbPromise: Promise<IDBPDatabase<DemoDb>> | null = null;
+  private urls = new Map<string, string>();
+
+  constructor(private readonly dbName = DEMO_DB_NAME) {}
+
+  /** Ouverture paresseuse : rien ne touche IndexedDB pendant le rendu serveur. */
+  private get db(): Promise<IDBPDatabase<DemoDb>> {
+    this.dbPromise ??= openDB<DemoDb>(this.dbName, 1, {
+      upgrade(db) {
+        db.createObjectStore("cases", { keyPath: "id" });
+        db.createObjectStore("contacts", { keyPath: "key" }).createIndex("byCase", "caseId");
+        db.createObjectStore("radiographs", { keyPath: "id" }).createIndex("byCase", "caseId");
+        db.createObjectStore("attachments", { keyPath: "id" }).createIndex("byCase", "caseId");
+        db.createObjectStore("keys");
+      },
+    });
+    return this.dbPromise;
+  }
+
+  private async withStats(c: StoredCase): Promise<CaseRecord> {
+    const db = await this.db;
+    const rs = await db.getAllFromIndex("radiographs", "byCase", c.id);
+    rs.sort((a, b) => a.sortOrder - b.sortOrder);
+    const first = rs[0];
+    return {
+      ...c,
+      radiographCount: rs.length,
+      coverThumbnail: first ? this.objectUrl(`${first.id}:thumbnail`, first.thumbnail) : null,
+    };
+  }
+
+  private objectUrl(key: string, blob: Blob): string {
+    const existing = this.urls.get(key);
+    if (existing) return existing;
+    const url = URL.createObjectURL(blob);
+    this.urls.set(key, url);
+    return url;
+  }
+
+  private revoke(prefix: string) {
+    for (const [k, url] of this.urls) {
+      if (k.startsWith(prefix)) {
+        URL.revokeObjectURL(url);
+        this.urls.delete(k);
+      }
+    }
+  }
+
+  async listCases(query: CaseQuery): Promise<CaseRecord[]> {
+    const db = await this.db;
+    const all = await Promise.all((await db.getAll("cases")).map((c) => this.withStats(c)));
+    return applyCaseQuery(all, query);
+  }
+
+  async getCase(id: string): Promise<CaseRecord | null> {
+    const c = await (await this.db).get("cases", id);
+    return c ? this.withStats(c) : null;
+  }
+
+  async createCase(fields: CaseFields): Promise<CaseRecord> {
+    const t = now();
+    const c: StoredCase = { ...fields, id: crypto.randomUUID(), createdAt: t, updatedAt: t };
+    await (await this.db).put("cases", c);
+    return this.withStats(c);
+  }
+
+  async updateCase(id: string, fields: CaseFields): Promise<CaseRecord> {
+    const db = await this.db;
+    const prev = await db.get("cases", id);
+    if (!prev) throw new Error("not_found");
+    const c: StoredCase = { ...prev, ...fields, updatedAt: now() };
+    await db.put("cases", c);
+    return this.withStats(c);
+  }
+
+  async deleteCase(id: string): Promise<void> {
+    const db = await this.db;
+    const tx = db.transaction(["cases", "contacts", "radiographs", "attachments"], "readwrite");
+    await tx.objectStore("cases").delete(id);
+    for (const store of ["contacts", "radiographs", "attachments"] as const) {
+      const keys = await tx.objectStore(store).index("byCase").getAllKeys(id);
+      for (const k of keys) await tx.objectStore(store).delete(k);
+    }
+    await tx.done;
+    this.revoke(""); // simple et sûr : les URL seront recréées à la demande
+  }
+
+  // --- Coordonnées chiffrées -------------------------------------------------------------------
+
+  private async deviceKey(): Promise<CryptoKey> {
+    const db = await this.db;
+    const existing = await db.get("keys", "contacts");
+    if (existing) return existing;
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
+      "encrypt",
+      "decrypt",
+    ]);
+    await db.put("keys", key, "contacts");
+    return key;
+  }
+
+  async getContacts(caseId: string): Promise<Partial<Record<ContactKind, ContactFields>>> {
+    const db = await this.db;
+    const rows = await db.getAllFromIndex("contacts", "byCase", caseId);
+    const key = await this.deviceKey();
+    const out: Partial<Record<ContactKind, ContactFields>> = {};
+    for (const row of rows) {
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: row.iv as Uint8Array<ArrayBuffer> },
+        key,
+        row.data,
+      );
+      const c = JSON.parse(new TextDecoder().decode(plain)) as ContactFields;
+      out[c.kind] = c;
+    }
+    return out;
+  }
+
+  async saveContact(caseId: string, contact: ContactFields): Promise<void> {
+    const key = await this.deviceKey();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      key,
+      new TextEncoder().encode(JSON.stringify(contact)),
+    );
+    await (await this.db).put("contacts", { key: `${caseId}:${contact.kind}`, caseId, iv, data });
+  }
+
+  // --- Radiographies ---------------------------------------------------------------------------
+
+  async listRadiographs(caseId: string): Promise<RadiographRecord[]> {
+    const rs = await (await this.db).getAllFromIndex("radiographs", "byCase", caseId);
+    return rs
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt))
+      .map(({ original: _o, display: _d, thumbnail: _t, ...meta }) => meta);
+  }
+
+  async addRadiograph(caseId: string, r: NewRadiograph): Promise<RadiographRecord> {
+    const db = await this.db;
+    const count = (await db.getAllKeysFromIndex("radiographs", "byCase", caseId)).length;
+    const meta: RadiographRecord = {
+      id: crypto.randomUUID(),
+      caseId,
+      fileName: r.fileName,
+      mimeType: r.mimeType,
+      widthPx: r.widthPx,
+      heightPx: r.heightPx,
+      view: r.view ?? "other",
+      laterality: r.laterality ?? "not_applicable",
+      takenOn: r.takenOn ?? null,
+      sortOrder: count,
+      createdAt: now(),
+    };
+    await db.put("radiographs", {
+      ...meta,
+      original: r.original,
+      display: r.display,
+      thumbnail: r.thumbnail,
+    });
+    await this.touch(caseId);
+    return meta;
+  }
+
+  async updateRadiograph(id: string, patch: RadiographPatch): Promise<void> {
+    const db = await this.db;
+    const prev = await db.get("radiographs", id);
+    if (!prev) throw new Error("not_found");
+    await db.put("radiographs", { ...prev, ...patch });
+  }
+
+  async deleteRadiograph(id: string): Promise<void> {
+    const db = await this.db;
+    const prev = await db.get("radiographs", id);
+    await db.delete("radiographs", id);
+    this.revoke(id);
+    if (prev) await this.touch(prev.caseId);
+  }
+
+  async radiographUrl(r: RadiographRecord, variant: "display" | "thumbnail"): Promise<string> {
+    const row = await (await this.db).get("radiographs", r.id);
+    if (!row) throw new Error("not_found");
+    return this.objectUrl(`${r.id}:${variant}`, row[variant]);
+  }
+
+  // --- Pièces jointes --------------------------------------------------------------------------
+
+  async listAttachments(caseId: string): Promise<AttachmentRecord[]> {
+    const rows = await (await this.db).getAllFromIndex("attachments", "byCase", caseId);
+    return rows
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map(({ blob: _b, ...meta }) => meta);
+  }
+
+  async addAttachment(caseId: string, file: File): Promise<AttachmentRecord> {
+    const meta: AttachmentRecord = {
+      id: crypto.randomUUID(),
+      caseId,
+      fileName: file.name,
+      mimeType: file.type || "application/octet-stream",
+      sizeBytes: file.size,
+      createdAt: now(),
+    };
+    await (await this.db).put("attachments", { ...meta, blob: file });
+    await this.touch(caseId);
+    return meta;
+  }
+
+  async deleteAttachment(id: string): Promise<void> {
+    await (await this.db).delete("attachments", id);
+    this.revoke(id);
+  }
+
+  async attachmentUrl(a: AttachmentRecord): Promise<string> {
+    const row = await (await this.db).get("attachments", a.id);
+    if (!row) throw new Error("not_found");
+    return this.objectUrl(`${a.id}:file`, row.blob);
+  }
+
+  private async touch(caseId: string) {
+    const db = await this.db;
+    const c = await db.get("cases", caseId);
+    if (c) await db.put("cases", { ...c, updatedAt: now() });
+  }
+}

@@ -15,20 +15,31 @@
     "@orthoplan/core": "workspace:*",
     "@orthoplan/design-tokens": "workspace:*",
     "@orthoplan/plan-schema": "workspace:*",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "@tanstack/react-query": "^5.108.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dicom-parser": "1.8.21",
+    "idb": "^8.0.4",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
+    "next-intl": "4.16.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "server-only": "0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "vitest": "^4.0.0"
   }

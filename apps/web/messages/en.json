@@ -7,8 +7,10 @@
   "home": {
     "title": "Plan your orthopedic surgeries with precision",
     "lead": "Calibration, measurements, virtual osteotomies and implant templates, on the web and on iPad.",
-    "status": "Phase 0: project foundations. The app arrives phase by phase.",
-    "designSystem": "View the design system"
+    "status": "Also works without an account in demo mode: your data then stays in this browser.",
+    "designSystem": "View the design system",
+    "open": "Open my cases",
+    "signIn": "Sign in"
   },
   "design": {
     "title": "Design system",
@@ -38,6 +40,168 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
-    "export": "Export"
+    "export": "Export",
+    "edit": "Edit",
+    "back": "Back",
+    "open": "Open",
+    "add": "Add",
+    "remove": "Remove",
+    "close": "Close",
+    "retry": "Retry",
+    "signOut": "Sign out",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "loading": "Loading…",
+    "download": "Download",
+    "confirm": "Confirm"
+  },
+  "lang": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English"
+  },
+  "auth": {
+    "title": "Sign in",
+    "lead": "Access your cases on the web and on iPad.",
+    "email": "Email",
+    "password": "Password",
+    "magicLink": "Email me a sign-in link",
+    "magicSent": "Link sent. Check your inbox.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "toSignUp": "No account yet? Create one",
+    "toSignIn": "Already have an account? Sign in",
+    "signUpSent": "Account created. Confirm your email to finish.",
+    "or": "or",
+    "apple": "Continue with Apple",
+    "google": "Continue with Google",
+    "microsoft": "Continue with Microsoft",
+    "demoTitle": "Demo mode",
+    "demoLead": "No server is configured for this site: your cases, radiographs and contacts stay in this browser, on this device. They are neither backed up nor shared.",
+    "demoContinue": "Continue in demo mode",
+    "error": "Sign-in failed. Check your details and try again.",
+    "passwordHint": "At least 8 characters"
+  },
+  "dashboard": {
+    "title": "Cases",
+    "search": "Search (title, breed, notes, history)",
+    "species": "Species",
+    "status": "Status",
+    "all": "All",
+    "from": "From",
+    "to": "To",
+    "sort": "Sort",
+    "sorts": {
+      "updated_desc": "Recently updated",
+      "created_desc": "Recently created",
+      "title_asc": "Title A → Z",
+      "title_desc": "Title Z → A"
+    },
+    "empty": "No cases yet. Create your first case.",
+    "emptyFiltered": "No case matches these criteria.",
+    "count": "{count, plural, =0 {No cases} one {# case} other {# cases}}",
+    "radiographs": "{count, plural, =0 {no radiographs} one {# radiograph} other {# radiographs}}",
+    "selectCase": "Select a case from the list or create one.",
+    "demoBanner": "Demo mode: data stays in this browser.",
+    "filters": "Filters",
+    "clear": "Clear filters"
+  },
+  "species": {
+    "dog": "Dog",
+    "cat": "Cat"
+  },
+  "statuses": {
+    "draft": "Draft",
+    "planned": "Planned",
+    "operated": "Operated",
+    "archived": "Archived"
+  },
+  "sexes": {
+    "male": "Male",
+    "male_neutered": "Male, neutered",
+    "female": "Female",
+    "female_spayed": "Female, spayed",
+    "unknown": "Unknown"
+  },
+  "sides": {
+    "left": "Left",
+    "right": "Right",
+    "bilateral": "Bilateral",
+    "not_applicable": "Not applicable"
+  },
+  "views": {
+    "ML": "Mediolateral (ML)",
+    "LM": "Lateromedial (LM)",
+    "CrCd": "Craniocaudal (CrCd)",
+    "CdCr": "Caudocranial (CdCr)",
+    "VD": "Ventrodorsal (VD)",
+    "DV": "Dorsoventral (DV)",
+    "other": "Other"
+  },
+  "case": {
+    "newTitle": "New case",
+    "sections": {
+      "signalement": "Signalment",
+      "contacts": "Contacts",
+      "notes": "Clinical notes",
+      "radiographs": "Radiographs",
+      "attachments": "Attachments"
+    },
+    "fields": {
+      "title": "Case title",
+      "titleHint": "E.g. Left CCL rupture — Max",
+      "species": "Species",
+      "breed": "Breed",
+      "ageMonths": "Age (months)",
+      "sex": "Sex",
+      "weightKg": "Weight (kg)",
+      "affectedSide": "Affected side",
+      "status": "Status",
+      "clinicalNotes": "Clinical notes",
+      "history": "History",
+      "workup": "Work-up (bloodwork, imaging, other)"
+    },
+    "deleteConfirm": "Permanently delete this case, its radiographs and attachments?",
+    "notFound": "This case does not exist or you do not have access.",
+    "created": "Case created",
+    "updated": "Updated {date}",
+    "invalid": "Check the highlighted fields."
+  },
+  "contacts": {
+    "owner": "Owner",
+    "referrer": "Referring veterinarian",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "clinic": "Clinic",
+    "consent": "The owner consents to these details being kept",
+    "note": "Optional. Encrypted before it is stored; never visible to read-only collaborators or in shared links.",
+    "unavailable": "Contacts are unavailable: encryption is not configured on the server."
+  },
+  "radiographs": {
+    "import": "Import radiographs",
+    "drop": "Drag and drop files here, or",
+    "browse": "browse",
+    "formats": "JPG, PNG or uncompressed DICOM, up to 80 MB per file.",
+    "processing": "Preparing {name}…",
+    "view": "View",
+    "laterality": "Side",
+    "takenOn": "Date taken",
+    "openWorkshop": "Open in workshop",
+    "deleteConfirm": "Delete this radiograph and its plan?",
+    "empty": "No radiographs yet. Import one to start planning.",
+    "errors": {
+      "too_big": "{name} is larger than 80 MB.",
+      "unsupported": "{name}: unsupported format.",
+      "dicom_compressed": "{name}: compressed DICOM (JPEG, JPEG 2000, RLE). Export it uncompressed or as PNG.",
+      "unreadable": "{name}: unreadable file.",
+      "upload": "{name}: upload failed."
+    }
+  },
+  "attachments": {
+    "add": "Add files",
+    "empty": "No attachments (reports, work-ups, photos).",
+    "tooBig": "{name} is larger than 25 MB.",
+    "deleteConfirm": "Delete this attachment?"
   }
 }

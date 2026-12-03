@@ -242,3 +242,48 @@ describe("recherche plein texte", () => {
     expect(n).toBe(1);
   });
 });
+
+describe("pièces jointes (phase 2)", () => {
+  const ATT = "a7700000-0000-4000-8000-0000000000a7";
+  it("le propriétaire ajoute une pièce jointe ; un tiers ne la voit pas", async () => {
+    await commitAs(db, A, async (tx) => {
+      await tx.query(
+        "insert into public.attachments (id, case_id, storage_path, file_name, mime_type, size_bytes, created_by) values ($1, $2, $3, 'bilan.pdf', 'application/pdf', 1024, $4)",
+        [ATT, CASE, `${CASE}/${ATT}/bilan.pdf`, A],
+      );
+    });
+    const count = (u: string) =>
+      asUser(db, u, async (tx) => (await tx.query("select 1 from public.attachments")).rows.length);
+    expect(await count(A)).toBe(1);
+    expect(await count(E)).toBe(0);
+  });
+
+  it("refuse d'attribuer l'ajout à quelqu'un d'autre", async () => {
+    await expect(
+      asUser(db, A, (tx) =>
+        tx.query(
+          "insert into public.attachments (case_id, storage_path, file_name, mime_type, size_bytes, created_by) values ($1, 'x/y/z', 'z', 'text/plain', 1, $2)",
+          [CASE, B],
+        ),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("une seule fiche de coordonnées par type et par cas", async () => {
+    await expect(
+      asUser(db, A, (tx) =>
+        tx.query("insert into public.case_contacts (case_id, kind) values ($1, 'owner')", [CASE]),
+      ),
+    ).rejects.toThrow(/duplicate|unique/i);
+  });
+
+  it("un tiers ne peut pas déposer de fichier dans le dossier du cas", async () => {
+    await expect(
+      asUser(db, E, (tx) =>
+        tx.query("insert into storage.objects (bucket_id, name) values ('attachments', $1)", [
+          `${CASE}/x/evil.pdf`,
+        ]),
+      ),
+    ).rejects.toThrow();
+  });
+});

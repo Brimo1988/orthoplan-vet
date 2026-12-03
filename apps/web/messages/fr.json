@@ -7,8 +7,10 @@
   "home": {
     "title": "Planifiez vos chirurgies orthopédiques avec précision",
     "lead": "Calibration, mesures, ostéotomies virtuelles et gabarits d'implants, sur le Web et sur iPad.",
-    "status": "Phase 0 : fondations du projet. L'application arrive au fil des phases.",
-    "designSystem": "Voir le système de design"
+    "status": "Fonctionne aussi sans compte, en mode démonstration : vos données restent alors dans ce navigateur.",
+    "designSystem": "Voir le système de design",
+    "open": "Ouvrir mes cas",
+    "signIn": "Se connecter"
   },
   "design": {
     "title": "Système de design",
@@ -38,6 +40,168 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
-    "export": "Exporter"
+    "export": "Exporter",
+    "edit": "Modifier",
+    "back": "Retour",
+    "open": "Ouvrir",
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "signOut": "Se déconnecter",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "loading": "Chargement…",
+    "download": "Télécharger",
+    "confirm": "Confirmer"
+  },
+  "lang": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "auth": {
+    "title": "Connexion",
+    "lead": "Accédez à vos cas depuis le Web et l'iPad.",
+    "email": "Courriel",
+    "password": "Mot de passe",
+    "magicLink": "Recevoir un lien de connexion",
+    "magicSent": "Lien envoyé. Vérifiez votre boîte de réception.",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "toSignUp": "Pas encore de compte ? Créer un compte",
+    "toSignIn": "Déjà un compte ? Se connecter",
+    "signUpSent": "Compte créé. Confirmez votre courriel pour terminer.",
+    "or": "ou",
+    "apple": "Continuer avec Apple",
+    "google": "Continuer avec Google",
+    "microsoft": "Continuer avec Microsoft",
+    "demoTitle": "Mode démonstration",
+    "demoLead": "Aucun serveur n'est configuré pour ce site : vos cas, radiographies et coordonnées restent dans ce navigateur, sur cet appareil. Ils ne sont ni sauvegardés ni partagés.",
+    "demoContinue": "Continuer en mode démonstration",
+    "error": "La connexion a échoué. Vérifiez vos informations et réessayez.",
+    "passwordHint": "8 caractères minimum"
+  },
+  "dashboard": {
+    "title": "Cas",
+    "search": "Rechercher (titre, race, notes, historique)",
+    "species": "Espèce",
+    "status": "Statut",
+    "all": "Tous",
+    "from": "Du",
+    "to": "Au",
+    "sort": "Tri",
+    "sorts": {
+      "updated_desc": "Modifiés récemment",
+      "created_desc": "Créés récemment",
+      "title_asc": "Titre A → Z",
+      "title_desc": "Titre Z → A"
+    },
+    "empty": "Aucun cas pour l'instant. Créez votre premier cas.",
+    "emptyFiltered": "Aucun cas ne correspond à ces critères.",
+    "count": "{count, plural, =0 {Aucun cas} one {# cas} other {# cas}}",
+    "radiographs": "{count, plural, =0 {aucune radio} one {# radio} other {# radios}}",
+    "selectCase": "Sélectionnez un cas dans la liste ou créez-en un.",
+    "demoBanner": "Mode démonstration : les données restent dans ce navigateur.",
+    "filters": "Filtres",
+    "clear": "Effacer les filtres"
+  },
+  "species": {
+    "dog": "Chien",
+    "cat": "Chat"
+  },
+  "statuses": {
+    "draft": "Brouillon",
+    "planned": "Planifié",
+    "operated": "Opéré",
+    "archived": "Archivé"
+  },
+  "sexes": {
+    "male": "Mâle",
+    "male_neutered": "Mâle castré",
+    "female": "Femelle",
+    "female_spayed": "Femelle stérilisée",
+    "unknown": "Inconnu"
+  },
+  "sides": {
+    "left": "Gauche",
+    "right": "Droit",
+    "bilateral": "Bilatéral",
+    "not_applicable": "Sans objet"
+  },
+  "views": {
+    "ML": "Médio-latérale (ML)",
+    "LM": "Latéro-médiale (LM)",
+    "CrCd": "Crânio-caudale (CrCd)",
+    "CdCr": "Caudo-crâniale (CdCr)",
+    "VD": "Ventro-dorsale (VD)",
+    "DV": "Dorso-ventrale (DV)",
+    "other": "Autre"
+  },
+  "case": {
+    "newTitle": "Nouveau cas",
+    "sections": {
+      "signalement": "Signalement",
+      "contacts": "Coordonnées",
+      "notes": "Notes cliniques",
+      "radiographs": "Radiographies",
+      "attachments": "Pièces jointes"
+    },
+    "fields": {
+      "title": "Titre du cas",
+      "titleHint": "Ex. : Rupture du LCCr gauche — Max",
+      "species": "Espèce",
+      "breed": "Race",
+      "ageMonths": "Âge (mois)",
+      "sex": "Sexe",
+      "weightKg": "Poids (kg)",
+      "affectedSide": "Côté atteint",
+      "status": "Statut",
+      "clinicalNotes": "Notes cliniques",
+      "history": "Historique",
+      "workup": "Bilans (sanguin, imagerie, autres)"
+    },
+    "deleteConfirm": "Supprimer définitivement ce cas, ses radiographies et ses pièces jointes ?",
+    "notFound": "Ce cas est introuvable ou vous n'y avez pas accès.",
+    "created": "Cas créé",
+    "updated": "Modifié {date}",
+    "invalid": "Vérifiez les champs signalés."
+  },
+  "contacts": {
+    "owner": "Propriétaire",
+    "referrer": "Vétérinaire référent",
+    "name": "Nom",
+    "email": "Courriel",
+    "phone": "Téléphone",
+    "clinic": "Clinique",
+    "consent": "Le propriétaire consent à la conservation de ces coordonnées",
+    "note": "Facultatif. Chiffré avant d'être enregistré ; jamais visible des collaborateurs en lecture ni dans les liens partagés.",
+    "unavailable": "Les coordonnées sont indisponibles : le chiffrement n'est pas configuré sur le serveur."
+  },
+  "radiographs": {
+    "import": "Importer des radiographies",
+    "drop": "Glissez-déposez des fichiers ici, ou",
+    "browse": "parcourir",
+    "formats": "JPG, PNG ou DICOM non compressé, 80 Mo maximum par fichier.",
+    "processing": "Préparation de {name}…",
+    "view": "Incidence",
+    "laterality": "Côté",
+    "takenOn": "Date du cliché",
+    "openWorkshop": "Ouvrir dans l'atelier",
+    "deleteConfirm": "Supprimer cette radiographie et son plan ?",
+    "empty": "Aucune radiographie. Importez-en une pour commencer la planification.",
+    "errors": {
+      "too_big": "{name} dépasse 80 Mo.",
+      "unsupported": "{name} : format non pris en charge.",
+      "dicom_compressed": "{name} : DICOM compressé (JPEG, JPEG 2000, RLE). Exportez-le en non compressé ou en PNG.",
+      "unreadable": "{name} : fichier illisible.",
+      "upload": "{name} : l'envoi a échoué."
+    }
+  },
+  "attachments": {
+    "add": "Ajouter des fichiers",
+    "empty": "Aucune pièce jointe (comptes rendus, bilans, photos).",
+    "tooBig": "{name} dépasse 25 Mo.",
+    "deleteConfirm": "Supprimer cette pièce jointe ?"
   }
 }
