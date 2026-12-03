@@ -4,6 +4,7 @@
  * Tout est exprimé en pixels de l'image originale.
  */
 import type { PlanObject, Point } from "@orthoplan/plan-schema";
+import { displayedPivot, movePivot, rotateHandlePoint, rotationFromHandle } from "./osteotomy";
 
 export interface Handle {
   key: string;
@@ -48,13 +49,18 @@ export function handlesOf(o: PlanObject): Handle[] {
     case "text":
       return [{ key: "at", point: o.at }];
     case "osteotomy": {
-      const pivot = { key: "pivot", point: o.transform.pivot };
+      // Pivot et poignée de rotation sont affichés sur le fragment DÉPLACÉ ; les points de coupe
+      // restent sur l'image d'origine.
+      const pivot = [
+        { key: "pivot", point: displayedPivot(o.transform) },
+        { key: "rotate", point: rotateHandlePoint(o) },
+      ];
       const cut = o.cut;
       if (cut.kind === "polygon")
-        return [...cut.points.map((p, i) => ({ key: `cut.points.${i}`, point: p })), pivot];
+        return [...cut.points.map((p, i) => ({ key: `cut.points.${i}`, point: p })), ...pivot];
       if (cut.kind === "line")
-        return [{ key: "cut.a", point: cut.a }, { key: "cut.b", point: cut.b }, pivot];
-      return [{ key: "cut.center", point: cut.center }, pivot];
+        return [{ key: "cut.a", point: cut.a }, { key: "cut.b", point: cut.b }, ...pivot];
+      return [{ key: "cut.center", point: cut.center }, ...pivot];
     }
     case "implant":
       return [{ key: "position", point: o.position }];
@@ -97,7 +103,8 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
     case "text":
       return key === "at" ? { ...o, at: p } : o;
     case "osteotomy": {
-      if (key === "pivot") return { ...o, transform: { ...o.transform, pivot: p } };
+      if (key === "pivot") return { ...o, transform: movePivot(o.transform, p) };
+      if (key === "rotate") return { ...o, transform: rotationFromHandle(o, p) };
       const cut = o.cut;
       if (cut.kind === "polygon") {
         const i = idx(key, "cut.points.");
@@ -121,8 +128,8 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
 const shift = (p: Point, d: Point): Point => ({ x: p.x + d.x, y: p.y + d.y });
 
 /**
- * Translation de tout l'objet. Pour une ostéotomie, on déplace le TRACÉ de coupe et le pivot
- * (pas le fragment : son déplacement est `transform.translation`).
+ * Translation de tout l'objet. Pour une ostéotomie, c'est le FRAGMENT qui se déplace
+ * (`transform.translation`) ; le tracé de coupe se modifie par ses poignées.
  */
 export function translateObject(o: PlanObject, d: Point): PlanObject {
   switch (o.type) {
@@ -143,20 +150,11 @@ export function translateObject(o: PlanObject, d: Point): PlanObject {
       return { ...o, points: o.points.map((p) => shift(p, d)) };
     case "text":
       return { ...o, at: shift(o.at, d) };
-    case "osteotomy": {
-      const cut = o.cut;
-      const moved =
-        cut.kind === "polygon"
-          ? { ...cut, points: cut.points.map((p) => shift(p, d)) }
-          : cut.kind === "line"
-            ? { ...cut, a: shift(cut.a, d), b: shift(cut.b, d) }
-            : { ...cut, center: shift(cut.center, d) };
+    case "osteotomy":
       return {
         ...o,
-        cut: moved,
-        transform: { ...o.transform, pivot: shift(o.transform.pivot, d) },
+        transform: { ...o.transform, translation: shift(o.transform.translation, d) },
       };
-    }
     case "implant":
       return { ...o, position: shift(o.position, d) };
   }

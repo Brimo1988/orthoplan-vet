@@ -1,0 +1,515 @@
+/**
+ * Assistants chirurgicaux pas à pas. Chaque assistant décrit :
+ *  - les points à saisir sur la radiographie (étapes) et les paramètres numériques ;
+ *  - un calcul déterministe (fonctions de @orthoplan/core) ;
+ *  - une action « Appliquer » qui crée ou met à jour les objets du plan (ostéotomie, gabarit).
+ * L'état de chaque assistant est enregistré dans `plan.wizards` (saisies conservées).
+ */
+import {
+  GeometryError,
+  circleFrom3Points,
+  distancePx,
+  lineSide,
+  pickSize,
+  planAngularCorrection,
+  planCcwo,
+  planThr,
+  planTploRotation,
+  planTta,
+  rigidAlign,
+  type FragmentTransform,
+} from "@orthoplan/core";
+import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
+import { addObject, findObject, replaceObject } from "./plan-ops";
+import { arcCutToward, buildOsteotomy, isOsteotomy, type Osteotomy } from "./osteotomy";
+
+export const WIZARD_KINDS = [
+  "tplo",
+  "cblo",
+  "ccwo",
+  "tta",
+  "thr",
+  "angular-deformity",
+  "fracture",
+] as const;
+export type WizardKind = (typeof WIZARD_KINDS)[number];
+
+/** Tailles GÉNÉRIQUES (aucune donnée de fabricant) ; à remplacer par le catalogue de la clinique. */
+export const GENERIC_SIZES = {
+  ttaCageMm: [3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5, 15],
+  thrCupMm: [14, 16, 18, 20, 22, 24, 26, 28, 30, 32],
+  tploBladeMm: [12, 15, 18, 21, 24, 27, 30, 33],
+} as const;
+
+export interface WizardStep {
+  key: string;
+  /** Nombre de points ; null = contour libre (au moins 3 points, terminé par Entrée). */
+  count: number | null;
+}
+export interface WizardParam {
+  key: string;
+  default: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: "deg" | "mm";
+}
+export interface WizardInput {
+  points: Record<string, Point[]>;
+  params: Record<string, number>;
+  /** Ostéotomie créée ou pilotée par l'assistant. */
+  objectId?: string;
+}
+export type ResultUnit = "deg" | "mm" | "px";
+export interface WizardRow {
+  key: string;
+  value: number | null;
+  unit: ResultUnit;
+}
+export interface ApplyContext {
+  newId: () => string;
+  now: string;
+  /** Calques cibles (ostéotomie, implants). */
+  osteotomyLayerId: string;
+  implantLayerId: string;
+}
+export interface WizardResult {
+  rows: WizardRow[];
+  /** Clés d'avertissement (i18n `planning.warnings.*`). */
+  warnings: string[];
+  /** Action « Appliquer » ; absente si l'assistant n'a rien à créer. */
+  apply?: (plan: Plan, ctx: ApplyContext) => { plan: Plan; selectId?: string };
+}
+export interface WizardDef {
+  kind: WizardKind;
+  steps: WizardStep[];
+  params: WizardParam[];
+  needsCalibration: boolean;
+  compute: (input: WizardInput, plan: Plan) => WizardResult;
+}
+
+const two = (pts: Point[] | undefined) => pts as [Point, Point];
+
+/* -------------------------------------------------------------- lecture / écriture */
+
+type StoredWizard = Plan["wizards"][number];
+
+function storedOf(plan: Plan, kind: WizardKind): StoredWizard | undefined {
+  return plan.wizards.find((w) => w.kind === kind);
+}
+
+/** Lit l'état saisi d'un assistant (vide s'il n'a jamais été ouvert). */
+export function readWizard(plan: Plan, kind: WizardKind): WizardInput {
+  const w = storedOf(plan, kind);
+  const def = WIZARDS[kind];
+  const params = Object.fromEntries(def.params.map((p) => [p.key, p.default]));
+  if (!w) return { points: {}, params };
+  if (w.kind === "tplo") {
+    const points: Record<string, Point[]> = {};
+    if (w.tibialPlateau) points.plateau = [...w.tibialPlateau];
+    if (w.mechanicalAxis) points.axis = [...w.mechanicalAxis];
+    const o = w.osteotomyObjectId ? findObject(plan, w.osteotomyObjectId) : undefined;
+    if (isOsteotomy(o) && o.cut.kind === "arc") points.center = [o.cut.center];
+    params.targetTpa = w.targetTpaDeg;
+    if (w.bladeRadiusMm !== undefined) params.bladeRadius = w.bladeRadiusMm;
+    return { points, params, objectId: isOsteotomy(o) ? o.id : undefined };
+  }
+  const data = w.data as Partial<WizardInput>;
+  const objectId = data.objectId && findObject(plan, data.objectId) ? data.objectId : undefined;
+  return {
+    points: { ...(data.points ?? {}) },
+    params: { ...params, ...(data.params ?? {}) },
+    objectId,
+  };
+}
+
+/** Enregistre l'état d'un assistant dans le plan. */
+export function writeWizard(plan: Plan, kind: WizardKind, input: WizardInput): Plan {
+  let next: StoredWizard;
+  if (kind === "tplo") {
+    next = {
+      kind: "tplo",
+      step: 0,
+      targetTpaDeg: input.params.targetTpa ?? 5,
+      bladeRadiusMm: input.params.bladeRadius,
+      tibialPlateau: input.points.plateau ? two(input.points.plateau) : undefined,
+      mechanicalAxis: input.points.axis ? two(input.points.axis) : undefined,
+      osteotomyObjectId: input.objectId,
+    };
+  } else {
+    next = {
+      kind,
+      step: 0,
+      data: { points: input.points, params: input.params, objectId: input.objectId },
+    };
+  }
+  const others = plan.wizards.filter((w) => w.kind !== kind);
+  return { ...plan, wizards: [...others, next] };
+}
+
+/** Toutes les étapes sont-elles saisies ? */
+export function isComplete(def: WizardDef, input: WizardInput): boolean {
+  return def.steps.every((s) => {
+    const n = input.points[s.key]?.length ?? 0;
+    return s.count === null ? n >= 3 : n === s.count;
+  });
+}
+
+/** Calcul protégé : une géométrie dégénérée devient un avertissement, pas une erreur. */
+export function computeWizard(kind: WizardKind, plan: Plan): WizardResult | null {
+  const def = WIZARDS[kind];
+  const input = readWizard(plan, kind);
+  if (!isComplete(def, input)) return null;
+  if (def.needsCalibration && !plan.calibration) {
+    return { rows: [], warnings: ["calibration"] };
+  }
+  try {
+    return def.compute(input, plan);
+  } catch (e) {
+    if (e instanceof GeometryError) return { rows: [], warnings: ["degenerate"] };
+    throw e;
+  }
+}
+
+/* -------------------------------------------------------------- ostéotomie pilotée */
+
+/** Crée ou met à jour l'ostéotomie pilotée par un assistant, puis mémorise son id. */
+function upsertOsteotomy(
+  plan: Plan,
+  kind: WizardKind,
+  ctx: ApplyContext,
+  cut: Osteotomy["cut"],
+  transform: FragmentTransform,
+  label: string,
+  reuse = true,
+): { plan: Plan; selectId: string } {
+  const input = readWizard(plan, kind);
+  const existing = reuse && input.objectId ? findObject(plan, input.objectId) : undefined;
+  if (isOsteotomy(existing)) {
+    const next: Osteotomy = { ...existing, cut, transform: { ...transform } };
+    return { plan: replaceObject(plan, next, true), selectId: existing.id };
+  }
+  const o = buildOsteotomy(cut, {
+    id: ctx.newId(),
+    layerId: ctx.osteotomyLayerId,
+    now: ctx.now,
+    imageW: plan.image.widthPx,
+    imageH: plan.image.heightPx,
+    label,
+    transform,
+  });
+  const withObj = addObject(plan, o);
+  return {
+    plan: reuse ? writeWizard(withObj, kind, { ...input, objectId: o.id }) : withObj,
+    selectId: o.id,
+  };
+}
+
+/** Rayon (px) de la coupe TPLO/CBLO : rayon de lame si calibré, sinon estimation sur le plateau. */
+function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
+  if (plan.calibration && bladeMm && bladeMm > 0) return bladeMm / plan.calibration.mmPerPx;
+  return Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * 1.1;
+}
+
+/** Point de départ de la coupe TPLO : place l'ostéotomie dès la saisie du centre. */
+export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): Plan {
+  const input = readWizard(plan, "tplo");
+  const plateau = input.points.plateau ? two(input.points.plateau) : null;
+  const toward = plateau
+    ? { x: (plateau[0].x + plateau[1].x) / 2, y: (plateau[0].y + plateau[1].y) / 2 }
+    : { x: center.x, y: center.y - 1 };
+  const r = plateau
+    ? arcRadiusPx(plan, center, plateau, input.params.bladeRadius)
+    : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
+  const cut = arcCutToward(center, r, toward);
+  const existing = input.objectId ? findObject(plan, input.objectId) : undefined;
+  const transform = isOsteotomy(existing)
+    ? { ...existing.transform, pivot: center }
+    : { pivot: center, rotationDeg: 0, translation: { x: 0, y: 0 } };
+  return upsertOsteotomy(plan, "tplo", ctx, cut, transform, "TPLO").plan;
+}
+
+/* -------------------------------------------------------------- définitions */
+
+function tploLike(kind: "tplo" | "cblo"): WizardDef {
+  return {
+    kind,
+    steps: [
+      { key: "plateau", count: 2 },
+      { key: "axis", count: 2 },
+      { key: "center", count: 1 },
+    ],
+    params: [
+      { key: "targetTpa", default: 5, min: 0, max: 30, step: 0.5, unit: "deg" },
+      { key: "bladeRadius", default: 24, min: 6, max: 40, step: 0.5, unit: "mm" },
+    ],
+    needsCalibration: false,
+    compute(input, plan) {
+      const center = input.points.center![0]!;
+      const plateau = two(input.points.plateau);
+      const r = planTploRotation({
+        tibialPlateau: plateau,
+        mechanicalAxis: two(input.points.axis),
+        osteotomyCenter: center,
+        targetTpaDeg: input.params.targetTpa,
+        bladeRadiusMm: plan.calibration ? input.params.bladeRadius : undefined,
+      });
+      const warnings: string[] = [];
+      if (!plan.calibration) warnings.push("noCalibrationChord");
+      if (Math.abs(r.predictedTpaDeg - r.targetTpaDeg) > 2) warnings.push("tploOffCenter");
+      if (r.tpaDeg < r.targetTpaDeg) warnings.push("tpaBelowTarget");
+      return {
+        rows: [
+          { key: "tpa", value: r.tpaDeg, unit: "deg" },
+          { key: "targetTpa", value: r.targetTpaDeg, unit: "deg" },
+          { key: "rotation", value: Math.abs(r.rotationDeg), unit: "deg" },
+          { key: "chord", value: r.chordMm, unit: "mm" },
+          { key: "arc", value: r.arcMm, unit: "mm" },
+          { key: "predictedTpa", value: r.predictedTpaDeg, unit: "deg" },
+          {
+            key: "suggestedBlade",
+            value: plan.calibration
+              ? pickSize(
+                  GENERIC_SIZES.tploBladeMm,
+                  Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) *
+                    plan.calibration.mmPerPx,
+                  "up",
+                )
+              : null,
+            unit: "mm",
+          },
+        ],
+        warnings,
+        apply(p, ctx) {
+          const cut = arcCutToward(
+            center,
+            arcRadiusPx(p, center, plateau, input.params.bladeRadius),
+            { x: (plateau[0].x + plateau[1].x) / 2, y: (plateau[0].y + plateau[1].y) / 2 },
+          );
+          return upsertOsteotomy(p, kind, ctx, cut, r.transform, kind.toUpperCase());
+        },
+      };
+    },
+  };
+}
+
+const ccwo: WizardDef = {
+  kind: "ccwo",
+  steps: [
+    { key: "plateau", count: 2 },
+    { key: "axis", count: 2 },
+  ],
+  params: [
+    { key: "targetTpa", default: 5, min: 0, max: 30, step: 0.5, unit: "deg" },
+    { key: "cutLength", default: 0, min: 0, max: 80, step: 0.5, unit: "mm" },
+  ],
+  needsCalibration: false,
+  compute(input) {
+    const r = planCcwo({
+      tibialPlateau: two(input.points.plateau),
+      mechanicalAxis: two(input.points.axis),
+      targetTpaDeg: input.params.targetTpa,
+      cutLengthMm: input.params.cutLength ? input.params.cutLength : undefined,
+    });
+    return {
+      rows: [
+        { key: "tpa", value: r.tpaDeg, unit: "deg" },
+        { key: "targetTpa", value: r.targetTpaDeg, unit: "deg" },
+        { key: "wedge", value: r.wedgeAngleDeg, unit: "deg" },
+        { key: "wedgeBase", value: r.wedgeBaseMm, unit: "mm" },
+      ],
+      warnings: ["ccwoSimplified"],
+    };
+  },
+};
+
+const tta: WizardDef = {
+  kind: "tta",
+  steps: [
+    { key: "plateau", count: 2 },
+    { key: "tibialAxis", count: 2 },
+    { key: "patella", count: 1 },
+    { key: "tuberosity", count: 1 },
+    { key: "fragment", count: null },
+  ],
+  params: [],
+  needsCalibration: true,
+  compute(input, plan) {
+    const r = planTta({
+      tibialPlateau: two(input.points.plateau),
+      tibialAxis: two(input.points.tibialAxis),
+      patella: input.points.patella![0]!,
+      tuberosity: input.points.tuberosity![0]!,
+      mmPerPx: plan.calibration!.mmPerPx,
+      cageSizesMm: GENERIC_SIZES.ttaCageMm,
+    });
+    const warnings = ["ttaExtension"];
+    if (r.advancementMm > 0 && r.cageSizeMm === null) warnings.push("noSize");
+    return {
+      rows: [
+        { key: "tendonAngle", value: r.tendonPlateauAngleDeg, unit: "deg" },
+        { key: "advancement", value: r.advancementMm, unit: "mm" },
+        { key: "cage", value: r.cageSizeMm, unit: "mm" },
+      ],
+      warnings,
+      apply(p, ctx) {
+        // Le fragment de tubérosité avance de la taille de cage retenue (ou du calcul brut).
+        const mm = r.cageSizeMm ?? r.advancementMm;
+        const px = mm / p.calibration!.mmPerPx;
+        const transform: FragmentTransform = {
+          ...r.transform,
+          translation: { x: r.advanceDirection.x * px, y: r.advanceDirection.y * px },
+        };
+        return upsertOsteotomy(
+          p,
+          "tta",
+          ctx,
+          { kind: "polygon", points: [...input.points.fragment!] },
+          transform,
+          "TTA",
+        );
+      },
+    };
+  },
+};
+
+const thr: WizardDef = {
+  kind: "thr",
+  steps: [
+    { key: "acetabulum", count: 3 },
+    { key: "nativeHead", count: 1 },
+    { key: "pelvicReference", count: 2 },
+    { key: "cupFace", count: 2 },
+    { key: "canal", count: 2 },
+  ],
+  params: [{ key: "cupSize", default: 0, min: 0, max: 40, step: 1, unit: "mm" }],
+  needsCalibration: true,
+  compute(input, plan) {
+    const [a, b, c] = input.points.acetabulum as [Point, Point, Point];
+    const circle = circleFrom3Points(a, b, c);
+    const mmPerPx = plan.calibration!.mmPerPx;
+    const r = planThr({
+      acetabulum: circle,
+      mmPerPx,
+      cupSizesMm: GENERIC_SIZES.thrCupMm,
+      cupFace: two(input.points.cupFace),
+      pelvicReference: two(input.points.pelvicReference),
+      nativeHeadCenter: input.points.nativeHead![0],
+    });
+    const forced = input.params.cupSize ?? 0;
+    const cupMm = forced > 0 ? forced : r.cupSizeMm;
+    const canal = two(input.points.canal);
+    return {
+      rows: [
+        { key: "acetabulumDiameter", value: r.acetabulumDiameterMm, unit: "mm" },
+        { key: "cup", value: cupMm, unit: "mm" },
+        { key: "lateralOpening", value: r.lateralOpeningDeg, unit: "deg" },
+        { key: "centerOffset", value: r.centerOffsetMm, unit: "mm" },
+        { key: "canalWidth", value: distancePx(canal[0], canal[1]) * mmPerPx, unit: "mm" },
+      ],
+      warnings: ["thrGeneric"],
+      apply(p, ctx) {
+        if (!cupMm) return { plan: p };
+        const id = ctx.newId();
+        const cup: PlanObject = {
+          id,
+          layerId: ctx.implantLayerId,
+          type: "circle",
+          label: `Cupule ${cupMm} mm`,
+          locked: false,
+          visible: true,
+          style: { color: "#7BD389", strokeWidth: 2, labelVisible: true },
+          createdAt: ctx.now,
+          center: circle.center,
+          radiusPx: cupMm / 2 / p.calibration!.mmPerPx,
+        };
+        return { plan: addObject(p, cup), selectId: id };
+      },
+    };
+  },
+};
+
+const angular: WizardDef = {
+  kind: "angular-deformity",
+  steps: [
+    { key: "proximalAxis", count: 2 },
+    { key: "distalAxis", count: 2 },
+  ],
+  params: [],
+  needsCalibration: false,
+  compute(input) {
+    const proximal = two(input.points.proximalAxis);
+    const distal = two(input.points.distalAxis);
+    const r = planAngularCorrection({ proximalAxis: proximal, distalAxis: distal });
+    if (!r) return { rows: [{ key: "angulation", value: 0, unit: "deg" }], warnings: ["parallel"] };
+    return {
+      rows: [
+        { key: "angulation", value: r.cora.angulationDeg, unit: "deg" },
+        { key: "correction", value: Math.abs(r.transform.rotationDeg), unit: "deg" },
+      ],
+      warnings: [],
+      apply(p, ctx) {
+        // Coupe linéaire passant par le CORA, le long de la bissectrice transverse ; on conserve
+        // le côté du segment distal, qui pivote autour du CORA.
+        const L = Math.max(p.image.widthPx, p.image.heightPx);
+        const d = r.cora.transverseBisector;
+        const a = { x: r.cora.point.x - d.x * L, y: r.cora.point.y - d.y * L };
+        const b = { x: r.cora.point.x + d.x * L, y: r.cora.point.y + d.y * L };
+        const side = lineSide(a, b, distal[1]);
+        return upsertOsteotomy(
+          p,
+          "angular-deformity",
+          ctx,
+          { kind: "line", a, b, keepSide: side === "left" ? "left" : "right" },
+          r.transform,
+          "CORA",
+        );
+      },
+    };
+  },
+};
+
+const fracture: WizardDef = {
+  kind: "fracture",
+  steps: [
+    { key: "fragment", count: null },
+    { key: "source", count: 2 },
+    { key: "target", count: 2 },
+  ],
+  params: [],
+  needsCalibration: false,
+  compute(input, plan) {
+    const t = rigidAlign(two(input.points.source), two(input.points.target));
+    const mm = plan.calibration?.mmPerPx;
+    const len = Math.hypot(t.translation.x, t.translation.y);
+    return {
+      rows: [
+        { key: "rotation", value: Math.abs(t.rotationDeg), unit: "deg" },
+        { key: "translation", value: mm ? len * mm : len, unit: mm ? "mm" : "px" },
+      ],
+      warnings: [],
+      apply(p, ctx) {
+        // Chaque application ajoute un nouveau fragment réduit (fractures multifragmentaires).
+        return upsertOsteotomy(
+          p,
+          "fracture",
+          ctx,
+          { kind: "polygon", points: [...input.points.fragment!] },
+          t,
+          "Fragment",
+          false,
+        );
+      },
+    };
+  },
+};
+
+export const WIZARDS: Record<WizardKind, WizardDef> = {
+  tplo: tploLike("tplo"),
+  cblo: tploLike("cblo"),
+  ccwo,
+  tta,
+  thr,
+  "angular-deformity": angular,
+  fracture,
+};

@@ -343,5 +343,154 @@
       "save": "Ctrl+S save now (otherwise saved automatically)"
     },
     "offline": "Offline: the workshop keeps working."
+  },
+  "planning": {
+    "tab": "Planning",
+    "degenerate": "Degenerate geometry: points overlap or are collinear. Redraw.",
+    "cut": {
+      "title": "Virtual osteotomy",
+      "polygon": "Polygon cut",
+      "line": "Line cut",
+      "arc": "Arc cut",
+      "help": "Draw the cut: the fragment is detached from the image and can then be moved and rotated.",
+      "fragment": "Fragment",
+      "rotation": "Rotation (°, clockwise +)",
+      "dx": "Horizontal translation",
+      "dy": "Vertical translation",
+      "flipSide": "Keep the other side of the cut",
+      "reset": "Reset position",
+      "handles": "Drag the fragment to move it, the round handle to rotate it and the cross to move the pivot.",
+      "hint": {
+        "polygon": "Click the fragment's vertices; double-click or return to the first point to close.",
+        "line": "Click two points on the cut line.",
+        "arc": "Click three points on the arc (start, middle, end)."
+      }
+    },
+    "compare": {
+      "title": "Before / after comparison",
+      "enable": "Enable comparison slider",
+      "before": "Before",
+      "after": "After",
+      "slider": "Comparison slider position",
+      "reattach": "Reattach fragment (hide original area)"
+    },
+    "wizards": {
+      "title": "Surgical wizards",
+      "pick": "Place",
+      "redo": "Redo",
+      "incomplete": "Complete the steps to get the measurements.",
+      "tplo": {
+        "name": "TPLO",
+        "intro": "Tibial plateau leveling osteotomy: rotation of the proximal fragment around the blade centre.",
+        "apply": "Create the osteotomy and apply the rotation",
+        "steps": {
+          "plateau": "Tibial plateau: cranial then caudal point",
+          "axis": "Tibial mechanical axis: proximal then distal",
+          "center": "Blade centre (centre of the arc cut)"
+        }
+      },
+      "cblo": {
+        "name": "CBLO",
+        "intro": "Arc osteotomy centred on the stifle's centre of rotation; same rotation maths as TPLO, centre placed more proximally.",
+        "apply": "Create the osteotomy and apply the rotation",
+        "steps": {
+          "plateau": "Tibial plateau: cranial then caudal point",
+          "axis": "Tibial mechanical axis: proximal then distal",
+          "center": "Arc centre (stifle centre of rotation)"
+        }
+      },
+      "ccwo": {
+        "name": "CCWO",
+        "intro": "Cranial closing wedge osteotomy: wedge angle to reach the target plateau angle (simplified convention).",
+        "apply": "Apply",
+        "steps": {
+          "plateau": "Tibial plateau: cranial then caudal point",
+          "axis": "Tibial mechanical axis: proximal then distal"
+        }
+      },
+      "tta": {
+        "name": "TTA",
+        "intro": "Tibial tuberosity advancement: advancement needed for a patellar tendon perpendicular to the plateau.",
+        "apply": "Create the fragment and advance it",
+        "steps": {
+          "plateau": "Tibial plateau: two points",
+          "tibialAxis": "Tibial axis: proximal then distal",
+          "patella": "Proximal patellar tendon insertion (patella)",
+          "tuberosity": "Tendon insertion on the tibial tuberosity",
+          "fragment": "Tuberosity fragment outline (polygon)"
+        }
+      },
+      "thr": {
+        "name": "Total hip replacement",
+        "intro": "Generic template: adjustable cup, stem and head. No manufacturer data.",
+        "apply": "Add the cup template",
+        "steps": {
+          "acetabulum": "Acetabular rim: three points",
+          "nativeHead": "Native femoral head centre",
+          "pelvicReference": "Pelvic reference line: two points",
+          "cupFace": "Cup opening plane: two points",
+          "canal": "Medullary canal width: two points"
+        }
+      },
+      "angular-deformity": {
+        "name": "Angular deformity",
+        "intro": "Proximal and distal axes, CORA and correction by osteotomy at the CORA.",
+        "apply": "Create the osteotomy at the CORA",
+        "steps": {
+          "proximalAxis": "Proximal segment axis: two points",
+          "distalAxis": "Distal segment axis: two points"
+        }
+      },
+      "fracture": {
+        "name": "Fracture reconstruction",
+        "intro": "Outline a fragment, then mark two landmarks before and after reduction.",
+        "apply": "Add the reduced fragment",
+        "steps": {
+          "fragment": "Fragment outline (polygon)",
+          "source": "Two landmarks on the fragment",
+          "target": "The same landmarks in reduced position"
+        }
+      }
+    },
+    "params": {
+      "targetTpa": "Target TPA",
+      "bladeRadius": "Blade radius",
+      "cutLength": "Cut length",
+      "cupSize": "Cup (0 = auto)"
+    },
+    "results": {
+      "tpa": "Tibial plateau angle (TPA)",
+      "targetTpa": "Target TPA",
+      "rotation": "Rotation",
+      "chord": "Displacement along the cut (chord)",
+      "arc": "Arc length",
+      "predictedTpa": "Predicted TPA",
+      "suggestedBlade": "Suggested blade",
+      "wedge": "Wedge angle",
+      "wedgeBase": "Wedge base",
+      "tendonAngle": "Patellar tendon / plateau angle",
+      "advancement": "Advancement",
+      "cage": "Cage (generic size)",
+      "acetabulumDiameter": "Acetabular diameter",
+      "cup": "Cup (generic size)",
+      "lateralOpening": "Lateral opening angle",
+      "centerOffset": "Centre of rotation offset",
+      "canalWidth": "Canal width",
+      "angulation": "Angulation",
+      "correction": "Correction",
+      "translation": "Translation"
+    },
+    "warnings": {
+      "calibration": "This wizard needs a calibration.",
+      "degenerate": "Degenerate geometry: redraw.",
+      "noCalibrationChord": "Without calibration, chord and arc are in pixels.",
+      "tploOffCenter": "The centre is far from the plateau/axis intersection: predicted TPA differs from the target.",
+      "tpaBelowTarget": "Measured TPA is already below the target.",
+      "ccwoSimplified": "Simplified convention: check the axis-shift correction.",
+      "ttaExtension": "Measure on a radiograph in extension (about 135°).",
+      "noSize": "No generic size covers the computed advancement.",
+      "thrGeneric": "Generic sizes only: use your manufacturer's templates.",
+      "parallel": "Parallel axes: no angulation detected."
+    }
   }
 }

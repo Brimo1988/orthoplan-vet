@@ -13,4 +13,6 @@ export * from "./intersection.js";
 export * from "./transform.js";
 export * from "./cora.js";
 export * from "./tplo.js";
+export * from "./osteotomy.js";
+export * from "./procedures.js";
 export type { Point } from "@orthoplan/plan-schema";
