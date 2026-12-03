@@ -1,0 +1,447 @@
+{
+  "description": "TPA (méthode de Slocum) et rotation TPLO. Plateau : [crânial, caudal] ; axe : [éminence, talus]",
+  "cases": [
+    {
+      "name": "plateau perpendiculaire à l'axe → TPA 0°",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -50,
+            "y": 0
+          },
+          {
+            "x": 50,
+            "y": 0
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ]
+      },
+      "expected": {
+        "deg": 0.0
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA 45° (caudal plus distal)",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -50,
+            "y": 0
+          },
+          {
+            "x": 50,
+            "y": 100
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ]
+      },
+      "expected": {
+        "deg": 45
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA 25°",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -50,
+            "y": 0
+          },
+          {
+            "x": 50,
+            "y": 46.630765815499856
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ]
+      },
+      "expected": {
+        "deg": 25
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA 25°, membre controlatéral (image en miroir)",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 50,
+            "y": 0
+          },
+          {
+            "x": -50,
+            "y": 46.630765815499856
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ]
+      },
+      "expected": {
+        "deg": 25
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA 25°, image tournée de 30° (invariance)",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -43.3012701892,
+            "y": -25.0
+          },
+          {
+            "x": 19.9858872815,
+            "y": 65.3834277941
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": -500.0,
+            "y": 866.0254037844
+          }
+        ]
+      },
+      "expected": {
+        "deg": 25
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA négatif −10° (caudal plus proximal)",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -50,
+            "y": 0
+          },
+          {
+            "x": 50,
+            "y": -17.632698070846498
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ]
+      },
+      "expected": {
+        "deg": -10
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "TPA calculé, configuration réaliste",
+      "fn": "tibialPlateauAngleDeg",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 955,
+            "y": 585
+          },
+          {
+            "x": 1068,
+            "y": 640
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 1000,
+            "y": 600
+          },
+          {
+            "x": 1040,
+            "y": 1700
+          }
+        ]
+      },
+      "expected": {
+        "deg": 28.0359409821
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "rotation TPLO : TPA 25° → 5°, lame de 24 mm",
+      "fn": "planTploRotation",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": -50,
+            "y": 0
+          },
+          {
+            "x": 50,
+            "y": 46.630765815499856
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ],
+        "osteotomyCenter": {
+          "x": 0,
+          "y": 30
+        },
+        "targetTpaDeg": 5,
+        "bladeRadiusMm": 24
+      },
+      "expected": {
+        "tpaDeg": 25,
+        "rotationDeg": -20,
+        "resultingTpaDeg": 5,
+        "chordMm": 8.335112528,
+        "arcMm": 8.3775804096
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "rotation TPLO miroir : sens de rotation inversé",
+      "fn": "planTploRotation",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 50,
+            "y": 0
+          },
+          {
+            "x": -50,
+            "y": 46.630765815499856
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ],
+        "osteotomyCenter": {
+          "x": 0,
+          "y": 30
+        },
+        "targetTpaDeg": 5,
+        "bladeRadiusMm": 24
+      },
+      "expected": {
+        "tpaDeg": 25,
+        "rotationDeg": 20,
+        "resultingTpaDeg": 5
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "rotation TPLO : TPA prédit avec déplacement de l'éminence (calculé)",
+      "fn": "planTploRotation",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 955,
+            "y": 585
+          },
+          {
+            "x": 1068,
+            "y": 640
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 1000,
+            "y": 600
+          },
+          {
+            "x": 1040,
+            "y": 1700
+          }
+        ],
+        "osteotomyCenter": {
+          "x": 1010,
+          "y": 640
+        },
+        "targetTpaDeg": 5,
+        "bladeRadiusMm": 27
+      },
+      "expected": {
+        "tpaDeg": 28.0359409821,
+        "rotationDeg": -23.0359409821,
+        "resultingTpaDeg": 5.0,
+        "predictedTpaDeg": 5.7908254066,
+        "chordMm": 10.7824647065,
+        "arcMm": 10.8554314437
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "rotation TPLO : ostéotomie décentrée (calculé)",
+      "fn": "planTploRotation",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 955,
+            "y": 585
+          },
+          {
+            "x": 1068,
+            "y": 640
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 1000,
+            "y": 600
+          },
+          {
+            "x": 1040,
+            "y": 1700
+          }
+        ],
+        "osteotomyCenter": {
+          "x": 1060,
+          "y": 700
+        },
+        "targetTpaDeg": 6.5,
+        "bladeRadiusMm": 24
+      },
+      "expected": {
+        "tpaDeg": 28.0359409821,
+        "rotationDeg": -21.5359409821,
+        "resultingTpaDeg": 6.5,
+        "predictedTpaDeg": 8.2911658266,
+        "chordMm": 8.9679440033,
+        "arcMm": 9.0209538637
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "plateau parallèle à l'axe",
+      "fn": "planTploRotation",
+      "input": {
+        "tibialPlateau": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 50
+          }
+        ],
+        "mechanicalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1000
+          }
+        ],
+        "osteotomyCenter": {
+          "x": 0,
+          "y": 30
+        }
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "corde : 20° sur un rayon de 24 mm",
+      "fn": "rotationChordMm",
+      "input": {
+        "rotationDeg": 20,
+        "radiusMm": 24
+      },
+      "expected": {
+        "mm": 8.335112528
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "corde : 60° → égale au rayon",
+      "fn": "rotationChordMm",
+      "input": {
+        "rotationDeg": 60,
+        "radiusMm": 18
+      },
+      "expected": {
+        "mm": 18
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    }
+  ]
+}

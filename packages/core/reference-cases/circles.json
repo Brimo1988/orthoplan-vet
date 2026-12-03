@@ -1,0 +1,286 @@
+{
+  "description": "Cercle par 3 points et ajustement par moindres carrés géométriques",
+  "cases": [
+    {
+      "name": "triangle rectangle (0,0) (10,0) (0,10)",
+      "fn": "circleFrom3Points",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 10,
+          "y": 0
+        },
+        "c": {
+          "x": 0,
+          "y": 10
+        }
+      },
+      "expected": {
+        "center": {
+          "x": 5,
+          "y": 5
+        },
+        "radiusPx": 7.0710678119
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "3 points d'une tête fémorale (rayon 150 px)",
+      "fn": "circleFrom3Points",
+      "input": {
+        "a": {
+          "x": 1150,
+          "y": 700
+        },
+        "b": {
+          "x": 1000,
+          "y": 850
+        },
+        "c": {
+          "x": 850,
+          "y": 700
+        }
+      },
+      "expected": {
+        "center": {
+          "x": 1000,
+          "y": 700
+        },
+        "radiusPx": 150
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "3 points calculés",
+      "fn": "circleFrom3Points",
+      "input": {
+        "a": {
+          "x": 312,
+          "y": 415
+        },
+        "b": {
+          "x": 498,
+          "y": 377
+        },
+        "c": {
+          "x": 611,
+          "y": 540
+        }
+      },
+      "expected": {
+        "center": {
+          "x": 434.731827112,
+          "y": 541.5294695481
+        },
+        "radiusPx": 176.274808326
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "points alignés",
+      "fn": "circleFrom3Points",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 5,
+          "y": 5
+        },
+        "c": {
+          "x": 10,
+          "y": 10
+        }
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "6 points exacts sur un cercle",
+      "fn": "fitCircle",
+      "input": {
+        "points": [
+          {
+            "x": 140.0,
+            "y": 50.0
+          },
+          {
+            "x": 120.0,
+            "y": 84.64101615137754
+          },
+          {
+            "x": 80.0,
+            "y": 84.64101615137756
+          },
+          {
+            "x": 60.0,
+            "y": 50.00000000000001
+          },
+          {
+            "x": 79.99999999999999,
+            "y": 15.358983848622465
+          },
+          {
+            "x": 120.0,
+            "y": 15.358983848622458
+          }
+        ]
+      },
+      "expected": {
+        "center": {
+          "x": 100,
+          "y": 50
+        },
+        "radiusPx": 40
+      },
+      "tolerance": 1e-8,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "8 points bruités symétriques : rayon géométrique 40 (Kåsa donnerait 40,0125)",
+      "fn": "fitCircle",
+      "input": {
+        "points": [
+          {
+            "x": 141.0,
+            "y": 50.0
+          },
+          {
+            "x": 127.57716446627535,
+            "y": 77.57716446627535
+          },
+          {
+            "x": 100.0,
+            "y": 91.0
+          },
+          {
+            "x": 72.42283553372465,
+            "y": 77.57716446627535
+          },
+          {
+            "x": 59.0,
+            "y": 50.00000000000001
+          },
+          {
+            "x": 72.42283553372464,
+            "y": 22.422835533724648
+          },
+          {
+            "x": 99.99999999999999,
+            "y": 9.0
+          },
+          {
+            "x": 127.57716446627535,
+            "y": 22.42283553372464
+          }
+        ]
+      },
+      "expected": {
+        "center": {
+          "x": 100,
+          "y": 50
+        },
+        "radiusPx": 40
+      },
+      "tolerance": 1e-6,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "arc de 100° seulement (tête fémorale partielle)",
+      "fn": "fitCircle",
+      "input": {
+        "points": [
+          {
+            "x": 1030.8553282585365,
+            "y": 838.4363742013796
+          },
+          {
+            "x": 1072.7207793864213,
+            "y": 772.7207793864214
+          },
+          {
+            "x": 1138.4363742013797,
+            "y": 730.8553282585365
+          },
+          {
+            "x": 1215.6880336945785,
+            "y": 720.6849543434857
+          },
+          {
+            "x": 1290.0,
+            "y": 744.115427318801
+          }
+        ]
+      },
+      "expected": {
+        "center": {
+          "x": 1200,
+          "y": 900
+        },
+        "radiusPx": 180
+      },
+      "tolerance": 1e-6,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "ajustement sur points alignés",
+      "fn": "fitCircle",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ]
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "ajustement sur 2 points",
+      "fn": "fitCircle",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ]
+      },
+      "expected": {
+        "error": "INVALID_INPUT"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    }
+  ]
+}

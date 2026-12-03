@@ -1469,7 +1469,8 @@
                 ],
                 "items": false,
                 "minItems": 2,
-                "maxItems": 2
+                "maxItems": 2,
+                "description": "Plateau tibial médial : [point crânial, point caudal]"
               },
               "mechanicalAxis": {
                 "type": "array",
@@ -1511,7 +1512,8 @@
                 ],
                 "items": false,
                 "minItems": 2,
-                "maxItems": 2
+                "maxItems": 2,
+                "description": "Axe fonctionnel : [éminence intercondylienne, centre du talus]"
               },
               "bladeRadiusMm": {
                 "type": "number",
