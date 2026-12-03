@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import { cn } from "@/lib/utils";
 
 const control =
@@ -48,7 +53,12 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
   return <textarea className={cn(control, "min-h-24 py-2", className)} {...p} />;
 }
 
-export function Card({ title, actions, children, className }: {
+export function Card({
+  title,
+  actions,
+  children,
+  className,
+}: {
   title?: string;
   actions?: ReactNode;
   children: ReactNode;

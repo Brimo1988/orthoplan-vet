@@ -15,7 +15,10 @@ export default function NewCasePage() {
   const qc = useQueryClient();
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-      <Link href="/cases" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg lg:hidden">
+      <Link
+        href="/cases"
+        className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg lg:hidden"
+      >
         <ArrowLeft size={16} aria-hidden /> {t("actions.back")}
       </Link>
       <h1 className="text-xl font-semibold">{t("case.newTitle")}</h1>

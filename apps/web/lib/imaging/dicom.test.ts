@@ -69,7 +69,9 @@ describe("décodage DICOM", () => {
   });
 
   it("étire un 16 bits sans fenêtre sur 0–255", () => {
-    const d = decodeDicom(buildDicom({ rows: 2, cols: 2, bits: 16, pixels: [100, 200, 300, 1100] }));
+    const d = decodeDicom(
+      buildDicom({ rows: 2, cols: 2, bits: 16, pixels: [100, 200, 300, 1100] }),
+    );
     expect([d.width, d.height]).toEqual([2, 2]);
     expect(gray(d)).toEqual([0, 26, 51, 255]);
     expect(d.rgba[3]).toBe(255);

@@ -46,7 +46,12 @@ export function AttachmentsPanel({ caseId }: { caseId: string }) {
 
   return (
     <div className="space-y-3">
-      <Button variant="secondary" size="sm" disabled={add.isPending} onClick={() => input.current?.click()}>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={add.isPending}
+        onClick={() => input.current?.click()}
+      >
         <Paperclip size={15} aria-hidden />
         {add.isPending ? t("actions.saving") : t("attachments.add")}
       </Button>
@@ -75,7 +80,12 @@ export function AttachmentsPanel({ caseId }: { caseId: string }) {
               <FileText size={16} aria-hidden className="shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate">{a.fileName}</span>
               <span className="tabular text-xs text-muted">{size(a.sizeBytes)}</span>
-              <Button variant="ghost" size="sm" title={t("actions.download")} onClick={() => void open(a)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                title={t("actions.download")}
+                onClick={() => void open(a)}
+              >
                 <Download size={15} aria-hidden />
                 <span className="sr-only">{t("actions.download")}</span>
               </Button>
@@ -83,7 +93,9 @@ export function AttachmentsPanel({ caseId }: { caseId: string }) {
                 variant="ghost"
                 size="sm"
                 title={t("actions.delete")}
-                onClick={() => window.confirm(t("attachments.deleteConfirm")) && remove.mutate(a.id)}
+                onClick={() =>
+                  window.confirm(t("attachments.deleteConfirm")) && remove.mutate(a.id)
+                }
               >
                 <Trash2 size={15} aria-hidden />
                 <span className="sr-only">{t("actions.delete")}</span>

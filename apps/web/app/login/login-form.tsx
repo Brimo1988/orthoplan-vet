@@ -28,8 +28,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState(initialError);
   const configured = supabaseConfig() !== null;
-  const callback = () =>
-    `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
   async function run(fn: () => Promise<{ error: unknown }>, onOk: () => void) {
     setBusy(true);

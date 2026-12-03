@@ -65,7 +65,11 @@ export async function prepareRadiograph(file: File): Promise<NewRadiograph> {
     const c = document.createElement("canvas");
     c.width = d.width;
     c.height = d.height;
-    c.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(d.rgba), d.width, d.height), 0, 0);
+    c.getContext("2d")!.putImageData(
+      new ImageData(new Uint8ClampedArray(d.rgba), d.width, d.height),
+      0,
+      0,
+    );
     return {
       fileName: file.name,
       mimeType: "application/dicom",

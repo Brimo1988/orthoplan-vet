@@ -33,7 +33,14 @@ export const CaseInput = z.object({
   title: z.string().trim().min(1).max(200),
   species: z.enum(SPECIES),
   breed: optionalText(120),
-  ageMonths: z.number().int().min(0).max(400).nullable().optional().transform((v) => v ?? null),
+  ageMonths: z
+    .number()
+    .int()
+    .min(0)
+    .max(400)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
   sex: z.enum(SEXES).default("unknown"),
   weightKg: z
     .number()

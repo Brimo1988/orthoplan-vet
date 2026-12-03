@@ -68,24 +68,55 @@ function ContactForm({ caseId, initial }: { caseId: string; initial: ContactFiel
     <form onSubmit={submit} className="space-y-3 rounded-md border border-border p-4">
       <h3 className="text-sm font-semibold">{t(`contacts.${c.kind}`)}</h3>
       <Field label={t("contacts.name")} htmlFor={id("name")}>
-        <Input id={id("name")} autoComplete="off" value={c.name ?? ""} onChange={(e) => set("name", e.target.value)} />
+        <Input
+          id={id("name")}
+          autoComplete="off"
+          value={c.name ?? ""}
+          onChange={(e) => set("name", e.target.value)}
+        />
       </Field>
       {c.kind === "referrer" && (
         <Field label={t("contacts.clinic")} htmlFor={id("clinic")}>
-          <Input id={id("clinic")} value={c.clinic ?? ""} onChange={(e) => set("clinic", e.target.value)} />
+          <Input
+            id={id("clinic")}
+            value={c.clinic ?? ""}
+            onChange={(e) => set("clinic", e.target.value)}
+          />
         </Field>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("contacts.email")} htmlFor={id("email")} error={invalid ? t("case.invalid") : undefined}>
-          <Input id={id("email")} type="email" autoComplete="off" value={c.email ?? ""} onChange={(e) => set("email", e.target.value)} aria-invalid={invalid} />
+        <Field
+          label={t("contacts.email")}
+          htmlFor={id("email")}
+          error={invalid ? t("case.invalid") : undefined}
+        >
+          <Input
+            id={id("email")}
+            type="email"
+            autoComplete="off"
+            value={c.email ?? ""}
+            onChange={(e) => set("email", e.target.value)}
+            aria-invalid={invalid}
+          />
         </Field>
         <Field label={t("contacts.phone")} htmlFor={id("phone")}>
-          <Input id={id("phone")} type="tel" autoComplete="off" value={c.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
+          <Input
+            id={id("phone")}
+            type="tel"
+            autoComplete="off"
+            value={c.phone ?? ""}
+            onChange={(e) => set("phone", e.target.value)}
+          />
         </Field>
       </div>
       {c.kind === "owner" && (
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-1" checked={c.consent} onChange={(e) => set("consent", e.target.checked)} />
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={c.consent}
+            onChange={(e) => set("consent", e.target.checked)}
+          />
           {t("contacts.consent")}
         </label>
       )}

@@ -68,7 +68,10 @@ export function CaseList() {
             aria-expanded={showFilters}
             aria-controls="case-filters"
             title={t("dashboard.filters")}
-            className={buttonVariants({ variant: showFilters ? "secondary" : "ghost", size: "icon" })}
+            className={buttonVariants({
+              variant: showFilters ? "secondary" : "ghost",
+              size: "icon",
+            })}
           >
             <SlidersHorizontal size={18} aria-hidden />
             <span className="sr-only">{t("dashboard.filters")}</span>
@@ -157,7 +160,10 @@ export function CaseList() {
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={isLoading}>
         {isError ? (
           <div className="p-4 text-sm">
-            <button className="text-primary underline cursor-pointer" onClick={() => void refetch()}>
+            <button
+              className="text-primary underline cursor-pointer"
+              onClick={() => void refetch()}
+            >
               {t("actions.retry")}
             </button>
           </div>
@@ -187,7 +193,11 @@ export function CaseList() {
                     >
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-canvas">
                         {c.coverThumbnail ? (
-                          <img src={c.coverThumbnail} alt="" className="h-full w-full object-cover" />
+                          <img
+                            src={c.coverThumbnail}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           <ImageIcon size={18} aria-hidden className="text-muted" />
                         )}

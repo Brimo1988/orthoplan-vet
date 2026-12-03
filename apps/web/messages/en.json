@@ -203,5 +203,145 @@
     "empty": "No attachments (reports, work-ups, photos).",
     "tooBig": "{name} is larger than 25 MB.",
     "deleteConfirm": "Delete this attachment?"
+  },
+  "workshop": {
+    "title": "Planning workshop",
+    "loading": "Opening the workshop…",
+    "notFound": "Radiograph not found.",
+    "imageError": "Unable to display the image.",
+    "loadError": "The saved plan cannot be read.",
+    "backToCase": "Back to case",
+    "layerNames": {
+      "measures": "Measurements",
+      "osteotomy": "Osteotomy",
+      "implants": "Implants"
+    },
+    "tools": {
+      "select": "Select",
+      "pan": "Pan view",
+      "calibrate": "Calibration",
+      "distance": "Distance",
+      "angle3": "3-point angle",
+      "angle2Lines": "Angle between two lines",
+      "circle": "Circle (3 points)",
+      "area": "Area (polygon)",
+      "referenceLine": "Reference line",
+      "text": "Text"
+    },
+    "toolHints": {
+      "select": "Click an object to select it; drag its handles to edit it.",
+      "pan": "Drag to move the view.",
+      "calibrate": "Draw a segment across the object of known size (ball, ruler).",
+      "distance": "Click both ends.",
+      "angle3": "Click a point, the vertex, then the second point.",
+      "angle2Lines": "Draw the first line (2 clicks), then the second (2 clicks).",
+      "circle": "Click three points on the outline.",
+      "area": "Click the vertices; Enter, double-click or click the first vertex to finish.",
+      "referenceLine": "Click both points of the line.",
+      "text": "Click where the text goes."
+    },
+    "types": {
+      "distance": "Distance",
+      "referenceLine": "Reference line",
+      "angle3": "Angle",
+      "angle2Lines": "Angle between lines",
+      "circle": "Circle",
+      "area": "Area",
+      "text": "Text",
+      "osteotomy": "Osteotomy",
+      "implant": "Implant"
+    },
+    "values": {
+      "length": "Length",
+      "angle": "Angle",
+      "diameter": "Diameter",
+      "radius": "Radius",
+      "area": "Area",
+      "perimeter": "Perimeter",
+      "orientation": "Orientation"
+    },
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen (0)",
+    "panel": "Side panel",
+    "shortcuts": "Keyboard shortcuts (?)",
+    "save": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "dirty": "Unsaved changes",
+      "error": "Save failed",
+      "local": "Saved on this device"
+    },
+    "calibration": {
+      "title": "Calibration",
+      "none": "Not calibrated: measurements in pixels",
+      "value": "{mmPerPx} mm/px",
+      "known": "Actual length of the object (mm)",
+      "presets": "Common values",
+      "apply": "Apply",
+      "redo": "Recalibrate",
+      "remove": "Remove calibration",
+      "drawn": "Segment drawn: {px} px",
+      "help": "Calibration is only exact in the plane of the reference object: place it at the height of the bone.",
+      "invalid": "Enter a positive length."
+    },
+    "tabs": {
+      "objects": "Objects",
+      "layers": "Layers",
+      "image": "Image"
+    },
+    "objects": {
+      "empty": "No objects yet. Pick a tool on the left to measure.",
+      "label": "Label",
+      "color": "Colour",
+      "layer": "Layer",
+      "showLabel": "Show measurement",
+      "hide": "Hide",
+      "show": "Show",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "delete": "Delete (Del)",
+      "locked": "Locked"
+    },
+    "layers": {
+      "add": "New layer",
+      "newName": "Layer {n}",
+      "active": "Active layer for new objects",
+      "rename": "Layer name",
+      "delete": "Delete the layer and its objects",
+      "deleteConfirm": "Delete layer “{name}” and its {count} object(s)?",
+      "count": "{count, plural, =0 {no objects} one {# object} other {# objects}}"
+    },
+    "image": {
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "invert": "Invert (I)",
+      "rotateLeft": "Rotate −90°",
+      "rotateRight": "Rotate +90°",
+      "flipH": "Flip horizontally",
+      "flipV": "Flip vertically",
+      "reset": "Reset image",
+      "orientation": "Patient orientation",
+      "laterality": "Laterality",
+      "view": "View",
+      "lateralities": {
+        "left": "Left",
+        "right": "Right",
+        "bilateral": "Bilateral",
+        "unknown": "Not specified"
+      }
+    },
+    "textPrompt": "Annotation text",
+    "degenerate": "Points too close or collinear: try again.",
+    "help": {
+      "title": "Shortcuts",
+      "tools": "Tools: V select, H view, K calibration, D distance, A angle, L two lines, O circle, P area, R reference, T text",
+      "edit": "Ctrl+Z undo, Ctrl+Shift+Z redo, Del delete, arrows nudge (Shift ×10), Esc cancel drawing",
+      "view": "Wheel or pinch: zoom; Space + drag or two fingers: pan; 0 fit; I invert",
+      "save": "Ctrl+S save now (otherwise saved automatically)"
+    },
+    "offline": "Offline: the workshop keeps working."
   }
 }

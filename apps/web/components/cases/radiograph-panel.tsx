@@ -127,11 +127,16 @@ function RadiographCard({ r, onChange }: { r: RadiographRecord; onChange: () => 
     mutationFn: (p: Parameters<typeof repo.updateRadiograph>[1]) => repo.updateRadiograph(r.id, p),
     onSuccess: onChange,
   });
-  const remove = useMutation({ mutationFn: () => repo.deleteRadiograph(r.id), onSuccess: onChange });
+  const remove = useMutation({
+    mutationFn: () => repo.deleteRadiograph(r.id),
+    onSuccess: onChange,
+  });
   return (
     <li className="overflow-hidden rounded-md border border-border bg-surface">
       <div className="flex aspect-[4/3] items-center justify-center bg-canvas">
-        {thumb && <img src={thumb} alt={r.fileName} className="max-h-full max-w-full object-contain" />}
+        {thumb && (
+          <img src={thumb} alt={r.fileName} className="max-h-full max-w-full object-contain" />
+        )}
       </div>
       <div className="space-y-2 p-3 text-sm">
         <p className="truncate text-xs text-muted" title={r.fileName}>
@@ -169,7 +174,8 @@ function RadiographCard({ r, onChange }: { r: RadiographRecord; onChange: () => 
           aria-label={t("radiographs.takenOn")}
           defaultValue={r.takenOn ?? ""}
           onBlur={(e) =>
-            (e.target.value || null) !== r.takenOn && update.mutate({ takenOn: e.target.value || null })
+            (e.target.value || null) !== r.takenOn &&
+            update.mutate({ takenOn: e.target.value || null })
           }
         />
         <div className="flex gap-2">

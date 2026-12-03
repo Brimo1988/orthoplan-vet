@@ -83,7 +83,10 @@ export function decodeDicom(bytes: Uint8Array): DecodedDicom {
     return { width: cols, height: rows, rgba, pixelSpacingMm: spacing(ds) };
   }
   if (samples !== 1 || (bitsAllocated !== 8 && bitsAllocated !== 16)) {
-    throw new DicomError("unsupported", `format de pixel non pris en charge (${bitsAllocated} bits)`);
+    throw new DicomError(
+      "unsupported",
+      `format de pixel non pris en charge (${bitsAllocated} bits)`,
+    );
   }
   if (pixel.length < n * (bitsAllocated / 8)) {
     throw new DicomError("no_pixels", "données d'image tronquées");
@@ -97,8 +100,7 @@ export function decodeDicom(bytes: Uint8Array): DecodedDicom {
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < n; i++) {
-    let raw =
-      bitsAllocated === 8 ? view.getUint8(i) : view.getUint16(i * 2, littleEndian);
+    let raw = bitsAllocated === 8 ? view.getUint8(i) : view.getUint16(i * 2, littleEndian);
     raw &= mask;
     if (signed && raw & (1 << (bitsStored - 1))) raw -= 1 << bitsStored;
     const v = raw * slope + intercept;

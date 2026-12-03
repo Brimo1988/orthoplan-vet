@@ -15,6 +15,7 @@ import type {
   RadiographView,
   Side,
 } from "@/lib/domain/case";
+import type { Plan } from "@orthoplan/plan-schema";
 
 export interface NewRadiograph {
   fileName: string;
@@ -62,6 +63,21 @@ export interface CaseRepository {
   addAttachment(caseId: string, file: File): Promise<AttachmentRecord>;
   deleteAttachment(id: string): Promise<void>;
   attachmentUrl(a: AttachmentRecord): Promise<string>;
+
+  /** Dernière version enregistrée du plan d'une radiographie (validée), ou null. */
+  getLatestPlan(radiographId: string): Promise<Plan | null>;
+  /**
+   * Enregistre une NOUVELLE version (historique en ajout seul) ; `plan.revision` est le numéro de
+   * version. Lève `PlanConflictError` si cette version existe déjà (autre appareil plus rapide).
+   */
+  savePlan(plan: Plan): Promise<void>;
+}
+
+export class PlanConflictError extends Error {
+  constructor() {
+    super("plan_conflict");
+    this.name = "PlanConflictError";
+  }
 }
 
 export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;

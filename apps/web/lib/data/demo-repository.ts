@@ -14,7 +14,13 @@ import type {
   RadiographRecord,
 } from "@/lib/domain/case";
 import { applyCaseQuery } from "@/lib/domain/search";
-import type { CaseRepository, NewRadiograph, RadiographPatch } from "./repository";
+import { Plan } from "@orthoplan/plan-schema";
+import {
+  PlanConflictError,
+  type CaseRepository,
+  type NewRadiograph,
+  type RadiographPatch,
+} from "./repository";
 
 type StoredCase = Omit<CaseRecord, "radiographCount" | "coverThumbnail">;
 interface StoredContact {
@@ -32,12 +38,25 @@ interface StoredAttachment extends AttachmentRecord {
   blob: Blob;
 }
 
+interface StoredPlan {
+  key: string; // `${radiographId}:${revision}`
+  caseId: string;
+  radiographId: string;
+  revision: number;
+  plan: unknown;
+}
+
 interface DemoDb extends DBSchema {
   cases: { key: string; value: StoredCase };
   contacts: { key: string; value: StoredContact; indexes: { byCase: string } };
   radiographs: { key: string; value: StoredRadiograph; indexes: { byCase: string } };
   attachments: { key: string; value: StoredAttachment; indexes: { byCase: string } };
   keys: { key: string; value: CryptoKey };
+  plans: {
+    key: string;
+    value: StoredPlan;
+    indexes: { byCase: string; byRadiograph: string };
+  };
 }
 
 export const DEMO_DB_NAME = "orthoplan-demo";
@@ -55,13 +74,20 @@ export class DemoRepository implements CaseRepository {
 
   /** Ouverture paresseuse : rien ne touche IndexedDB pendant le rendu serveur. */
   private get db(): Promise<IDBPDatabase<DemoDb>> {
-    this.dbPromise ??= openDB<DemoDb>(this.dbName, 1, {
-      upgrade(db) {
-        db.createObjectStore("cases", { keyPath: "id" });
-        db.createObjectStore("contacts", { keyPath: "key" }).createIndex("byCase", "caseId");
-        db.createObjectStore("radiographs", { keyPath: "id" }).createIndex("byCase", "caseId");
-        db.createObjectStore("attachments", { keyPath: "id" }).createIndex("byCase", "caseId");
-        db.createObjectStore("keys");
+    this.dbPromise ??= openDB<DemoDb>(this.dbName, 2, {
+      upgrade(db, oldVersion) {
+        if (oldVersion < 1) {
+          db.createObjectStore("cases", { keyPath: "id" });
+          db.createObjectStore("contacts", { keyPath: "key" }).createIndex("byCase", "caseId");
+          db.createObjectStore("radiographs", { keyPath: "id" }).createIndex("byCase", "caseId");
+          db.createObjectStore("attachments", { keyPath: "id" }).createIndex("byCase", "caseId");
+          db.createObjectStore("keys");
+        }
+        if (oldVersion < 2) {
+          const plans = db.createObjectStore("plans", { keyPath: "key" });
+          plans.createIndex("byCase", "caseId");
+          plans.createIndex("byRadiograph", "radiographId");
+        }
       },
     });
     return this.dbPromise;
@@ -125,9 +151,12 @@ export class DemoRepository implements CaseRepository {
 
   async deleteCase(id: string): Promise<void> {
     const db = await this.db;
-    const tx = db.transaction(["cases", "contacts", "radiographs", "attachments"], "readwrite");
+    const tx = db.transaction(
+      ["cases", "contacts", "radiographs", "attachments", "plans"],
+      "readwrite",
+    );
     await tx.objectStore("cases").delete(id);
-    for (const store of ["contacts", "radiographs", "attachments"] as const) {
+    for (const store of ["contacts", "radiographs", "attachments", "plans"] as const) {
       const keys = await tx.objectStore(store).index("byCase").getAllKeys(id);
       for (const k of keys) await tx.objectStore(store).delete(k);
     }
@@ -223,6 +252,9 @@ export class DemoRepository implements CaseRepository {
     const db = await this.db;
     const prev = await db.get("radiographs", id);
     await db.delete("radiographs", id);
+    for (const k of await db.getAllKeysFromIndex("plans", "byRadiograph", id)) {
+      await db.delete("plans", k);
+    }
     this.revoke(id);
     if (prev) await this.touch(prev.caseId);
   }
@@ -265,6 +297,38 @@ export class DemoRepository implements CaseRepository {
     const row = await (await this.db).get("attachments", a.id);
     if (!row) throw new Error("not_found");
     return this.objectUrl(`${a.id}:file`, row.blob);
+  }
+
+  // --- Plans --------------------------------------------------------------------------------
+
+  async getLatestPlan(radiographId: string): Promise<Plan | null> {
+    const rows = await (await this.db).getAllFromIndex("plans", "byRadiograph", radiographId);
+    const latest = rows.reduce<StoredPlan | null>(
+      (best, r) => (!best || r.revision > best.revision ? r : best),
+      null,
+    );
+    return latest ? Plan.parse(latest.plan) : null;
+  }
+
+  async savePlan(plan: Plan): Promise<void> {
+    const db = await this.db;
+    const key = `${plan.radiographId}:${plan.revision}`;
+    const tx = db.transaction(["plans", "cases"], "readwrite");
+    if (await tx.objectStore("plans").get(key)) {
+      tx.abort();
+      await tx.done.catch(() => undefined);
+      throw new PlanConflictError();
+    }
+    await tx.objectStore("plans").put({
+      key,
+      caseId: plan.caseId,
+      radiographId: plan.radiographId,
+      revision: plan.revision,
+      plan: JSON.parse(JSON.stringify(plan)),
+    });
+    const c = await tx.objectStore("cases").get(plan.caseId);
+    if (c) await tx.objectStore("cases").put({ ...c, updatedAt: now() });
+    await tx.done;
   }
 
   private async touch(caseId: string) {

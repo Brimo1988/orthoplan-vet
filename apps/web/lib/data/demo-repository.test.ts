@@ -1,7 +1,9 @@
 import "fake-indexeddb/auto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CaseInput } from "@/lib/domain/case";
+import { createPlan, prepareForSave } from "@/lib/workshop/plan-ops";
 import { DemoRepository } from "./demo-repository";
+import { PlanConflictError } from "./repository";
 
 beforeAll(() => {
   let n = 0;
@@ -84,7 +86,10 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     expect(withStats?.radiographCount).toBe(2);
     expect(withStats?.coverThumbnail).toMatch(/^blob:/);
 
-    const att = await repo.addAttachment(c.id, new File(["pdf"], "bilan.pdf", { type: "application/pdf" }));
+    const att = await repo.addAttachment(
+      c.id,
+      new File(["pdf"], "bilan.pdf", { type: "application/pdf" }),
+    );
     expect((await repo.listAttachments(c.id)).map((a) => a.fileName)).toEqual(["bilan.pdf"]);
     expect(await repo.attachmentUrl(att)).toMatch(/^blob:/);
 
@@ -92,5 +97,29 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     expect(await repo.getCase(c.id)).toBeNull();
     expect(await repo.listRadiographs(c.id)).toEqual([]);
     expect(await repo.listAttachments(c.id)).toEqual([]);
+  });
+
+  it("enregistre les versions du plan, refuse un conflit, supprime en cascade", async () => {
+    const repo = new DemoRepository(`t-${crypto.randomUUID()}`);
+    const c = await repo.createCase(fields("Plan"));
+    const r = await repo.addRadiograph(c.id, {
+      fileName: "a.png",
+      mimeType: "image/png",
+      widthPx: 100,
+      heightPx: 80,
+      original: blob("o"),
+      display: blob("o"),
+      thumbnail: blob("t", "image/jpeg"),
+    });
+    expect(await repo.getLatestPlan(r.id)).toBeNull();
+    const p0 = createPlan(r, { appVersion: "t", layerNames: ["L"] });
+    const p1 = prepareForSave(p0);
+    await repo.savePlan(p1);
+    const p2 = prepareForSave(p1);
+    await repo.savePlan(p2);
+    expect((await repo.getLatestPlan(r.id))?.revision).toBe(2);
+    await expect(repo.savePlan(p2)).rejects.toBeInstanceOf(PlanConflictError);
+    await repo.deleteRadiograph(r.id);
+    expect(await repo.getLatestPlan(r.id)).toBeNull();
   });
 });

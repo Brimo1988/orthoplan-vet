@@ -16,7 +16,8 @@ const PutBody = z.object({ caseId: z.uuid(), contact: ContactInput });
 async function context() {
   const key = loadContactKey();
   const sb = await serverSupabase();
-  if (!key || !sb) return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
+  if (!key || !sb)
+    return { error: NextResponse.json({ error: "not_configured" }, { status: 503 }) };
   const { data } = await sb.auth.getUser();
   if (!data.user) return { error: NextResponse.json({ error: "unauthorized" }, { status: 401 }) };
   return { key, sb };
