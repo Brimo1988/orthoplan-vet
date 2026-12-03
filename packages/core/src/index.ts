@@ -1,3 +1,16 @@
-// Phase 0 : squelette. Les algorithmes (calibration, mesures, transformations, TPA/TPLO) arrivent en Phase 1.
+/**
+ * @orthoplan/core — moteur géométrique, source de vérité des formules.
+ * Chaque fonction a son équivalent Swift (apps/ios/Packages/OrthoPlanCore) validé par les mêmes
+ * cas de référence JSON (reference-cases/).
+ */
 export * from "./tolerance.js";
+export * from "./errors.js";
+export * from "./vec.js";
+export * from "./calibration.js";
+export * from "./measure.js";
+export * from "./circle.js";
+export * from "./intersection.js";
+export * from "./transform.js";
+export * from "./cora.js";
+export * from "./tplo.js";
 export type { Point } from "@orthoplan/plan-schema";

@@ -33,6 +33,8 @@ jobs:
         run: pnpm typecheck
       - name: Tests (core, format de plan, jetons, RLS Postgres)
         run: pnpm test
+      - name: Vérification indépendante des cas de référence géométriques (Python)
+        run: python3 -B packages/core/reference-cases/verify_independent.py
       - name: Fichiers générés à jour (JSON Schema, CSS, Swift)
         run: pnpm check:generated
       - name: Build web

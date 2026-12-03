@@ -1,0 +1,524 @@
+{
+  "description": "Angles et aires",
+  "cases": [
+    {
+      "name": "angle droit",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": 10,
+          "y": 0
+        },
+        "vertex": {
+          "x": 0,
+          "y": 0
+        },
+        "c": {
+          "x": 0,
+          "y": 10
+        }
+      },
+      "expected": {
+        "deg": 90
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "60° (triangle équilatéral)",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": 1,
+          "y": 0
+        },
+        "vertex": {
+          "x": 0,
+          "y": 0
+        },
+        "c": {
+          "x": 0.5,
+          "y": 0.8660254037844386
+        }
+      },
+      "expected": {
+        "deg": 60
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "angle plat",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": -10,
+          "y": 5
+        },
+        "vertex": {
+          "x": 0,
+          "y": 5
+        },
+        "c": {
+          "x": 10,
+          "y": 5
+        }
+      },
+      "expected": {
+        "deg": 180
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "angle de 30° à grandes coordonnées",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": 2000,
+          "y": 1500
+        },
+        "vertex": {
+          "x": 1000,
+          "y": 1500
+        },
+        "c": {
+          "x": 1866.0254037844,
+          "y": 1000.0
+        }
+      },
+      "expected": {
+        "deg": 30
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "angle obtus calculé",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": 120,
+          "y": 340
+        },
+        "vertex": {
+          "x": 400,
+          "y": 300
+        },
+        "c": {
+          "x": 610,
+          "y": 95
+        }
+      },
+      "expected": {
+        "deg": 143.820379552
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "sommet confondu avec un point",
+      "fn": "angle3Deg",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "vertex": {
+          "x": 0,
+          "y": 0
+        },
+        "c": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "orienté +90° : horaire à l'écran (y vers le bas)",
+      "fn": "signedAngleDeg",
+      "input": {
+        "from": {
+          "x": 1,
+          "y": 0
+        },
+        "to": {
+          "x": 0,
+          "y": 1
+        }
+      },
+      "expected": {
+        "deg": 90
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "orienté −90° : antihoraire à l'écran",
+      "fn": "signedAngleDeg",
+      "input": {
+        "from": {
+          "x": 1,
+          "y": 0
+        },
+        "to": {
+          "x": 0,
+          "y": -1
+        }
+      },
+      "expected": {
+        "deg": -90
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "orienté 180° (et non −180°)",
+      "fn": "signedAngleDeg",
+      "input": {
+        "from": {
+          "x": 1,
+          "y": 0
+        },
+        "to": {
+          "x": -1,
+          "y": 0
+        }
+      },
+      "expected": {
+        "deg": 180
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "droites à 45°",
+      "fn": "angleBetweenLinesDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 10
+          }
+        ]
+      },
+      "expected": {
+        "deg": 45
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "droites à 135° → angle aigu 45°",
+      "fn": "angleBetweenLinesDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": -10,
+            "y": 10
+          }
+        ]
+      },
+      "expected": {
+        "deg": 45
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "droites non sécantes dans l'image à 60°",
+      "fn": "angleBetweenLinesDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 100,
+            "y": 100
+          },
+          {
+            "x": 300,
+            "y": 100
+          }
+        ],
+        "line2": [
+          {
+            "x": 500,
+            "y": 900
+          },
+          {
+            "x": 600,
+            "y": 1073.2050807568878
+          }
+        ]
+      },
+      "expected": {
+        "deg": 60
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "droites parallèles → 0°",
+      "fn": "angleBetweenLinesDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 5
+          }
+        ],
+        "line2": [
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 23,
+            "y": 17
+          }
+        ]
+      },
+      "expected": {
+        "deg": 0.0
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "segments orientés opposés → 180°",
+      "fn": "angleBetweenSegmentsDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "line2": [
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": -5,
+            "y": 5
+          }
+        ]
+      },
+      "expected": {
+        "deg": 180
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "segments orientés à 120°",
+      "fn": "angleBetweenSegmentsDeg",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": -5,
+            "y": 8.660254037844386
+          }
+        ]
+      },
+      "expected": {
+        "deg": 120
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "carré de 100 px à 0,1 mm/px → 100 mm²",
+      "fn": "polygonAreaMm2",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 100,
+            "y": 0
+          },
+          {
+            "x": 100,
+            "y": 100
+          },
+          {
+            "x": 0,
+            "y": 100
+          }
+        ],
+        "mmPerPx": 0.1
+      },
+      "expected": {
+        "mm2": 100
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "triangle 3-4-5 → 6 px²",
+      "fn": "polygonAreaPx2",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 3
+          }
+        ]
+      },
+      "expected": {
+        "px2": 6
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "même triangle parcouru dans l'autre sens",
+      "fn": "polygonAreaPx2",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 0
+          }
+        ]
+      },
+      "expected": {
+        "px2": 6
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "polygone concave (L) à grandes coordonnées",
+      "fn": "polygonAreaPx2",
+      "input": {
+        "points": [
+          {
+            "x": 1000,
+            "y": 1000
+          },
+          {
+            "x": 1300,
+            "y": 1000
+          },
+          {
+            "x": 1300,
+            "y": 1100
+          },
+          {
+            "x": 1100,
+            "y": 1100
+          },
+          {
+            "x": 1100,
+            "y": 1400
+          },
+          {
+            "x": 1000,
+            "y": 1400
+          }
+        ]
+      },
+      "expected": {
+        "px2": 60000
+      },
+      "tolerance": 1e-6,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "polygone à 2 sommets refusé",
+      "fn": "polygonAreaPx2",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ]
+      },
+      "expected": {
+        "error": "INVALID_INPUT"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    }
+  ]
+}

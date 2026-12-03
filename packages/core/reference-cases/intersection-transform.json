@@ -1,0 +1,341 @@
+{
+  "description": "Intersection de droites et déplacement de fragment (rotation autour d'un pivot, puis translation)",
+  "cases": [
+    {
+      "name": "diagonales d'un carré",
+      "fn": "lineIntersection",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 10
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 10
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 5,
+          "y": 5
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "intersection hors des segments (droites infinies)",
+      "fn": "lineIntersection",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "line2": [
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": 6
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 5,
+          "y": 0.0
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "intersection calculée",
+      "fn": "lineIntersection",
+      "input": {
+        "line1": [
+          {
+            "x": 120,
+            "y": 80
+          },
+          {
+            "x": 900,
+            "y": 410
+          }
+        ],
+        "line2": [
+          {
+            "x": 300,
+            "y": 700
+          },
+          {
+            "x": 700,
+            "y": 20
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 556.1594202899,
+          "y": 264.5289855072
+        }
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "droites parallèles → aucune",
+      "fn": "lineIntersection",
+      "input": {
+        "line1": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 5
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 10,
+            "y": 6
+          }
+        ]
+      },
+      "expected": null,
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "droite dégénérée",
+      "fn": "lineIntersection",
+      "input": {
+        "line1": [
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ],
+        "line2": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 10,
+            "y": 6
+          }
+        ]
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "rotation 90° autour du pivot puis translation",
+      "fn": "applyFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 100,
+            "y": 100
+          },
+          "rotationDeg": 90,
+          "translation": {
+            "x": 5,
+            "y": -5
+          }
+        },
+        "point": {
+          "x": 110,
+          "y": 100
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 105,
+          "y": 105
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "rotation 180° pure",
+      "fn": "applyFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 1,
+            "y": 1
+          },
+          "rotationDeg": 180,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "point": {
+          "x": 2,
+          "y": 1
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 0.0,
+          "y": 1
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "le pivot ne bouge que de la translation",
+      "fn": "applyFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 1024,
+            "y": 768
+          },
+          "rotationDeg": -17.5,
+          "translation": {
+            "x": 12.25,
+            "y": -30
+          }
+        },
+        "point": {
+          "x": 1024,
+          "y": 768
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 1036.25,
+          "y": 738
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "déplacement quelconque calculé",
+      "fn": "applyFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 1024,
+            "y": 768
+          },
+          "rotationDeg": -17.5,
+          "translation": {
+            "x": 12.25,
+            "y": -30
+          }
+        },
+        "point": {
+          "x": 1200,
+          "y": 640
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 1165.6138409951,
+          "y": 563.0000095915
+        }
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "inverse : ramène le point déplacé à sa position d'origine",
+      "fn": "applyInverseFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 100,
+            "y": 100
+          },
+          "rotationDeg": 90,
+          "translation": {
+            "x": 5,
+            "y": -5
+          }
+        },
+        "point": {
+          "x": 105,
+          "y": 105
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 110,
+          "y": 100
+        }
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "inverse calculé",
+      "fn": "applyInverseFragmentTransform",
+      "input": {
+        "transform": {
+          "pivot": {
+            "x": 1024,
+            "y": 768
+          },
+          "rotationDeg": -17.5,
+          "translation": {
+            "x": 12.25,
+            "y": -30
+          }
+        },
+        "point": {
+          "x": 800,
+          "y": 900
+        }
+      },
+      "expected": {
+        "point": {
+          "x": 749.970030866,
+          "y": 851.4604008883
+        }
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    }
+  ]
+}

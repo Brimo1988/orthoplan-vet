@@ -1,0 +1,142 @@
+{
+  "description": "CORA (centre de rotation de l'angulation), axes tracés de proximal à distal",
+  "cases": [
+    {
+      "name": "axe proximal vertical, axe distal à 45°",
+      "fn": "cora",
+      "input": {
+        "proximalAxis": [
+          {
+            "x": 100,
+            "y": 0
+          },
+          {
+            "x": 100,
+            "y": 100
+          }
+        ],
+        "distalAxis": [
+          {
+            "x": 100,
+            "y": 150
+          },
+          {
+            "x": 150,
+            "y": 200
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 100,
+          "y": 150
+        },
+        "angulationDeg": 45,
+        "signedAngulationDeg": -45
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "varus de 20° autour de (1000, 1200)",
+      "fn": "cora",
+      "input": {
+        "proximalAxis": [
+          {
+            "x": 1000,
+            "y": 400
+          },
+          {
+            "x": 1000,
+            "y": 900
+          }
+        ],
+        "distalAxis": [
+          {
+            "x": 1000,
+            "y": 1200
+          },
+          {
+            "x": 760.585899672,
+            "y": 1857.7848345501
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 1000,
+          "y": 1200
+        },
+        "angulationDeg": 20,
+        "signedAngulationDeg": 20
+      },
+      "tolerance": 1e-7,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "axes calculés",
+      "fn": "cora",
+      "input": {
+        "proximalAxis": [
+          {
+            "x": 812,
+            "y": 310
+          },
+          {
+            "x": 840,
+            "y": 1010
+          }
+        ],
+        "distalAxis": [
+          {
+            "x": 905,
+            "y": 1250
+          },
+          {
+            "x": 1010,
+            "y": 1820
+          }
+        ]
+      },
+      "expected": {
+        "point": {
+          "x": 834.2335766423,
+          "y": 865.8394160584
+        },
+        "angulationDeg": 8.1468653085,
+        "signedAngulationDeg": -8.1468653085
+      },
+      "tolerance": 1e-6,
+      "source": "calcul indépendant (verify_independent.py)"
+    },
+    {
+      "name": "axes parallèles (translation pure) → aucun CORA",
+      "fn": "cora",
+      "input": {
+        "proximalAxis": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 100
+          }
+        ],
+        "distalAxis": [
+          {
+            "x": 20,
+            "y": 200
+          },
+          {
+            "x": 20,
+            "y": 300
+          }
+        ]
+      },
+      "expected": null,
+      "tolerance": 0,
+      "source": "calcul manuel"
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "description": "Calibration (segment de longueur connue, bille) et conversions",
+  "cases": [
+    {
+      "name": "segment horizontal de 250 px pour 25 mm",
+      "fn": "calibrateLine",
+      "input": {
+        "a": {
+          "x": 10,
+          "y": 10
+        },
+        "b": {
+          "x": 260,
+          "y": 10
+        },
+        "knownLengthMm": 25
+      },
+      "expected": {
+        "mmPerPx": 0.1
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "segment oblique 3-4-5 : 500 px pour 100 mm",
+      "fn": "calibrateLine",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 300,
+          "y": 400
+        },
+        "knownLengthMm": 100
+      },
+      "expected": {
+        "mmPerPx": 0.2
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "marqueur de 100 mm sur 1 000 px (radio de grand chien)",
+      "fn": "calibrateLine",
+      "input": {
+        "a": {
+          "x": 812.5,
+          "y": 1540
+        },
+        "b": {
+          "x": 1412.5,
+          "y": 2340
+        },
+        "knownLengthMm": 100
+      },
+      "expected": {
+        "mmPerPx": 0.1
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "segment de longueur nulle",
+      "fn": "calibrateLine",
+      "input": {
+        "a": {
+          "x": 5,
+          "y": 5
+        },
+        "b": {
+          "x": 5,
+          "y": 5
+        },
+        "knownLengthMm": 25
+      },
+      "expected": {
+        "error": "DEGENERATE"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "longueur connue négative",
+      "fn": "calibrateLine",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 10,
+          "y": 0
+        },
+        "knownLengthMm": -1
+      },
+      "expected": {
+        "error": "INVALID_INPUT"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "bille de 25 mm, 4 points du contour (rayon 125 px)",
+      "fn": "calibrateSphere",
+      "input": {
+        "points": [
+          {
+            "x": 625,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 625
+          },
+          {
+            "x": 375,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 375
+          }
+        ],
+        "diameterMm": 25
+      },
+      "expected": {
+        "mmPerPx": 0.1,
+        "center": {
+          "x": 500,
+          "y": 500
+        },
+        "radiusPx": 125
+      },
+      "tolerance": 1e-9,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "bille de 25,4 mm, 5 points sur un arc de 120°",
+      "fn": "calibrateSphere",
+      "input": {
+        "points": [
+          {
+            "x": 1063.5,
+            "y": 690.0147737194
+          },
+          {
+            "x": 1109.9852262806,
+            "y": 736.5
+          },
+          {
+            "x": 1127.0,
+            "y": 800.0
+          },
+          {
+            "x": 1109.9852262806,
+            "y": 863.5
+          },
+          {
+            "x": 1063.5,
+            "y": 909.9852262806
+          }
+        ],
+        "diameterMm": 25.4
+      },
+      "expected": {
+        "mmPerPx": 0.1,
+        "center": {
+          "x": 1000,
+          "y": 800
+        },
+        "radiusPx": 127
+      },
+      "tolerance": 1e-8,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "bille : seulement 2 points",
+      "fn": "calibrateSphere",
+      "input": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "diameterMm": 25
+      },
+      "expected": {
+        "error": "INVALID_INPUT"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "distance 3-4-5 : 50 px à 0,1 mm/px",
+      "fn": "distanceMm",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 30,
+          "y": 40
+        },
+        "mmPerPx": 0.1
+      },
+      "expected": {
+        "mm": 5
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "distance verticale 250 px à 0,2 mm/px",
+      "fn": "distanceMm",
+      "input": {
+        "a": {
+          "x": 100,
+          "y": 200
+        },
+        "b": {
+          "x": 100,
+          "y": 450
+        },
+        "mmPerPx": 0.2
+      },
+      "expected": {
+        "mm": 50
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "mmPerPx nul refusé",
+      "fn": "distanceMm",
+      "input": {
+        "a": {
+          "x": 0,
+          "y": 0
+        },
+        "b": {
+          "x": 1,
+          "y": 0
+        },
+        "mmPerPx": 0
+      },
+      "expected": {
+        "error": "INVALID_INPUT"
+      },
+      "tolerance": 0,
+      "source": "calcul manuel"
+    },
+    {
+      "name": "distance en pixels 3-4-5",
+      "fn": "distancePx",
+      "input": {
+        "a": {
+          "x": 10,
+          "y": 20
+        },
+        "b": {
+          "x": 40,
+          "y": 60
+        }
+      },
+      "expected": {
+        "px": 50
+      },
+      "tolerance": 1e-12,
+      "source": "calcul manuel"
+    }
+  ]
+}

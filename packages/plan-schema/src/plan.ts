@@ -76,6 +76,7 @@ export const FragmentTransform = z
     translation: Point.describe("Translation en pixels appliquée après la rotation"),
   })
   .strict();
+export type FragmentTransform = z.infer<typeof FragmentTransform>;
 
 export const OsteotomyObject = z
   .object({
@@ -158,6 +159,7 @@ export const Calibration = z
     method: z.enum(["line", "sphere"]).default("line"),
   })
   .strict();
+export type Calibration = z.infer<typeof Calibration>;
 
 export const ImageSettings = z
   .object({
@@ -184,8 +186,14 @@ export const TploWizard = z
     kind: z.literal("tplo"),
     step: z.number().int().min(0),
     targetTpaDeg: z.number().min(0).max(30).default(5),
-    tibialPlateau: z.tuple([Point, Point]).optional(),
-    mechanicalAxis: z.tuple([Point, Point]).optional(),
+    tibialPlateau: z
+      .tuple([Point, Point])
+      .describe("Plateau tibial médial : [point crânial, point caudal]")
+      .optional(),
+    mechanicalAxis: z
+      .tuple([Point, Point])
+      .describe("Axe fonctionnel : [éminence intercondylienne, centre du talus]")
+      .optional(),
     bladeRadiusMm: z.number().positive().optional(),
     osteotomyObjectId: id.optional(),
   })
