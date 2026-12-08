@@ -190,6 +190,9 @@ describe("lien de partage en lecture seule", () => {
         ).rows[0]!.d,
     );
     expect(JSON.stringify(data)).not.toContain("chiffré");
+    // Le chemin de l'original n'est jamais exposé aux anonymes (phase 6).
+    expect(JSON.stringify(data)).not.toContain("original.png");
+    expect(data).toMatchObject({ radiographs: [{ display_path: null, width_px: null }] });
     expect(data).toMatchObject({
       case: { id: CASE, species: "dog" },
       radiographs: [{ id: RADIO, plan: { schemaVersion: "1.0.0" } }],
