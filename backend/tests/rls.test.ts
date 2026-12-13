@@ -194,6 +194,11 @@ describe("lien de partage en lecture seule", () => {
       case: { id: CASE, species: "dog" },
       radiographs: [{ id: RADIO, plan: { schemaVersion: "1.0.0" } }],
     });
+    // Phase 6 : chemin du rendu affichable et dimensions, pour la page publique.
+    const radio = (data.radiographs as Record<string, unknown>[])[0]!;
+    expect(Object.keys(radio)).toEqual(
+      expect.arrayContaining(["display_path", "mime_type", "width_px", "height_px"]),
+    );
   });
   it("ne renvoie rien pour un mauvais jeton ou un lien révoqué", async () => {
     const bad = await asUser(
@@ -212,6 +217,29 @@ describe("lien de partage en lecture seule", () => {
           .d,
     );
     expect(revoked).toBeNull();
+  });
+  it("accepte le hachage envoyé en texte hexadécimal (client web) et respecte l'expiration", async () => {
+    const t2 = "un-autre-jeton-de-test-aleatoire";
+    const hex = createHash("sha256").update(t2, "utf8").digest("hex");
+    await commitAs(db, A, async (tx) => {
+      await tx.query(
+        "insert into public.shares (case_id, token_hash, created_by, expires_at) values ($1, $2::text::bytea, $3, now() + interval '1 day')",
+        [CASE, `\\x${hex}`, A],
+      );
+    });
+    const read = async () =>
+      asUser(
+        db,
+        null,
+        async (tx) =>
+          (await tx.query<{ d: unknown }>("select public.get_shared_case($1) as d", [t2])).rows[0]!
+            .d,
+      );
+    expect(await read()).not.toBeNull();
+    await db.query(
+      "update public.shares set expires_at = now() - interval '1 minute' where revoked_at is null",
+    );
+    expect(await read()).toBeNull();
   });
 });
 

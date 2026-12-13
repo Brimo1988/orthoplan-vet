@@ -17,6 +17,7 @@ import type {
 } from "@/lib/domain/case";
 import type { Plan } from "@orthoplan/plan-schema";
 import type { Implant } from "@orthoplan/implants";
+import type { ShareDuration, ShareRecord, SharedCase } from "@/lib/domain/share";
 
 export interface NewRadiograph {
   fileName: string;
@@ -84,6 +85,14 @@ export interface CaseRepository {
   /** Identifiants des implants favoris (démonstration ou personnels). */
   listImplantFavorites(): Promise<string[]>;
   setImplantFavorite(implantId: string, favorite: boolean): Promise<void>;
+
+  /** Liens de partage d'un cas (actifs, expirés et révoqués), du plus récent au plus ancien. */
+  listShares(caseId: string): Promise<ShareRecord[]>;
+  /** Crée un lien ; le jeton n'est renvoyé qu'ici (seul son hachage est conservé). */
+  createShare(caseId: string, days: ShareDuration): Promise<{ share: ShareRecord; token: string }>;
+  revokeShare(id: string): Promise<void>;
+  /** Lecture publique par jeton : null si le lien est inconnu, révoqué ou expiré. */
+  getSharedCase(token: string): Promise<SharedCase | null>;
 }
 
 export class PlanConflictError extends Error {

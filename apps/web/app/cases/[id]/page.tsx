@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Trash2 } from "lucide-react";
 import { AttachmentsPanel } from "@/components/cases/attachments-panel";
 import { CaseForm } from "@/components/cases/case-form";
 import { ContactsSection } from "@/components/cases/contacts-form";
 import { RadiographPanel } from "@/components/cases/radiograph-panel";
 import { Disclaimer } from "@/components/disclaimer";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/field";
 import { qk, useRepository } from "@/lib/data/repository-context";
 
@@ -57,14 +57,22 @@ export default function CasePage() {
             })}
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={del.isPending}
-          onClick={() => window.confirm(t("case.deleteConfirm")) && del.mutate()}
-        >
-          <Trash2 size={15} aria-hidden /> {t("actions.delete")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/cases/${id}/results`}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            <FileText size={15} aria-hidden /> {t("results.open")}
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={del.isPending}
+            onClick={() => window.confirm(t("case.deleteConfirm")) && del.mutate()}
+          >
+            <Trash2 size={15} aria-hidden /> {t("actions.delete")}
+          </Button>
+        </div>
       </div>
       <Card title={t("case.sections.radiographs")}>
         <RadiographPanel caseId={id} />
