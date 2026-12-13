@@ -644,5 +644,68 @@
         "notes": "Cas d'exemple. Bichon frisé, grasset gauche, vue médiolatérale, après stabilisation extracapsulaire (suture fabello-tibiale latérale) pour rupture du ligament croisé crânial. Le plateau tibial est visible : on peut s'exercer à la mesure de la pente du plateau tibial (TPA) et à la planification d'une TPLO. Aucun marqueur de calibration n'est visible sur l'image : la calibration doit se faire sur une dimension connue ou supposée, ce qui limite la précision des mesures en millimètres."
       }
     }
+  },
+  "billing": {
+    "title": "Abonnement",
+    "nav": "Abonnement",
+    "trialBanner": "Essai gratuit : {days, plural, one {# jour restant} other {# jours restants}}.",
+    "graceBanner": "Paiement à régulariser : l'écriture reste permise encore {days, plural, one {# jour} other {# jours}}.",
+    "readOnlyBanner": "Lecture seule : vos cas restent consultables et exportables, mais vous ne pouvez plus les modifier.",
+    "seePlans": "Voir les formules",
+    "readOnlyError": "Action impossible en lecture seule. Abonnez-vous pour modifier vos cas.",
+    "status": "Situation actuelle",
+    "states": {
+      "trial": "Essai gratuit",
+      "active": "Abonnement actif",
+      "grace": "Période de grâce",
+      "readOnly": "Lecture seule"
+    },
+    "until": "Écriture permise jusqu'au {date}.",
+    "noEnd": "Sans date de fin connue.",
+    "plans": {
+      "monthly": "Mensuel",
+      "annual": "Annuel",
+      "trial": "Essai"
+    },
+    "monthlyDesc": "Sans engagement, résiliable à tout moment.",
+    "annualDesc": "Un paiement par an.",
+    "priceAtCheckout": "Le prix, taxes comprises, est affiché sur la page de paiement sécurisée avant toute confirmation.",
+    "choose": "Choisir",
+    "manage": "Gérer mon abonnement",
+    "readOnlyRules": "Sans abonnement actif, rien n'est supprimé : vous pouvez consulter, exporter (PDF, PNG) et supprimer vos cas.",
+    "trialRules": "L'essai dure 30 jours, sans carte de crédit.",
+    "notConfigured": "Le paiement en ligne n'est pas encore activé sur ce serveur.",
+    "appStore": "Abonnement souscrit sur iPhone ou iPad : gérez-le dans les réglages de votre compte Apple.",
+    "checkoutSuccess": "Merci ! Votre abonnement sera visible ici dans quelques secondes.",
+    "checkoutCancel": "Paiement annulé : rien n'a été débité.",
+    "error": "Le service de paiement n'a pas répondu. Réessayez dans un instant.",
+    "demoTitle": "Mode démonstration",
+    "demoText": "Sans serveur, aucun paiement n'est possible. Vous pouvez simuler la fin de l'essai pour voir le mode lecture seule.",
+    "demoExpire": "Simuler la fin de l'essai",
+    "demoReset": "Recommencer un essai de 30 jours"
+  },
+  "privacy": {
+    "title": "Confidentialité et données",
+    "nav": "Confidentialité",
+    "intro": "OrthoPlan Vet applique la Loi 25 (Québec) : vos renseignements ne servent qu'à la planification et ne sont jamais vendus.",
+    "collectedTitle": "Ce que nous conservons",
+    "collected": "Votre compte (courriel, nom), vos cas (signalement de l'animal, radiographies, plans) et, si vous les saisissez, les coordonnées du propriétaire, chiffrées.",
+    "notCollectedTitle": "Ce que nous ne faisons pas",
+    "notCollected": "Aucune publicité, aucun traceur, aucune revente. Les journaux techniques ne contiennent ni données de santé ni coordonnées.",
+    "officerTitle": "Responsable de la protection des renseignements personnels",
+    "officer": "Les coordonnées du responsable seront publiées à l'ouverture du service ; d'ici là, écrivez à l'adresse indiquée par la clinique qui vous a donné accès.",
+    "exportTitle": "Obtenir une copie de vos données",
+    "exportText": "Téléchargez vos cas, plans et coordonnées dans un fichier JSON lisible (portabilité). Les images restent exportables depuis chaque cas.",
+    "export": "Exporter mes données (JSON)",
+    "exporting": "Préparation…",
+    "deleteTitle": "Supprimer vos données",
+    "deleteText": "Supprime définitivement tous vos cas, radiographies, plans et liens de partage. Cette action est irréversible.",
+    "deleteConfirmLabel": "Tapez SUPPRIMER pour confirmer",
+    "deleteWord": "SUPPRIMER",
+    "delete": "Supprimer toutes mes données",
+    "deleting": "Suppression…",
+    "deleted": "Toutes vos données ont été supprimées.",
+    "deleteAccount": "Pour fermer aussi votre compte, contactez le responsable ci-dessus : la suppression du compte efface tout en cascade.",
+    "error": "L'opération a échoué. Réessayez."
   }
 }

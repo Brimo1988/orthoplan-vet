@@ -3,6 +3,8 @@
  * ne quitte l'appareil. Les coordonnées sont chiffrées (AES-GCM) avec une clé non exportable
  * propre à l'appareil, comme le sont celles de la version Supabase côté serveur.
  */
+import { readDemoSubscription } from "@/lib/billing/demo-subscription";
+import type { SubscriptionSnapshot } from "@orthoplan/core";
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type {
   AttachmentRecord,
@@ -459,5 +461,9 @@ export class DemoRepository implements CaseRepository {
     const db = await this.db;
     const c = await db.get("cases", caseId);
     if (c) await db.put("cases", { ...c, updatedAt: now() });
+  }
+
+  async getSubscription(): Promise<SubscriptionSnapshot | null> {
+    return readDemoSubscription();
   }
 }

@@ -16,3 +16,4 @@ export * from "./tplo.js";
 export * from "./osteotomy.js";
 export * from "./procedures.js";
 export type { Point } from "@orthoplan/plan-schema";
+export * from "./entitlement.js";

@@ -1,0 +1,168 @@
+{
+  "description": "Droit d'écriture selon l'abonnement. Même règle que private.has_write_entitlement (SQL). Rejoué par TypeScript et Swift.",
+  "cases": [
+    {
+      "name": "essai en cours (J+0)",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "trialing",
+        "plan": "trial",
+        "provider": "none",
+        "trialEndsAt": "2027-01-12T12:00:00.000Z",
+        "currentPeriodEnd": null
+      },
+      "expected": {
+        "state": "trial",
+        "canWrite": true,
+        "daysLeft": 30,
+        "writeUntil": "2027-01-12T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "essai, dernière heure",
+      "now": "2027-01-12T11:00:00.000Z",
+      "sub": {
+        "status": "trialing",
+        "plan": "trial",
+        "provider": "none",
+        "trialEndsAt": "2027-01-12T12:00:00.000Z",
+        "currentPeriodEnd": null
+      },
+      "expected": {
+        "state": "trial",
+        "canWrite": true,
+        "daysLeft": 1,
+        "writeUntil": "2027-01-12T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "essai échu → lecture seule",
+      "now": "2027-01-12T12:00:00.000Z",
+      "sub": {
+        "status": "trialing",
+        "plan": "trial",
+        "provider": "none",
+        "trialEndsAt": "2027-01-12T12:00:00.000Z",
+        "currentPeriodEnd": null
+      },
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "essai sans date → lecture seule",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "trialing",
+        "plan": "trial",
+        "provider": "none",
+        "trialEndsAt": null,
+        "currentPeriodEnd": null
+      },
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "mensuel actif",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "active",
+        "plan": "monthly",
+        "provider": "stripe",
+        "trialEndsAt": null,
+        "currentPeriodEnd": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "state": "active",
+        "canWrite": true,
+        "daysLeft": 7,
+        "writeUntil": "2026-12-20T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "annuel App Store sans fin de période connue",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "active",
+        "plan": "annual",
+        "provider": "app_store",
+        "trialEndsAt": null,
+        "currentPeriodEnd": null
+      },
+      "expected": { "state": "active", "canWrite": true, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "actif, période échue depuis 2 jours → grâce",
+      "now": "2026-12-22T00:00:00.000Z",
+      "sub": {
+        "status": "active",
+        "plan": "monthly",
+        "provider": "stripe",
+        "trialEndsAt": null,
+        "currentPeriodEnd": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "state": "grace",
+        "canWrite": true,
+        "daysLeft": 1,
+        "writeUntil": "2026-12-23T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "paiement en retard, grâce de 3 jours",
+      "now": "2026-12-19T00:00:00.000Z",
+      "sub": {
+        "status": "past_due",
+        "plan": "monthly",
+        "provider": "stripe",
+        "trialEndsAt": null,
+        "currentPeriodEnd": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "state": "grace",
+        "canWrite": true,
+        "daysLeft": 4,
+        "writeUntil": "2026-12-23T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "grâce dépassée → lecture seule",
+      "now": "2026-12-23T00:00:01.000Z",
+      "sub": {
+        "status": "past_due",
+        "plan": "monthly",
+        "provider": "stripe",
+        "trialEndsAt": null,
+        "currentPeriodEnd": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "annulé → lecture seule",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "canceled",
+        "plan": "monthly",
+        "provider": "stripe",
+        "trialEndsAt": null,
+        "currentPeriodEnd": "2027-01-20T00:00:00.000Z"
+      },
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "expiré → lecture seule",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": {
+        "status": "expired",
+        "plan": "annual",
+        "provider": "app_store",
+        "trialEndsAt": null,
+        "currentPeriodEnd": null
+      },
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    },
+    {
+      "name": "aucun abonnement → lecture seule",
+      "now": "2026-12-13T12:00:00.000Z",
+      "sub": null,
+      "expected": { "state": "readOnly", "canWrite": false, "daysLeft": 0, "writeUntil": null }
+    }
+  ]
+}

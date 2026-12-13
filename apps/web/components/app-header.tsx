@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogOut } from "lucide-react";
+import { CreditCard, LogOut, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -25,6 +25,20 @@ export function AppHeader() {
         </span>
       )}
       <div className="ml-auto flex items-center gap-2">
+        <Link
+          href="/account/subscription"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+        >
+          <CreditCard size={16} aria-hidden />
+          <span className="sr-only md:not-sr-only">{t("billing.nav")}</span>
+        </Link>
+        <Link
+          href="/account/privacy"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+        >
+          <ShieldCheck size={16} aria-hidden />
+          <span className="sr-only md:not-sr-only">{t("privacy.nav")}</span>
+        </Link>
         <LocaleSwitcher />
         <ThemeToggle
           labels={{
