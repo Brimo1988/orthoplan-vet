@@ -42,7 +42,9 @@ export function EntitlementProvider({
   const e =
     q.isPending || q.isError
       ? { state: "trial" as const, canWrite: true, daysLeft: 0, writeUntil: null }
-      : entitlement(sub, now);
+      : // Horloge au moins aussi récente que la dernière lecture : un changement d'abonnement
+        // (ex. fin d'essai) s'applique tout de suite, sans attendre le prochain tic.
+        entitlement(sub, new Date(Math.max(now.getTime(), q.dataUpdatedAt)));
   useEffect(() => onChange(e.canWrite), [e.canWrite, onChange]);
   const value: EntitlementValue = {
     ...e,

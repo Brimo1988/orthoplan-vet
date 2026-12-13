@@ -43,15 +43,15 @@ struct WorkshopView: View {
             if let image {
                 if sizeClass == .regular {
                     HStack(spacing: 0) {
-                        canvas(image)
+                        canvas(image).allowsHitTesting(library.canWrite)
                         Divider()
-                        ScrollView { panel.padding(OPSpace.s4) }.frame(width: 360)
+                        ScrollView { editablePanel.padding(OPSpace.s4) }.frame(width: 360)
                     }
                 } else {
                     VStack(spacing: 0) {
-                        canvas(image).frame(minHeight: 320)
+                        canvas(image).allowsHitTesting(library.canWrite).frame(minHeight: 320)
                         Divider()
-                        ScrollView { panel.padding(OPSpace.s4) }.frame(maxHeight: 340)
+                        ScrollView { editablePanel.padding(OPSpace.s4) }.frame(maxHeight: 340)
                     }
                 }
             } else {
@@ -71,7 +71,7 @@ struct WorkshopView: View {
                 .disabled(image == nil)
                 .accessibilityIdentifier("open-results")
             }
-            ToolbarItem(placement: .secondaryAction) { importMenu }
+            ToolbarItem(placement: .secondaryAction) { importMenu.disabled(!library.canWrite) }
         }
         .onAppear {
             image = library.image(for: item)
@@ -144,6 +144,20 @@ struct WorkshopView: View {
         }
         .padding(OPSpace.s6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// En lecture seule, le panneau reste lisible mais ses commandes sont désactivées.
+    @ViewBuilder
+    private var editablePanel: some View {
+        VStack(alignment: .leading, spacing: OPSpace.s3) {
+            if !library.canWrite {
+                Label("Lecture seule : ce plan peut être consulté et exporté, pas modifié.", systemImage: "lock")
+                    .font(.footnote)
+                    .foregroundStyle(OPColor.warning)
+                    .accessibilityIdentifier("workshop-readonly")
+            }
+            panel.disabled(!library.canWrite)
+        }
     }
 
     private func attach(_ ui: UIImage) {

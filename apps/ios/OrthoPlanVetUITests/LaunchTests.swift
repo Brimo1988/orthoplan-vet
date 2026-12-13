@@ -3,9 +3,9 @@ import XCTest
 final class LaunchTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func launch() -> XCUIApplication {
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitest"]
+        app.launchArguments = ["-uitest"] + extra
         app.launch()
         return app
     }
@@ -47,5 +47,15 @@ final class LaunchTests: XCTestCase {
         title.typeText("Fracture tibia")
         app.buttons["create-case"].tap()
         XCTAssertTrue(app.buttons["import-photos"].waitForExistence(timeout: 10))
+    }
+
+    /// Phase 8 : essai terminé → lecture seule (bandeau, création désactivée), données intactes.
+    func testReadOnlyAfterTrial() throws {
+        let app = launch(["-readonly"])
+        XCTAssertTrue(app.otherElements["entitlement-banner"].waitForExistence(timeout: 10)
+            || app.staticTexts["Lecture seule : vos cas restent consultables."].waitForExistence(timeout: 5))
+        let new = app.buttons["new-case"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        XCTAssertFalse(new.isEnabled)
     }
 }

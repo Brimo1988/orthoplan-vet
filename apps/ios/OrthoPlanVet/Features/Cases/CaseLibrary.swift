@@ -9,6 +9,9 @@ import UIKit
 final class CaseLibrary {
     private(set) var cases: [LocalCase] = []
     var errorMessage: String?
+    /// Faux en lecture seule (abonnement échu) : consultation, export et suppression restent permis.
+    var canWrite = true
+    static let readOnlyMessage = "Lecture seule : abonnez-vous pour créer ou modifier des cas. Vos cas restent consultables et exportables."
     let store: CaseStore?
     let catalog: ImplantCatalog?
 
@@ -30,6 +33,7 @@ final class CaseLibrary {
 
     @discardableResult
     func save(_ c: LocalCase) -> LocalCase {
+        guard canWrite else { errorMessage = Self.readOnlyMessage; return c }
         guard let store else { errorMessage = "Stockage local indisponible."; return c }
         do {
             let saved = try store.save(c)
@@ -46,6 +50,14 @@ final class CaseLibrary {
         reload()
     }
 
+    /// Loi 25 : efface tous les cas et leurs images de l'appareil. Renvoie le nombre de cas effacés.
+    func eraseAll() -> Int {
+        let n = (try? store?.eraseAll()) ?? nil
+        reload()
+        if n == nil { errorMessage = "Effacement incomplet. Réessayez." }
+        return n ?? 0
+    }
+
     func image(for c: LocalCase) -> UIImage? {
         guard let url = store?.imageURL(for: c), let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
@@ -53,6 +65,7 @@ final class CaseLibrary {
 
     /// Normalise l'image (orientation, taille max), l'enregistre et renvoie le cas mis à jour.
     func attach(_ image: UIImage, to c: LocalCase, credit: String? = nil) -> LocalCase {
+        guard canWrite else { errorMessage = Self.readOnlyMessage; return c }
         let normalized = ImageNormalizer.normalized(image)
         guard let store, let data = normalized.jpegData(compressionQuality: 0.92) else {
             errorMessage = "Image illisible."
@@ -77,6 +90,7 @@ final class CaseLibrary {
 
     /// Cas d'exemple avec une vraie radiographie sous licence libre (CC BY-SA 4.0).
     func createSample() -> LocalCase? {
+        guard canWrite else { errorMessage = Self.readOnlyMessage; return nil }
         guard let url = Bundle.main.url(forResource: "grasset-lccr-suture-ml", withExtension: "png"),
               let image = UIImage(contentsOfFile: url.path) else { return nil }
         var c = LocalCase(title: "Exemple — grasset gauche (LCCr)", species: .dog, laterality: .left)

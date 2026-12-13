@@ -18,6 +18,7 @@ struct CasesListView: View {
                     } actions: {
                         Button("Nouveau cas") { showNew = true }
                             .buttonStyle(.borderedProminent)
+                            .disabled(!library.canWrite)
                             .accessibilityIdentifier("new-case-empty")
                         Button("Ouvrir l'exemple (radiographie réelle)") {
                             if let c = library.createSample() { path.append(c.id) }
@@ -44,6 +45,8 @@ struct CasesListView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showNew = true } label: { Label("Nouveau cas", systemImage: "plus") }
+                        .disabled(!library.canWrite)
+                        .accessibilityHint(library.canWrite ? "" : "Indisponible en lecture seule")
                         .accessibilityIdentifier("new-case")
                 }
             }

@@ -48,7 +48,7 @@ export function expireDemoTrial(now: Date = new Date()): SubscriptionSnapshot {
   const sub: SubscriptionSnapshot = {
     ...readDemoSubscription(now),
     status: "trialing",
-    trialEndsAt: now.toISOString(),
+    trialEndsAt: new Date(now.getTime() - 1000).toISOString(),
   };
   writeDemoSubscription(sub);
   return sub;
