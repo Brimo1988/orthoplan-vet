@@ -1,0 +1,649 @@
+{
+  "note": "Généré par apps/web/lib/workshop/ios-parity.test.ts — rejoué par OrthoPlanCore (Swift).",
+  "tplo": [
+    {
+      "name": "calibré, lame automatique, TPA ≈ 25°",
+      "imageW": 1000,
+      "imageH": 1000,
+      "mmPerPx": 0.25,
+      "plateau": [
+        {
+          "x": 420,
+          "y": 260
+        },
+        {
+          "x": 520,
+          "y": 307
+        }
+      ],
+      "axis": [
+        {
+          "x": 470,
+          "y": 280
+        },
+        {
+          "x": 430,
+          "y": 880
+        }
+      ],
+      "center": {
+        "x": 470,
+        "y": 290
+      },
+      "targetTpa": 5,
+      "bladeRadius": 0,
+      "expected": {
+        "rows": {
+          "tpa": 21.35945,
+          "targetTpa": 5,
+          "rotation": 16.35945,
+          "chord": 4.26836,
+          "arc": 4.282894,
+          "predictedTpa": 5.265471,
+          "suggestedBlade": 15
+        },
+        "warnings": [],
+        "cut": {
+          "center": {
+            "x": 470,
+            "y": 290
+          },
+          "radiusPx": 60,
+          "startDeg": 160,
+          "endDeg": 20
+        },
+        "transform": {
+          "pivot": {
+            "x": 470,
+            "y": 290
+          },
+          "rotationDeg": -16.35945,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 413.618443,
+            "y": 310.521209
+          },
+          {
+            "x": 470,
+            "y": 230
+          },
+          {
+            "x": 526.381557,
+            "y": 310.521209
+          }
+        ]
+      }
+    },
+    {
+      "name": "calibré, lame saisie 24 mm, cible 6°",
+      "imageW": 1200,
+      "imageH": 900,
+      "mmPerPx": 0.29,
+      "plateau": [
+        {
+          "x": 600,
+          "y": 200
+        },
+        {
+          "x": 690,
+          "y": 236
+        }
+      ],
+      "axis": [
+        {
+          "x": 640,
+          "y": 212
+        },
+        {
+          "x": 610,
+          "y": 800
+        }
+      ],
+      "center": {
+        "x": 645,
+        "y": 225
+      },
+      "targetTpa": 6,
+      "bladeRadius": 24,
+      "expected": {
+        "rows": {
+          "tpa": 18.880688,
+          "targetTpa": 6,
+          "rotation": 12.880688,
+          "chord": 5.384095,
+          "arc": 5.39545,
+          "predictedTpa": 6.262979,
+          "suggestedBlade": 15
+        },
+        "warnings": [],
+        "cut": {
+          "center": {
+            "x": 645,
+            "y": 225
+          },
+          "radiusPx": 82.758621,
+          "startDeg": 160,
+          "endDeg": 20
+        },
+        "transform": {
+          "pivot": {
+            "x": 645,
+            "y": 225
+          },
+          "rotationDeg": -12.880688,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 567.232335,
+            "y": 253.305115
+          },
+          {
+            "x": 645,
+            "y": 142.241379
+          },
+          {
+            "x": 722.767665,
+            "y": 253.305115
+          }
+        ]
+      }
+    },
+    {
+      "name": "sans calibration",
+      "imageW": 800,
+      "imageH": 800,
+      "mmPerPx": null,
+      "plateau": [
+        {
+          "x": 300,
+          "y": 200
+        },
+        {
+          "x": 400,
+          "y": 240
+        }
+      ],
+      "axis": [
+        {
+          "x": 350,
+          "y": 215
+        },
+        {
+          "x": 320,
+          "y": 700
+        }
+      ],
+      "center": {
+        "x": 350,
+        "y": 230
+      },
+      "targetTpa": 5,
+      "bladeRadius": 0,
+      "expected": {
+        "rows": {
+          "tpa": 18.26185,
+          "targetTpa": 5,
+          "rotation": 13.26185,
+          "chord": null,
+          "arc": null,
+          "predictedTpa": 5.402546,
+          "suggestedBlade": null
+        },
+        "warnings": [
+          "noCalibrationChord"
+        ],
+        "cut": {
+          "center": {
+            "x": 350,
+            "y": 230
+          },
+          "radiusPx": 64.140471,
+          "startDeg": 160,
+          "endDeg": 20
+        },
+        "transform": {
+          "pivot": {
+            "x": 350,
+            "y": 230
+          },
+          "rotationDeg": -13.26185,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 289.727673,
+            "y": 251.937333
+          },
+          {
+            "x": 350,
+            "y": 165.859529
+          },
+          {
+            "x": 410.272327,
+            "y": 251.937333
+          }
+        ]
+      }
+    },
+    {
+      "name": "centre excentré (alerte)",
+      "imageW": 1000,
+      "imageH": 1000,
+      "mmPerPx": 0.3,
+      "plateau": [
+        {
+          "x": 420,
+          "y": 260
+        },
+        {
+          "x": 520,
+          "y": 310
+        }
+      ],
+      "axis": [
+        {
+          "x": 470,
+          "y": 280
+        },
+        {
+          "x": 430,
+          "y": 880
+        }
+      ],
+      "center": {
+        "x": 470,
+        "y": 420
+      },
+      "targetTpa": 5,
+      "bladeRadius": 0,
+      "expected": {
+        "rows": {
+          "tpa": 22.750976,
+          "targetTpa": 5,
+          "rotation": 17.750976,
+          "chord": null,
+          "arc": null,
+          "predictedTpa": 9.073185,
+          "suggestedBlade": null
+        },
+        "warnings": [
+          "tploOffCenter"
+        ],
+        "cut": {
+          "center": {
+            "x": 470,
+            "y": 420
+          },
+          "radiusPx": 184.393601,
+          "startDeg": 160,
+          "endDeg": 20
+        },
+        "transform": {
+          "pivot": {
+            "x": 470,
+            "y": 420
+          },
+          "rotationDeg": -17.750976,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 296.726694,
+            "y": 483.066326
+          },
+          {
+            "x": 470,
+            "y": 235.606399
+          },
+          {
+            "x": 643.273306,
+            "y": 483.066326
+          }
+        ]
+      }
+    },
+    {
+      "name": "TPA déjà sous la cible",
+      "imageW": 1000,
+      "imageH": 1000,
+      "mmPerPx": 0.2,
+      "plateau": [
+        {
+          "x": 420,
+          "y": 280
+        },
+        {
+          "x": 520,
+          "y": 284
+        }
+      ],
+      "axis": [
+        {
+          "x": 470,
+          "y": 282
+        },
+        {
+          "x": 470,
+          "y": 880
+        }
+      ],
+      "center": {
+        "x": 470,
+        "y": 290
+      },
+      "targetTpa": 5,
+      "bladeRadius": 0,
+      "expected": {
+        "rows": {
+          "tpa": 2.29061,
+          "targetTpa": 5,
+          "rotation": 2.70939,
+          "chord": 0.5674,
+          "arc": 0.567453,
+          "predictedTpa": 4.963767,
+          "suggestedBlade": 12
+        },
+        "warnings": [
+          "tpaBelowTarget"
+        ],
+        "cut": {
+          "center": {
+            "x": 470,
+            "y": 290
+          },
+          "radiusPx": 60,
+          "startDeg": 160,
+          "endDeg": 20
+        },
+        "transform": {
+          "pivot": {
+            "x": 470,
+            "y": 290
+          },
+          "rotationDeg": 2.70939,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 413.618443,
+            "y": 310.521209
+          },
+          {
+            "x": 470,
+            "y": 230
+          },
+          {
+            "x": 526.381557,
+            "y": 310.521209
+          }
+        ]
+      }
+    },
+    {
+      "name": "très petit chien : lame hors gamme",
+      "imageW": 1000,
+      "imageH": 1000,
+      "mmPerPx": 0.5,
+      "plateau": [
+        {
+          "x": 400,
+          "y": 260
+        },
+        {
+          "x": 520,
+          "y": 310
+        }
+      ],
+      "axis": [
+        {
+          "x": 470,
+          "y": 280
+        },
+        {
+          "x": 430,
+          "y": 880
+        }
+      ],
+      "center": {
+        "x": 470,
+        "y": 290
+      },
+      "targetTpa": 5,
+      "bladeRadius": 0,
+      "expected": {
+        "rows": {
+          "tpa": 18.80579,
+          "targetTpa": 5,
+          "rotation": 13.80579,
+          "chord": null,
+          "arc": null,
+          "predictedTpa": 5.225203,
+          "suggestedBlade": null
+        },
+        "warnings": [],
+        "cut": {
+          "center": {
+            "x": 470,
+            "y": 290
+          },
+          "radiusPx": 83.773504,
+          "startDeg": 96.565051,
+          "endDeg": -43.434949
+        },
+        "transform": {
+          "pivot": {
+            "x": 470,
+            "y": 290
+          },
+          "rotationDeg": -13.80579,
+          "translation": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "outlineCount": 45,
+        "outlineSample": [
+          {
+            "x": 460.422075,
+            "y": 373.224175
+          },
+          {
+            "x": 395.0707,
+            "y": 252.53535
+          },
+          {
+            "x": 530.832585,
+            "y": 232.403155
+          }
+        ]
+      }
+    }
+  ],
+  "implants": [
+    {
+      "name": "plaque TPLO + vis qui la chevauche + broche isolée",
+      "mmPerPx": 0.25,
+      "items": [
+        {
+          "id": "a",
+          "implantId": "gen-tplo-27",
+          "sizeId": "gen-tplo-27-1",
+          "position": {
+            "x": 500,
+            "y": 400
+          },
+          "rotationDeg": 80,
+          "flipped": false
+        },
+        {
+          "id": "b",
+          "implantId": "gen-cort-35",
+          "sizeId": "gen-cort-35-2",
+          "position": {
+            "x": 505,
+            "y": 420
+          },
+          "rotationDeg": -10,
+          "flipped": true
+        },
+        {
+          "id": "c",
+          "implantId": "gen-pin-16",
+          "sizeId": "gen-pin-16-1",
+          "position": {
+            "x": 900,
+            "y": 100
+          },
+          "rotationDeg": 45,
+          "flipped": false
+        }
+      ],
+      "expected": {
+        "placed": [
+          {
+            "id": "a",
+            "outlineCount": 38,
+            "outlineSample": [
+              {
+                "x": 471.288922,
+                "y": 329.311712
+              },
+              {
+                "x": 487.403473,
+                "y": 420.701872
+              }
+            ],
+            "holeCount": 6,
+            "hullCount": 34
+          },
+          {
+            "id": "b",
+            "outlineCount": 9,
+            "outlineSample": [
+              {
+                "x": 475.477157,
+                "y": 438.000049
+              },
+              {
+                "x": 471.101223,
+                "y": 413.182894
+              }
+            ],
+            "holeCount": 0,
+            "hullCount": 7
+          },
+          {
+            "id": "c",
+            "outlineCount": 5,
+            "outlineSample": [
+              {
+                "x": 803.267792,
+                "y": -1.257691
+              },
+              {
+                "x": 798.742309,
+                "y": 3.267792
+              }
+            ],
+            "holeCount": 0,
+            "hullCount": 5
+          }
+        ],
+        "collisions": [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "cupule et tige de prothèse de hanche",
+      "mmPerPx": 0.3,
+      "items": [
+        {
+          "id": "cup",
+          "implantId": "gen-cup-cem",
+          "sizeId": "gen-cup-cem-2",
+          "position": {
+            "x": 300,
+            "y": 300
+          },
+          "rotationDeg": 135,
+          "flipped": false
+        },
+        {
+          "id": "stem",
+          "implantId": "gen-stem-cem",
+          "sizeId": "gen-stem-cem-1",
+          "position": {
+            "x": 330,
+            "y": 520
+          },
+          "rotationDeg": 95,
+          "flipped": false
+        }
+      ],
+      "expected": {
+        "placed": [
+          {
+            "id": "cup",
+            "outlineCount": 66,
+            "outlineSample": [
+              {
+                "x": 311.785113,
+                "y": 264.644661
+              },
+              {
+                "x": 308.013877,
+                "y": 268.415897
+              }
+            ],
+            "holeCount": 0,
+            "hullCount": 33
+          },
+          {
+            "id": "stem",
+            "outlineCount": 14,
+            "outlineSample": [
+              {
+                "x": 329.432012,
+                "y": 395.309344
+              },
+              {
+                "x": 301.64226,
+                "y": 571.056077
+              }
+            ],
+            "holeCount": 0,
+            "hullCount": 13
+          }
+        ],
+        "collisions": []
+      }
+    }
+  ]
+}
