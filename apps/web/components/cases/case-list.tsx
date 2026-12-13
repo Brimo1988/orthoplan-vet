@@ -8,6 +8,7 @@ import { ImageIcon, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { qk, useRepository } from "@/lib/data/repository-context";
+import { useEntitlement } from "@/lib/billing/entitlement-context";
 import { SORTS, SPECIES, STATUSES, type CaseQuery } from "@/lib/domain/case";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ export function CaseList() {
   const t = useTranslations();
   const format = useFormatter();
   const repo = useRepository();
+  const { canWrite } = useEntitlement();
   const pathname = usePathname();
   const [text, setText] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -41,10 +43,19 @@ export function CaseList() {
       <div className="space-y-3 border-b border-border p-3">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg font-semibold">{t("dashboard.title")}</h1>
-          <Link href="/cases/new" className={buttonVariants({ size: "sm" })}>
-            <Plus size={16} aria-hidden />
-            {t("actions.newCase")}
-          </Link>
+          {canWrite ? (
+            <Link href="/cases/new" className={buttonVariants({ size: "sm" })}>
+              <Plus size={16} aria-hidden />
+              {t("actions.newCase")}
+            </Link>
+          ) : (
+            <Link
+              href="/account/subscription"
+              className={buttonVariants({ size: "sm", variant: "secondary" })}
+            >
+              {t("billing.seePlans")}
+            </Link>
+          )}
         </div>
         <div className="flex gap-2">
           <div className="relative flex-1">

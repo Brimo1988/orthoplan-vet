@@ -6,6 +6,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
+import { EntitlementBanner } from "@/components/billing/entitlement-banner";
 import { cn } from "@/lib/utils";
 import { CaseList } from "./case-list";
 
@@ -17,6 +18,7 @@ export function CasesShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader />
+      <EntitlementBanner />
       <div className="flex min-h-0 flex-1">
         <aside
           className={cn(

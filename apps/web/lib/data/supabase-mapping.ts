@@ -1,4 +1,5 @@
 /** Conversion lignes SQL (snake_case) ↔ modèle de l'app (camelCase). Pure, testée. */
+import type { SubscriptionSnapshot } from "@orthoplan/core";
 import type { AttachmentRecord, CaseFields, CaseRecord, RadiographRecord } from "@/lib/domain/case";
 import { Implant } from "@orthoplan/implants";
 
@@ -203,4 +204,25 @@ export function implantFromRows(
     })),
   });
   return parsed.success ? parsed.data : null;
+}
+
+/** Ligne `public.subscriptions` (colonnes lues par l'app). */
+export interface SubscriptionRow {
+  status: SubscriptionSnapshot["status"];
+  plan: SubscriptionSnapshot["plan"];
+  provider: SubscriptionSnapshot["provider"];
+  trial_ends_at: string | null;
+  current_period_end: string | null;
+}
+
+const iso = (v: string | null): string | null => (v ? new Date(v).toISOString() : null);
+
+export function subscriptionFromRow(r: SubscriptionRow): SubscriptionSnapshot {
+  return {
+    status: r.status,
+    plan: r.plan,
+    provider: r.provider,
+    trialEndsAt: iso(r.trial_ends_at),
+    currentPeriodEnd: iso(r.current_period_end),
+  };
 }

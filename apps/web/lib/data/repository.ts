@@ -18,6 +18,7 @@ import type {
 import type { Plan } from "@orthoplan/plan-schema";
 import type { Implant } from "@orthoplan/implants";
 import type { ShareDuration, ShareRecord, SharedCase } from "@/lib/domain/share";
+import type { SubscriptionSnapshot } from "@orthoplan/core";
 
 export interface NewRadiograph {
   fileName: string;
@@ -93,6 +94,12 @@ export interface CaseRepository {
   revokeShare(id: string): Promise<void>;
   /** Lecture publique par jeton : null si le lien est inconnu, révoqué ou expiré. */
   getSharedCase(token: string): Promise<SharedCase | null>;
+
+  /**
+   * Abonnement de l'utilisateur (essai, mensuel, annuel). En production, il est écrit uniquement par
+   * le serveur (webhooks Stripe / App Store) ; en démonstration, un essai local de 30 jours.
+   */
+  getSubscription(): Promise<SubscriptionSnapshot | null>;
 }
 
 export class PlanConflictError extends Error {

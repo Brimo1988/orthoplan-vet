@@ -644,5 +644,68 @@
         "notes": "Example case. Bichon Frisé, left stifle, mediolateral view, after extracapsular stabilisation (lateral fabellotibial suture) for cranial cruciate ligament rupture. The tibial plateau is visible: practise measuring the tibial plateau angle (TPA) and planning a TPLO. No calibration marker is visible on the image: calibrate on a known or assumed dimension, which limits the accuracy of millimetre measurements."
       }
     }
+  },
+  "billing": {
+    "title": "Subscription",
+    "nav": "Subscription",
+    "trialBanner": "Free trial: {days, plural, one {# day left} other {# days left}}.",
+    "graceBanner": "Payment issue: editing stays available for {days, plural, one {# more day} other {# more days}}.",
+    "readOnlyBanner": "Read-only: your cases remain viewable and exportable, but you can no longer edit them.",
+    "seePlans": "See plans",
+    "readOnlyError": "This action is not available in read-only mode. Subscribe to edit your cases.",
+    "status": "Current status",
+    "states": {
+      "trial": "Free trial",
+      "active": "Active subscription",
+      "grace": "Grace period",
+      "readOnly": "Read-only"
+    },
+    "until": "Editing allowed until {date}.",
+    "noEnd": "No known end date.",
+    "plans": {
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "trial": "Trial"
+    },
+    "monthlyDesc": "No commitment, cancel anytime.",
+    "annualDesc": "One payment per year.",
+    "priceAtCheckout": "The price, including taxes, is shown on the secure payment page before you confirm.",
+    "choose": "Choose",
+    "manage": "Manage my subscription",
+    "readOnlyRules": "Without an active subscription nothing is deleted: you can view, export (PDF, PNG) and delete your cases.",
+    "trialRules": "The trial lasts 30 days, no credit card required.",
+    "notConfigured": "Online payment is not enabled on this server yet.",
+    "appStore": "Subscribed on iPhone or iPad: manage it in your Apple account settings.",
+    "checkoutSuccess": "Thank you! Your subscription will show here in a few seconds.",
+    "checkoutCancel": "Payment cancelled: nothing was charged.",
+    "error": "The payment service did not respond. Try again in a moment.",
+    "demoTitle": "Demo mode",
+    "demoText": "Without a server no payment is possible. You can simulate the end of the trial to see read-only mode.",
+    "demoExpire": "Simulate end of trial",
+    "demoReset": "Start a new 30-day trial"
+  },
+  "privacy": {
+    "title": "Privacy and data",
+    "nav": "Privacy",
+    "intro": "OrthoPlan Vet follows Quebec's Law 25: your information is used only for planning and is never sold.",
+    "collectedTitle": "What we keep",
+    "collected": "Your account (email, name), your cases (patient details, radiographs, plans) and, if you enter them, the owner's contact details, encrypted.",
+    "notCollectedTitle": "What we don't do",
+    "notCollected": "No advertising, no trackers, no resale. Technical logs contain no health or contact data.",
+    "officerTitle": "Person in charge of the protection of personal information",
+    "officer": "Their contact details will be published when the service opens; until then, write to the address given by the clinic that granted you access.",
+    "exportTitle": "Get a copy of your data",
+    "exportText": "Download your cases, plans and contacts as a readable JSON file (portability). Images remain exportable from each case.",
+    "export": "Export my data (JSON)",
+    "exporting": "Preparing…",
+    "deleteTitle": "Delete your data",
+    "deleteText": "Permanently deletes all your cases, radiographs, plans and share links. This cannot be undone.",
+    "deleteConfirmLabel": "Type DELETE to confirm",
+    "deleteWord": "DELETE",
+    "delete": "Delete all my data",
+    "deleting": "Deleting…",
+    "deleted": "All your data has been deleted.",
+    "deleteAccount": "To also close your account, contact the person in charge above: deleting the account erases everything in cascade.",
+    "error": "The operation failed. Try again."
   }
 }

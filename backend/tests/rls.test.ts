@@ -161,6 +161,55 @@ describe("abonnement expiré → lecture seule", () => {
       ),
     ).rejects.toThrow(/row-level security/);
   });
+  it("le propriétaire peut toujours effacer son cas ET ses fichiers (Loi 25)", async () => {
+    const ECASE = "c0000000-0000-4000-8000-0000000000e1";
+    const path = `${ECASE}/r1/original.png`;
+    await db.query(
+      "insert into public.cases (id, owner_id, title, species) values ($1, $2, 'ancien', 'cat')",
+      [ECASE, E],
+    );
+    await db.query(
+      "insert into storage.objects (bucket_id, name) values ('radiographs', $1), ('attachments', $2)",
+      [path, `${ECASE}/a1/note.pdf`],
+    );
+    const left = await asUser(db, E, async (tx) => {
+      // Pas d'ajout possible…
+      await tx.query("savepoint s");
+      await expect(
+        tx.query("insert into storage.objects (bucket_id, name) values ('radiographs', $1)", [
+          `${ECASE}/r2/x.png`,
+        ]),
+      ).rejects.toThrow(/row-level security/);
+      await tx.query("rollback to savepoint s");
+      // …mais l'effacement est complet.
+      await tx.query("delete from storage.objects where name like $1", [`${ECASE}/%`]);
+      await tx.query("delete from public.cases where id = $1", [ECASE]);
+      return (await tx.query("select 1 from storage.objects where name like $1", [`${ECASE}/%`]))
+        .rows.length;
+    });
+    expect(left).toBe(0);
+    // asUser annule sa transaction : on nettoie les données préparées.
+    await db.query("delete from storage.objects where name like $1", [`${ECASE}/%`]);
+    await db.query("delete from public.cases where id = $1", [ECASE]);
+  });
+  it("un tiers ne peut pas effacer les fichiers d'un cas", async () => {
+    const extra = `${CASE}/${RADIO}/extra.png`;
+    await db.query("insert into storage.objects (bucket_id, name) values ('radiographs', $1)", [
+      extra,
+    ]);
+    const removed = await asUser(
+      db,
+      B,
+      async (tx) =>
+        (
+          await tx.query("delete from storage.objects where name like $1 returning 1", [
+            `${CASE}/%`,
+          ])
+        ).rows.length,
+    );
+    expect(removed).toBe(0);
+    await db.query("delete from storage.objects where name = $1", [extra]);
+  });
   it("l'utilisateur ne peut pas modifier son propre abonnement", async () => {
     await expect(
       asUser(db, E, (tx) => tx.query("update public.subscriptions set status = 'active'")),

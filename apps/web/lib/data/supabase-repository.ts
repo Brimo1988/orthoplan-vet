@@ -4,6 +4,8 @@
  * Les coordonnées passent par /api/contacts, qui les chiffre côté serveur (clé hors base).
  * Les fichiers ne sont lisibles que par URLs signées de courte durée.
  */
+import { subscriptionFromRow, type SubscriptionRow } from "./supabase-mapping";
+import type { SubscriptionSnapshot } from "@orthoplan/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SIGNED_URL_TTL_S } from "@/lib/config";
 import type {
@@ -531,5 +533,16 @@ export class SupabaseRepository implements CaseRepository {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`share_${res.status}`);
     return (await res.json()) as SharedCase;
+  }
+
+  async getSubscription(): Promise<SubscriptionSnapshot | null> {
+    const uid = await this.userId();
+    const { data, error } = await this.sb
+      .from("subscriptions")
+      .select("status, plan, provider, trial_ends_at, current_period_end")
+      .eq("user_id", uid)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? subscriptionFromRow(data as SubscriptionRow) : null;
   }
 }

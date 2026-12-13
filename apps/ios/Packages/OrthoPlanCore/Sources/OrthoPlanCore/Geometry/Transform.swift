@@ -47,7 +47,7 @@ public struct Affine2D: Equatable, Sendable {
 }
 
 /// Déplacement d'un fragment (`osteotomy.transform`) : rotation autour de `pivot`, PUIS translation.
-public struct FragmentTransform2D: Equatable, Sendable {
+public struct FragmentTransform2D: Equatable, Codable, Sendable {
     public var pivot: Point2D
     public var rotationDeg: Double
     public var translation: Point2D
