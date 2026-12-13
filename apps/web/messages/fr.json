@@ -454,7 +454,7 @@
     },
     "params": {
       "targetTpa": "TPA visé",
-      "bladeRadius": "Rayon de lame",
+      "bladeRadius": "Rayon de lame (0 = auto)",
       "cutLength": "Longueur de coupe",
       "cupSize": "Cupule (0 = auto)"
     },
@@ -627,6 +627,22 @@
       "notFound": "Ce lien est invalide, expiré ou révoqué.",
       "loadError": "Impossible de charger ce partage pour le moment.",
       "home": "Découvrir OrthoPlan Vet"
+    }
+  },
+  "samples": {
+    "title": "Exemples sur radiographies réelles",
+    "intro": "Ouvrez un cas d'exemple construit sur une vraie radiographie publiée sous licence libre, pour essayer l'atelier.",
+    "open": "Ouvrir l'exemple",
+    "opening": "Création…",
+    "source": "Source",
+    "credit": "Image : {author}, {license}",
+    "creditPrefix": "Image d'exemple :",
+    "error": "Impossible de créer l'exemple. Réessayez.",
+    "items": {
+      "stifle-ccl": {
+        "title": "Exemple réel : grasset gauche, rupture du LCCr",
+        "notes": "Cas d'exemple. Bichon frisé, grasset gauche, vue médiolatérale, après stabilisation extracapsulaire (suture fabello-tibiale latérale) pour rupture du ligament croisé crânial. Le plateau tibial est visible : on peut s'exercer à la mesure de la pente du plateau tibial (TPA) et à la planification d'une TPLO. Aucun marqueur de calibration n'est visible sur l'image : la calibration doit se faire sur une dimension connue ou supposée, ce qui limite la précision des mesures en millimètres."
+      }
     }
   }
 }
