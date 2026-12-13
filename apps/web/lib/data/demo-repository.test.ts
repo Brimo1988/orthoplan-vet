@@ -4,6 +4,7 @@ import { CaseInput } from "@/lib/domain/case";
 import { createPlan, prepareForSave } from "@/lib/workshop/plan-ops";
 import { DemoRepository } from "./demo-repository";
 import { PlanConflictError } from "./repository";
+import { CSV_TEMPLATE, parseCatalogCsv } from "@orthoplan/implants";
 
 beforeAll(() => {
   let n = 0;
@@ -121,5 +122,24 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     await expect(repo.savePlan(p2)).rejects.toBeInstanceOf(PlanConflictError);
     await repo.deleteRadiograph(r.id);
     expect(await repo.getLatestPlan(r.id)).toBeNull();
+  });
+
+  it("conserve le catalogue personnel d'implants et les favoris", async () => {
+    const repo = new DemoRepository(`t-${crypto.randomUUID()}`);
+    const { implants } = parseCatalogCsv(CSV_TEMPLATE);
+    expect(implants.length).toBeGreaterThan(0);
+    await repo.saveCustomImplants(implants);
+    await repo.saveCustomImplants(implants); // idempotent : même identifiant, remplacé
+    expect((await repo.listCustomImplants()).map((i) => i.id).sort()).toEqual(
+      implants.map((i) => i.id).sort(),
+    );
+    const id = implants[0]!.id;
+    await repo.setImplantFavorite(id, true);
+    await repo.setImplantFavorite("gen-plate-27", true);
+    expect((await repo.listImplantFavorites()).sort()).toEqual(["gen-plate-27", id].sort());
+    await repo.setImplantFavorite("gen-plate-27", false);
+    await repo.deleteCustomImplant(id);
+    expect((await repo.listCustomImplants()).some((i) => i.id === id)).toBe(false);
+    expect(await repo.listImplantFavorites()).toEqual([]);
   });
 });

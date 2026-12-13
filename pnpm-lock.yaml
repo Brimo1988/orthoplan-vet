@@ -38,6 +38,9 @@ importers:
       '@orthoplan/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@orthoplan/implants':
+        specifier: workspace:*
+        version: link:../../packages/implants
       '@orthoplan/plan-schema':
         specifier: workspace:*
         version: link:../../packages/plan-schema
@@ -154,6 +157,28 @@ importers:
 
   packages/design-tokens:
     devDependencies:
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@types/node@24.19.4)(@vitest/coverage-v8@4.1.12)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  packages/implants:
+    dependencies:
+      '@orthoplan/plan-schema':
+        specifier: workspace:*
+        version: link:../plan-schema
+      zod:
+        specifier: ^4.3.5
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^4.0.0
+        version: 4.1.12(vitest@4.1.12)
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
       vitest:
         specifier: ^4.0.0
         version: 4.1.12(@types/node@24.19.4)(@vitest/coverage-v8@4.1.12)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))

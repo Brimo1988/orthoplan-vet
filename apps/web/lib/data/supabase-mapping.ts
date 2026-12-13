@@ -1,5 +1,6 @@
 /** Conversion lignes SQL (snake_case) ↔ modèle de l'app (camelCase). Pure, testée. */
 import type { AttachmentRecord, CaseFields, CaseRecord, RadiographRecord } from "@/lib/domain/case";
+import { Implant } from "@orthoplan/implants";
 
 export interface CaseRow {
   id: string;
@@ -128,4 +129,78 @@ export function safeFileName(name: string): string {
 
 export function extensionFor(mime: RadiographRecord["mimeType"]): string {
   return mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "dcm";
+}
+
+// --- Implants personnels ------------------------------------------------------------------------
+
+export interface ImplantRow {
+  id?: string;
+  owner_id: string;
+  catalog_key: string;
+  manufacturer: string;
+  name: string;
+  type: Implant["type"];
+  reference: string | null;
+  /** `system` et les clés stables des tailles (dans l'ordre de `sort_order`). */
+  characteristics: { system?: string; sizeKeys?: string[] };
+  is_demo: false;
+}
+
+export interface ImplantSizeRow {
+  implant_id: string;
+  label: string;
+  reference: string | null;
+  dimensions_mm: Record<string, number>;
+  sort_order: number;
+}
+
+export function implantToRow(i: Implant, ownerId: string): ImplantRow {
+  return {
+    owner_id: ownerId,
+    catalog_key: i.id,
+    manufacturer: i.manufacturer,
+    name: i.name,
+    type: i.type,
+    reference: i.reference ?? null,
+    characteristics: {
+      ...(i.system ? { system: i.system } : {}),
+      sizeKeys: i.sizes.map((s) => s.id),
+    },
+    is_demo: false,
+  };
+}
+
+export function implantSizesToRows(i: Implant, implantRowId: string): ImplantSizeRow[] {
+  return i.sizes.map((s, n) => ({
+    implant_id: implantRowId,
+    label: s.label,
+    reference: s.reference ?? null,
+    dimensions_mm: s.dimensions as Record<string, number>,
+    sort_order: n,
+  }));
+}
+
+/** Reconstitue un implant depuis la base ; renvoie null si la ligne n'est plus valide. */
+export function implantFromRows(
+  row: Omit<ImplantRow, "is_demo" | "owner_id"> & { id: string },
+  sizes: Omit<ImplantSizeRow, "implant_id">[],
+): Implant | null {
+  const ordered = [...sizes].sort((a, b) => a.sort_order - b.sort_order);
+  const keys = row.characteristics.sizeKeys ?? [];
+  const parsed = Implant.safeParse({
+    id: row.catalog_key,
+    manufacturer: row.manufacturer,
+    name: row.name,
+    type: row.type,
+    ...(row.characteristics.system ? { system: row.characteristics.system } : {}),
+    ...(row.reference ? { reference: row.reference } : {}),
+    source: "custom",
+    sizes: ordered.map((s, n) => ({
+      id: keys[n] ?? `${row.catalog_key}-${n + 1}`.slice(-64),
+      label: s.label,
+      ...(s.reference ? { reference: s.reference } : {}),
+      dimensions: s.dimensions_mm,
+    })),
+  });
+  return parsed.success ? parsed.data : null;
 }

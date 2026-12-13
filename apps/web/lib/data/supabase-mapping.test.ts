@@ -1,6 +1,15 @@
+import { CSV_TEMPLATE, parseCatalogCsv } from "@orthoplan/implants";
 import { describe, expect, it } from "vitest";
 import { CaseInput } from "@/lib/domain/case";
-import { caseFromRow, caseToRow, radiographFromRow, safeFileName } from "./supabase-mapping";
+import {
+  caseFromRow,
+  caseToRow,
+  implantFromRows,
+  implantSizesToRows,
+  implantToRow,
+  radiographFromRow,
+  safeFileName,
+} from "./supabase-mapping";
 
 describe("correspondance Supabase", () => {
   it("aller-retour d'un cas (poids numeric en chaîne)", () => {
@@ -42,5 +51,17 @@ describe("correspondance Supabase", () => {
     expect(safeFileName("  bilan   sanguin.pdf ")).toBe("bilan sanguin.pdf");
     expect(safeFileName("a\tb")).toBe("a_b");
     expect(safeFileName("")).toBe("fichier");
+  });
+
+  it("aller-retour d'un implant personnel (lignes implants + implant_sizes)", () => {
+    const [implant] = parseCatalogCsv(CSV_TEMPLATE).implants;
+    const row = implantToRow(implant!, "u1");
+    expect(row).toMatchObject({ owner_id: "u1", catalog_key: implant!.id, is_demo: false });
+    const sizes = implantSizesToRows(implant!, "row-1").reverse(); // ordre quelconque en base
+    expect(implantFromRows({ ...row, id: "row-1" }, sizes)).toEqual(implant);
+    // Ligne devenue invalide (dimension requise manquante) : ignorée plutôt que de planter.
+    expect(
+      implantFromRows({ ...row, id: "row-1" }, [{ ...sizes[0]!, dimensions_mm: {} }]),
+    ).toBeNull();
   });
 });

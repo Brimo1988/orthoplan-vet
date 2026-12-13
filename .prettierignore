@@ -7,3 +7,4 @@ apps/ios
 packages/plan-schema/plan.schema.json
 packages/design-tokens/generated
 *.sql
+packages/implants/catalog

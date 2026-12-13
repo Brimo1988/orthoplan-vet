@@ -287,3 +287,56 @@ describe("pièces jointes (phase 2)", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("bibliothèque d'implants (phase 5)", () => {
+  it("catalogue personnel privé, favoris par clé, lecture seule respectée", async () => {
+    await commitAs(db, A, async (tx) => {
+      const { rows } = await tx.query<{ id: string }>(
+        "insert into public.implants (owner_id, catalog_key, manufacturer, name, type) values ($1, 'cus-ma-plaque', 'Ma clinique', 'Ma plaque', 'plate') returning id",
+        [A],
+      );
+      await tx.query(
+        "insert into public.implant_sizes (implant_id, label, dimensions_mm) values ($1, '6 trous', '{\"lengthMm\":48}')",
+        [rows[0]!.id],
+      );
+      await tx.query(
+        "insert into public.implant_favorites (user_id, implant_key) values ($1, 'gen-plate-27')",
+        [A],
+      );
+    });
+    const seenByB = await asUser(db, B, async (tx) => [
+      (await tx.query("select 1 from public.implants")).rows.length,
+      (await tx.query("select 1 from public.implant_sizes")).rows.length,
+      (await tx.query("select 1 from public.implant_favorites")).rows.length,
+    ]);
+    expect(seenByB).toEqual([0, 0, 0]);
+    await expect(
+      asUser(db, B, (tx) =>
+        tx.query("insert into public.implant_favorites (user_id, implant_key) values ($1, 'x')", [
+          A,
+        ]),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    // Clé unique par propriétaire.
+    await expect(
+      asUser(db, A, (tx) =>
+        tx.query(
+          "insert into public.implants (owner_id, catalog_key, manufacturer, name, type) values ($1, 'cus-ma-plaque', 'X', 'Y', 'plate')",
+          [A],
+        ),
+      ),
+    ).rejects.toThrow(/duplicate key/);
+    // Abonnement expiré : pas d'import.
+    await expect(
+      asUser(db, E, (tx) =>
+        tx.query(
+          "insert into public.implants (owner_id, catalog_key, manufacturer, name, type) values ($1, 'k', 'X', 'Y', 'plate')",
+          [E],
+        ),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asUser(db, null, (tx) => tx.query("select 1 from public.implant_favorites")),
+    ).rejects.toThrow(/permission denied/);
+  });
+});

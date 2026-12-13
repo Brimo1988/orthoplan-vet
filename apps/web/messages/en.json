@@ -492,5 +492,57 @@
       "thrGeneric": "Generic sizes only: use your manufacturer's templates.",
       "parallel": "Parallel axes: no angulation detected."
     }
+  },
+  "implants": {
+    "tab": "Implants",
+    "needCalibration": "Calibrate the radiograph first: implants are drawn at true scale.",
+    "recent": "Toolbox (recent)",
+    "placeAgain": "Place again at the centre of the view",
+    "library": "Library",
+    "search": "Search (name, system, reference)",
+    "filterType": "Filter by type",
+    "allTypes": "All types",
+    "filterManufacturer": "Filter by manufacturer",
+    "allManufacturers": "All manufacturers",
+    "favoritesOnly": "Favourites only",
+    "count": "{n, plural, =0 {No implants} one {# implant} other {# implants}}",
+    "refine": "{n, plural, one {# more result: refine your search.} other {# more results: refine your search.}}",
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "sizes": "{n, plural, one {# size} other {# sizes}}",
+    "size": "Size",
+    "place": "Place",
+    "missing": "Implant not in the catalogue (deleted personal implant?): the saved copy stays in the plan.",
+    "rotation": "Orientation (°, clockwise +)",
+    "rotateLeft": "Rotate 5° to the left",
+    "rotateRight": "Rotate 5° to the right",
+    "flip": "Mirror",
+    "collision": "Probable overlap with another implant (convex-hull estimate).",
+    "handles": "Drag the implant to move it and the round handle to orient it.",
+    "disclaimer": "Generic, indicative shapes and sizes: they help estimate a size and replace neither the manufacturer's templates nor the surgeon's judgement.",
+    "types": {
+      "plate": "Plate",
+      "tplo_plate": "Levelling plate (TPLO)",
+      "screw": "Screw",
+      "cage": "Cage (TTA)",
+      "pin": "Pin",
+      "wire": "Cerclage wire",
+      "thr_cup": "Cup (THR)",
+      "thr_stem": "Femoral stem (THR)",
+      "thr_head": "Femoral head (THR)",
+      "other": "Other"
+    },
+    "import": {
+      "title": "Personal catalogue",
+      "help": "Import your own implants (CSV or JSON, 2 MB max). Each row describes one size; the file is checked before anything is saved.",
+      "choose": "Import a file",
+      "busy": "Importing…",
+      "template": "Download the CSV template",
+      "failed": "Import failed (read-only account or lost connection). Please try again.",
+      "done": "{n, plural, =0 {No implants imported.} one {# implant imported.} other {# implants imported.}}",
+      "errors": "{n, plural, one {# row rejected:} other {# rows rejected:}}",
+      "where": "[{where}]",
+      "delete": "Delete {name}"
+    }
   }
 }
