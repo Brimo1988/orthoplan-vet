@@ -628,5 +628,21 @@
       "loadError": "This share cannot be loaded right now.",
       "home": "Discover OrthoPlan Vet"
     }
+  },
+  "samples": {
+    "title": "Examples on real radiographs",
+    "intro": "Open an example case built on a real radiograph published under an open licence, to try the workshop.",
+    "open": "Open example",
+    "opening": "Creating…",
+    "source": "Source",
+    "credit": "Image: {author}, {license}",
+    "creditPrefix": "Example image:",
+    "error": "Could not create the example. Please try again.",
+    "items": {
+      "stifle-ccl": {
+        "title": "Real example: left stifle, cranial cruciate ligament rupture",
+        "notes": "Example case. Bichon Frisé, left stifle, mediolateral view, after extracapsular stabilisation (lateral fabellotibial suture) for cranial cruciate ligament rupture. The tibial plateau is visible: practise measuring the tibial plateau angle (TPA) and planning a TPLO. No calibration marker is visible on the image: calibrate on a known or assumed dimension, which limits the accuracy of millimetre measurements."
+      }
+    }
   }
 }
