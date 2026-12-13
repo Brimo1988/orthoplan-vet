@@ -10,7 +10,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "0.5.0"
+    MARKETING_VERSION: "0.7.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
@@ -27,6 +27,9 @@ targets:
       - path: OrthoPlanVet
       # Même catalogue d'implants génériques que le web (généré par packages/implants).
       - path: ../../packages/implants/catalog/demo-catalog.json
+        buildPhase: resources
+      # Radiographie d'exemple réelle (CC BY-SA 4.0, Corak80 / Wikimedia Commons), créditée dans l'app.
+      - path: ../web/public/samples/grasset-lccr-suture-ml.png
         buildPhase: resources
     dependencies:
       - package: OrthoPlanCore

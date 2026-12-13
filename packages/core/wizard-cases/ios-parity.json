@@ -200,9 +200,7 @@
           "predictedTpa": 5.402546,
           "suggestedBlade": null
         },
-        "warnings": [
-          "noCalibrationChord"
-        ],
+        "warnings": ["noCalibrationChord"],
         "cut": {
           "center": {
             "x": 350,
@@ -281,9 +279,7 @@
           "predictedTpa": 9.073185,
           "suggestedBlade": null
         },
-        "warnings": [
-          "tploOffCenter"
-        ],
+        "warnings": ["tploOffCenter"],
         "cut": {
           "center": {
             "x": 470,
@@ -362,9 +358,7 @@
           "predictedTpa": 4.963767,
           "suggestedBlade": 12
         },
-        "warnings": [
-          "tpaBelowTarget"
-        ],
+        "warnings": ["tpaBelowTarget"],
         "cut": {
           "center": {
             "x": 470,
@@ -572,12 +566,7 @@
             "hullCount": 5
           }
         ],
-        "collisions": [
-          [
-            "a",
-            "b"
-          ]
-        ]
+        "collisions": [["a", "b"]]
       }
     },
     {

@@ -23,7 +23,13 @@ import type { Plan } from "@orthoplan/plan-schema";
 import { describe, expect, it } from "vitest";
 import { isOsteotomy } from "./osteotomy";
 import { createPlan, findObject, setCalibration } from "./plan-ops";
-import { computeWizard, placeTploCenter, readWizard, writeWizard, type ApplyContext } from "./wizards";
+import {
+  computeWizard,
+  placeTploCenter,
+  readWizard,
+  writeWizard,
+  type ApplyContext,
+} from "./wizards";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = resolve(here, "../../../../packages/core/wizard-cases/ios-parity.json");
@@ -183,7 +189,10 @@ function runTplo(c: TploCase) {
   const outline = fragmentPolygon(o.cut, c.imageW, c.imageH);
   return {
     rows: Object.fromEntries(
-      r.rows.map((row) => [row.key, row.value === null || row.value === undefined ? null : r6(row.value)]),
+      r.rows.map((row) => [
+        row.key,
+        row.value === null || row.value === undefined ? null : r6(row.value),
+      ]),
     ),
     warnings: [...r.warnings].sort(),
     cut: {
@@ -198,7 +207,11 @@ function runTplo(c: TploCase) {
       translation: rp(o.transform.translation),
     },
     outlineCount: outline.length,
-    outlineSample: [outline[0]!, outline[Math.floor(outline.length / 2)]!, outline[outline.length - 1]!].map(rp),
+    outlineSample: [
+      outline[0]!,
+      outline[Math.floor(outline.length / 2)]!,
+      outline[outline.length - 1]!,
+    ].map(rp),
   };
 }
 
@@ -207,7 +220,14 @@ function runTplo(c: TploCase) {
 interface ImplantCase {
   name: string;
   mmPerPx: number;
-  items: { id: string; implantId: string; sizeId: string; position: P; rotationDeg: number; flipped: boolean }[];
+  items: {
+    id: string;
+    implantId: string;
+    sizeId: string;
+    position: P;
+    rotationDeg: number;
+    flipped: boolean;
+  }[];
 }
 
 const IMPLANT_CASES: ImplantCase[] = [
@@ -215,17 +235,52 @@ const IMPLANT_CASES: ImplantCase[] = [
     name: "plaque TPLO + vis qui la chevauche + broche isolée",
     mmPerPx: 0.25,
     items: [
-      { id: "a", implantId: "gen-tplo-27", sizeId: "gen-tplo-27-1", position: { x: 500, y: 400 }, rotationDeg: 80, flipped: false },
-      { id: "b", implantId: "gen-cort-35", sizeId: "gen-cort-35-2", position: { x: 505, y: 420 }, rotationDeg: -10, flipped: true },
-      { id: "c", implantId: "gen-pin-16", sizeId: "gen-pin-16-1", position: { x: 900, y: 100 }, rotationDeg: 45, flipped: false },
+      {
+        id: "a",
+        implantId: "gen-tplo-27",
+        sizeId: "gen-tplo-27-1",
+        position: { x: 500, y: 400 },
+        rotationDeg: 80,
+        flipped: false,
+      },
+      {
+        id: "b",
+        implantId: "gen-cort-35",
+        sizeId: "gen-cort-35-2",
+        position: { x: 505, y: 420 },
+        rotationDeg: -10,
+        flipped: true,
+      },
+      {
+        id: "c",
+        implantId: "gen-pin-16",
+        sizeId: "gen-pin-16-1",
+        position: { x: 900, y: 100 },
+        rotationDeg: 45,
+        flipped: false,
+      },
     ],
   },
   {
     name: "cupule et tige de prothèse de hanche",
     mmPerPx: 0.3,
     items: [
-      { id: "cup", implantId: "gen-cup-cem", sizeId: "gen-cup-cem-2", position: { x: 300, y: 300 }, rotationDeg: 135, flipped: false },
-      { id: "stem", implantId: "gen-stem-cem", sizeId: "gen-stem-cem-1", position: { x: 330, y: 520 }, rotationDeg: 95, flipped: false },
+      {
+        id: "cup",
+        implantId: "gen-cup-cem",
+        sizeId: "gen-cup-cem-2",
+        position: { x: 300, y: 300 },
+        rotationDeg: 135,
+        flipped: false,
+      },
+      {
+        id: "stem",
+        implantId: "gen-stem-cem",
+        sizeId: "gen-stem-cem-1",
+        position: { x: 330, y: 520 },
+        rotationDeg: 95,
+        flipped: false,
+      },
     ],
   },
 ];
