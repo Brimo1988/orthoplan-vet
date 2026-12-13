@@ -19,6 +19,15 @@ import { toPrefixTsQuery } from "@/lib/domain/search";
 import { Plan } from "@orthoplan/plan-schema";
 import type { Implant } from "@orthoplan/implants";
 import {
+  hashShareToken,
+  newShareToken,
+  shareExpiry,
+  SHARE_TOKEN_RE,
+  type ShareDuration,
+  type ShareRecord,
+  type SharedCase,
+} from "@/lib/domain/share";
+import {
   PlanConflictError,
   type CaseRepository,
   type NewRadiograph,
@@ -44,6 +53,24 @@ import {
 
 const RADIO_COLUMNS =
   "id,case_id,storage_path,thumbnail_path,display_path,mime_type,width_px,height_px,view,laterality,taken_on,sort_order,created_at";
+
+interface ShareRow {
+  id: string;
+  case_id: string;
+  created_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+}
+
+function shareFromRow(r: ShareRow): ShareRecord {
+  return {
+    id: r.id,
+    caseId: r.case_id,
+    createdAt: r.created_at,
+    expiresAt: r.expires_at,
+    revokedAt: r.revoked_at,
+  };
+}
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -449,5 +476,60 @@ export class SupabaseRepository implements CaseRepository {
     } else {
       check(await this.sb.from("implant_favorites").delete().eq("implant_key", implantId));
     }
+  }
+
+  // --- Liens de partage (seul le hachage du jeton est stocké) ----------------------------------
+
+  async listShares(caseId: string): Promise<ShareRecord[]> {
+    const rows = check(
+      await this.sb
+        .from("shares")
+        .select("id,case_id,created_at,expires_at,revoked_at")
+        .eq("case_id", caseId)
+        .order("created_at", { ascending: false }),
+    ) as ShareRow[];
+    return rows.map(shareFromRow);
+  }
+
+  async createShare(
+    caseId: string,
+    days: ShareDuration,
+  ): Promise<{ share: ShareRecord; token: string }> {
+    const uid = await this.userId();
+    const token = newShareToken();
+    const row = check(
+      await this.sb
+        .from("shares")
+        .insert({
+          case_id: caseId,
+          token_hash: `\\x${await hashShareToken(token)}`,
+          created_by: uid,
+          expires_at: shareExpiry(days),
+        })
+        .select("id,case_id,created_at,expires_at,revoked_at")
+        .single(),
+    ) as ShareRow;
+    // Journal d'audit sans donnée de santé (qui, quoi, quel identifiant) ; un échec n'empêche rien.
+    await this.sb.rpc("log_event", { p_action: "share.create", p_entity: row.id });
+    return { share: shareFromRow(row), token };
+  }
+
+  async revokeShare(id: string): Promise<void> {
+    check(
+      await this.sb
+        .from("shares")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("id", id)
+        .is("revoked_at", null),
+    );
+    await this.sb.rpc("log_event", { p_action: "share.revoke", p_entity: id });
+  }
+
+  async getSharedCase(token: string): Promise<SharedCase | null> {
+    if (!SHARE_TOKEN_RE.test(token)) return null;
+    const res = await fetch(`/api/share/${encodeURIComponent(token)}`, { cache: "no-store" });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`share_${res.status}`);
+    return (await res.json()) as SharedCase;
   }
 }

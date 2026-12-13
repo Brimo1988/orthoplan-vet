@@ -544,5 +544,89 @@
       "where": "[{where}]",
       "delete": "Delete {name}"
     }
+  },
+  "results": {
+    "title": "Results",
+    "open": "Results and export",
+    "intro": "Summary sheet for each radiograph: annotated image and planning values.",
+    "sections": {
+      "calibration": "Calibration",
+      "measures": "Measurements",
+      "osteotomies": "Osteotomies",
+      "implants": "Implants (generic sizes)",
+      "wizards": "Planning assistants"
+    },
+    "calibration": {
+      "reference": "Reference length",
+      "scale": "Scale",
+      "none": "Image not calibrated: measurements in pixels"
+    },
+    "osteotomy": "Osteotomy",
+    "osteotomyValue": "Rotation {rotation}° · displacement {move}",
+    "collision": "overlap detected",
+    "noPlan": "No saved planning for this radiograph.",
+    "noRadiographs": "This case has no radiographs.",
+    "radiograph": "Radiograph {n} — {view} · {side}",
+    "imageUnavailable": "Image unavailable.",
+    "rendering": "Preparing image…",
+    "downloadPng": "Annotated image (PNG)",
+    "downloadPdf": "PDF sheet",
+    "generating": "Generating…",
+    "exportError": "Export failed. Please try again.",
+    "openWorkshop": "Open in the workshop",
+    "reportTitle": "Preoperative planning sheet",
+    "patient": "Patient",
+    "generatedOn": "Prepared on {date}",
+    "page": "Page {page}/{total}",
+    "clinic": {
+      "title": "Clinic header",
+      "hint": "Saved in this browser only; used at the top of PDF sheets.",
+      "name": "Clinic name",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "surgeon": "Surgeon",
+      "logo": "Logo",
+      "logoHint": "PNG or JPEG, 300 KB maximum.",
+      "logoTooBig": "Logo too large or unsupported format (PNG or JPEG, 300 KB).",
+      "removeLogo": "Remove logo",
+      "saved": "Header saved"
+    }
+  },
+  "share": {
+    "title": "Share read-only",
+    "hint": "The recipient sees the signalment, the annotated radiographs and the sheet; never contact details or clinical notes.",
+    "duration": "Valid for",
+    "durations": {
+      "1": "24 hours",
+      "7": "7 days",
+      "30": "30 days",
+      "never": "No expiry"
+    },
+    "create": "Create link",
+    "created": "Link created. Copy it now: it will not be shown again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this link? It will stop working immediately.",
+    "list": "Existing links",
+    "none": "No links for this case.",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "createdOn": "Created {date}",
+    "expiresOn": "expires {date}",
+    "noExpiry": "no expiry",
+    "demoNote": "Demo mode: the link only works in this browser.",
+    "error": "Action failed. Please try again.",
+    "page": {
+      "title": "Shared planning",
+      "readOnly": "Read-only",
+      "notFound": "This link is invalid, expired or revoked.",
+      "loadError": "This share cannot be loaded right now.",
+      "home": "Discover OrthoPlan Vet"
+    }
   }
 }

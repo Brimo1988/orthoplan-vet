@@ -17,6 +17,16 @@ import { applyCaseQuery } from "@/lib/domain/search";
 import { Plan } from "@orthoplan/plan-schema";
 import { Implant } from "@orthoplan/implants";
 import {
+  hashShareToken,
+  newShareToken,
+  shareExpiry,
+  shareIsActive,
+  SHARE_TOKEN_RE,
+  type ShareDuration,
+  type ShareRecord,
+  type SharedCase,
+} from "@/lib/domain/share";
+import {
   PlanConflictError,
   type CaseRepository,
   type NewRadiograph,
@@ -60,6 +70,11 @@ interface DemoDb extends DBSchema {
   };
   implants: { key: string; value: Implant };
   implantFavorites: { key: string; value: { id: string; at: string } };
+  shares: {
+    key: string;
+    value: ShareRecord & { tokenHash: string };
+    indexes: { byCase: string; byHash: string };
+  };
 }
 
 export const DEMO_DB_NAME = "orthoplan-demo";
@@ -77,7 +92,7 @@ export class DemoRepository implements CaseRepository {
 
   /** Ouverture paresseuse : rien ne touche IndexedDB pendant le rendu serveur. */
   private get db(): Promise<IDBPDatabase<DemoDb>> {
-    this.dbPromise ??= openDB<DemoDb>(this.dbName, 3, {
+    this.dbPromise ??= openDB<DemoDb>(this.dbName, 4, {
       upgrade(db, oldVersion) {
         if (oldVersion < 1) {
           db.createObjectStore("cases", { keyPath: "id" });
@@ -94,6 +109,11 @@ export class DemoRepository implements CaseRepository {
         if (oldVersion < 3) {
           db.createObjectStore("implants", { keyPath: "id" });
           db.createObjectStore("implantFavorites", { keyPath: "id" });
+        }
+        if (oldVersion < 4) {
+          const shares = db.createObjectStore("shares", { keyPath: "id" });
+          shares.createIndex("byCase", "caseId");
+          shares.createIndex("byHash", "tokenHash", { unique: true });
         }
       },
     });
@@ -159,11 +179,11 @@ export class DemoRepository implements CaseRepository {
   async deleteCase(id: string): Promise<void> {
     const db = await this.db;
     const tx = db.transaction(
-      ["cases", "contacts", "radiographs", "attachments", "plans"],
+      ["cases", "contacts", "radiographs", "attachments", "plans", "shares"],
       "readwrite",
     );
     await tx.objectStore("cases").delete(id);
-    for (const store of ["contacts", "radiographs", "attachments", "plans"] as const) {
+    for (const store of ["contacts", "radiographs", "attachments", "plans", "shares"] as const) {
       const keys = await tx.objectStore(store).index("byCase").getAllKeys(id);
       for (const k of keys) await tx.objectStore(store).delete(k);
     }
@@ -370,6 +390,69 @@ export class DemoRepository implements CaseRepository {
     const db = await this.db;
     if (favorite) await db.put("implantFavorites", { id: implantId, at: now() });
     else await db.delete("implantFavorites", implantId);
+  }
+
+  // --- Liens de partage (valables dans ce navigateur seulement) --------------------------------
+
+  async listShares(caseId: string): Promise<ShareRecord[]> {
+    const rows = await (await this.db).getAllFromIndex("shares", "byCase", caseId);
+    return rows
+      .map(({ tokenHash: _h, ...s }) => s)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  async createShare(
+    caseId: string,
+    days: ShareDuration,
+  ): Promise<{ share: ShareRecord; token: string }> {
+    const token = newShareToken();
+    const share: ShareRecord = {
+      id: crypto.randomUUID(),
+      caseId,
+      createdAt: now(),
+      expiresAt: shareExpiry(days),
+      revokedAt: null,
+    };
+    await (await this.db).put("shares", { ...share, tokenHash: await hashShareToken(token) });
+    return { share, token };
+  }
+
+  async revokeShare(id: string): Promise<void> {
+    const db = await this.db;
+    const prev = await db.get("shares", id);
+    if (prev && !prev.revokedAt) await db.put("shares", { ...prev, revokedAt: now() });
+  }
+
+  async getSharedCase(token: string): Promise<SharedCase | null> {
+    if (!SHARE_TOKEN_RE.test(token)) return null;
+    const db = await this.db;
+    const share = await db.getFromIndex("shares", "byHash", await hashShareToken(token));
+    if (!share || !shareIsActive(share)) return null;
+    const c = await db.get("cases", share.caseId);
+    if (!c) return null;
+    const rs = await this.listRadiographs(c.id);
+    return {
+      case: {
+        title: c.title,
+        species: c.species,
+        breed: c.breed,
+        ageMonths: c.ageMonths,
+        sex: c.sex,
+        weightKg: c.weightKg,
+        affectedSide: c.affectedSide,
+      },
+      radiographs: await Promise.all(
+        rs.map(async (r) => ({
+          id: r.id,
+          view: r.view,
+          laterality: r.laterality,
+          widthPx: r.widthPx,
+          heightPx: r.heightPx,
+          imageUrl: await this.radiographUrl(r, "display"),
+          plan: await this.getLatestPlan(r.id),
+        })),
+      ),
+    };
   }
 
   private async touch(caseId: string) {

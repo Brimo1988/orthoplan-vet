@@ -544,5 +544,89 @@
       "where": "[{where}]",
       "delete": "Supprimer {name}"
     }
+  },
+  "results": {
+    "title": "Résultats",
+    "open": "Résultats et export",
+    "intro": "Fiche récapitulative de chaque radiographie : image annotée et valeurs de la planification.",
+    "sections": {
+      "calibration": "Calibration",
+      "measures": "Mesures",
+      "osteotomies": "Ostéotomies",
+      "implants": "Implants (tailles génériques)",
+      "wizards": "Assistants de planification"
+    },
+    "calibration": {
+      "reference": "Longueur de référence",
+      "scale": "Échelle",
+      "none": "Image non calibrée : mesures en pixels"
+    },
+    "osteotomy": "Ostéotomie",
+    "osteotomyValue": "Rotation {rotation}° · déplacement {move}",
+    "collision": "chevauchement détecté",
+    "noPlan": "Aucune planification enregistrée pour cette radiographie.",
+    "noRadiographs": "Aucune radiographie dans ce cas.",
+    "radiograph": "Radiographie {n} — {view} · {side}",
+    "imageUnavailable": "Image indisponible.",
+    "rendering": "Préparation de l'image…",
+    "downloadPng": "Image annotée (PNG)",
+    "downloadPdf": "Fiche PDF",
+    "generating": "Génération…",
+    "exportError": "L'export a échoué. Réessayez.",
+    "openWorkshop": "Ouvrir dans l'atelier",
+    "reportTitle": "Fiche de planification préopératoire",
+    "patient": "Patient",
+    "generatedOn": "Établie le {date}",
+    "page": "Page {page}/{total}",
+    "clinic": {
+      "title": "En-tête de la clinique",
+      "hint": "Enregistré dans ce navigateur seulement ; utilisé en tête des fiches PDF.",
+      "name": "Nom de la clinique",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "email": "Courriel",
+      "surgeon": "Chirurgien(ne)",
+      "logo": "Logo",
+      "logoHint": "PNG ou JPEG, 300 Ko au maximum.",
+      "logoTooBig": "Logo trop lourd ou format non accepté (PNG ou JPEG, 300 Ko).",
+      "removeLogo": "Retirer le logo",
+      "saved": "En-tête enregistré"
+    }
+  },
+  "share": {
+    "title": "Partager en lecture seule",
+    "hint": "Le destinataire voit le signalement, les radiographies annotées et la fiche ; jamais les coordonnées ni les notes cliniques.",
+    "duration": "Validité",
+    "durations": {
+      "1": "24 heures",
+      "7": "7 jours",
+      "30": "30 jours",
+      "never": "Sans expiration"
+    },
+    "create": "Créer un lien",
+    "created": "Lien créé. Copiez-le maintenant : il ne sera plus affiché.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "revoke": "Révoquer",
+    "revokeConfirm": "Révoquer ce lien ? Il cessera de fonctionner immédiatement.",
+    "list": "Liens existants",
+    "none": "Aucun lien pour ce cas.",
+    "status": {
+      "active": "Actif",
+      "expired": "Expiré",
+      "revoked": "Révoqué"
+    },
+    "createdOn": "Créé le {date}",
+    "expiresOn": "expire le {date}",
+    "noExpiry": "sans expiration",
+    "demoNote": "Mode démonstration : le lien ne fonctionne que dans ce navigateur.",
+    "error": "Action impossible. Réessayez.",
+    "page": {
+      "title": "Planification partagée",
+      "readOnly": "Lecture seule",
+      "notFound": "Ce lien est invalide, expiré ou révoqué.",
+      "loadError": "Impossible de charger ce partage pour le moment.",
+      "home": "Découvrir OrthoPlan Vet"
+    }
   }
 }

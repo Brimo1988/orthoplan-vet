@@ -142,4 +142,40 @@ describe("dépôt de démonstration (IndexedDB)", () => {
     expect((await repo.listCustomImplants()).some((i) => i.id === id)).toBe(false);
     expect(await repo.listImplantFavorites()).toEqual([]);
   });
+
+  it("partage un cas par jeton haché, avec expiration et révocation", async () => {
+    const repo = new DemoRepository(`t-${crypto.randomUUID()}`);
+    const c = await repo.createCase(fields("Cas partagé", { breed: "Beagle" }));
+    await repo.saveContact(c.id, {
+      kind: "owner",
+      name: "Mme Secrète",
+      email: null,
+      phone: null,
+      clinic: null,
+      consent: true,
+    });
+    const r = await repo.addRadiograph(c.id, {
+      mimeType: "image/png",
+      widthPx: 10,
+      heightPx: 20,
+      fileName: "a.png",
+      original: blob("a"),
+      display: blob("a"),
+      thumbnail: blob("ta", "image/jpeg"),
+    });
+    const { share, token } = await repo.createShare(c.id, 7);
+    expect(share.expiresAt).not.toBeNull();
+    const shared = await repo.getSharedCase(token);
+    expect(shared?.case).toMatchObject({ title: "Cas partagé", breed: "Beagle" });
+    expect(shared?.radiographs.map((x) => x.id)).toEqual([r.id]);
+    expect(JSON.stringify(shared)).not.toContain("Secrète");
+    expect(await repo.getSharedCase("x".repeat(43))).toBeNull();
+    expect(await repo.getSharedCase("trop-court")).toBeNull();
+    await repo.revokeShare(share.id);
+    expect(await repo.getSharedCase(token)).toBeNull();
+    const [listed] = await repo.listShares(c.id);
+    expect(listed?.revokedAt).not.toBeNull();
+    await repo.deleteCase(c.id);
+    expect(await repo.listShares(c.id)).toEqual([]);
+  });
 });

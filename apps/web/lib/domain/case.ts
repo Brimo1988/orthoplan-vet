@@ -124,3 +124,7 @@ export interface CaseQuery {
   to?: string;
   sort?: CaseSort;
 }
+
+/** Ensembles pour valider des valeurs venant de l'extérieur (ex. lien partagé). */
+export const RADIOGRAPH_VIEWS_SET: ReadonlySet<string> = new Set(VIEWS);
+export const SIDES_SET: ReadonlySet<string> = new Set(SIDES);

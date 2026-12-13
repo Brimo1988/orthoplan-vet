@@ -10,12 +10,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { qk, useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
+import { APP_VERSION } from "@/lib/version";
 import { DEFAULT_LAYER_NAMES, createPlan } from "@/lib/workshop/plan-ops";
 import { useImplantExtension } from "./implants";
 import { usePlanningExtension } from "./planning";
 import { WorkshopEditor, combineExtensions } from "./workshop-editor";
 
-export const APP_VERSION = "0.5.0";
+export { APP_VERSION };
 
 function useHtmlImage(url: string | undefined) {
   const [state, setState] = useState<{ url?: string; img?: HTMLImageElement; error?: boolean }>({});

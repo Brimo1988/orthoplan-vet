@@ -7,6 +7,7 @@
  * Entrées : souris, stylet (Apple Pencil) et tactile via Pointer Events. Avec un stylet actif, un
  * doigt déplace la vue au lieu de dessiner (rejet de la paume).
  */
+import { filterCss } from "@/lib/workshop/filter";
 import { circleFrom3Points, distancePx } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type Konva from "konva";
@@ -59,14 +60,7 @@ type Gesture =
   | { kind: "move"; id: string; from: Point }
   | { kind: "handle"; id: string; key: string };
 
-export function filterCss(img: Plan["image"]): string {
-  const parts = [
-    `brightness(${(1 + img.brightness).toFixed(3)})`,
-    `contrast(${(1 + img.contrast).toFixed(3)})`,
-  ];
-  if (img.invert) parts.push("invert(1)");
-  return parts.join(" ");
-}
+export { filterCss };
 
 export function WorkshopCanvas(p: CanvasProps) {
   const { plan, viewport, size, tool } = p;
