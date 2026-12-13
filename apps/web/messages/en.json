@@ -454,7 +454,7 @@
     },
     "params": {
       "targetTpa": "Target TPA",
-      "bladeRadius": "Blade radius",
+      "bladeRadius": "Blade radius (0 = auto)",
       "cutLength": "Cut length",
       "cupSize": "Cup (0 = auto)"
     },

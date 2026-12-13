@@ -131,7 +131,8 @@ export function writeWizard(plan: Plan, kind: WizardKind, input: WizardInput): P
       kind: "tplo",
       step: 0,
       targetTpaDeg: input.params.targetTpa ?? 5,
-      bladeRadiusMm: input.params.bladeRadius,
+      // 0 = lame choisie automatiquement (non enregistrée).
+      bladeRadiusMm: input.params.bladeRadius || undefined,
       tibialPlateau: input.points.plateau ? two(input.points.plateau) : undefined,
       mechanicalAxis: input.points.axis ? two(input.points.axis) : undefined,
       osteotomyObjectId: input.objectId,
@@ -206,8 +207,28 @@ function upsertOsteotomy(
 }
 
 /** Rayon (px) de la coupe TPLO/CBLO : rayon de lame si calibré, sinon estimation sur le plateau. */
+/**
+ * Lame TPLO effective : la valeur saisie, sinon (0) la plus petite lame générique qui englobe le
+ * plateau depuis le centre. Une lame par défaut fixe (24 mm) débordait sur le fémur chez les
+ * petits chiens (constaté sur des radiographies réelles).
+ */
+export function tploBladeMm(
+  plan: Plan,
+  center: Point,
+  plateau: [Point, Point],
+  bladeMm?: number,
+): number | null {
+  if (!plan.calibration) return null;
+  if (bladeMm && bladeMm > 0) return bladeMm;
+  const reachMm =
+    Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) *
+    plan.calibration.mmPerPx;
+  return pickSize(GENERIC_SIZES.tploBladeMm, reachMm, "up");
+}
+
 function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
-  if (plan.calibration && bladeMm && bladeMm > 0) return bladeMm / plan.calibration.mmPerPx;
+  const mm = tploBladeMm(plan, center, plateau, bladeMm);
+  if (plan.calibration && mm) return mm / plan.calibration.mmPerPx;
   return Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * 1.1;
 }
 
@@ -241,18 +262,19 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
     ],
     params: [
       { key: "targetTpa", default: 5, min: 0, max: 30, step: 0.5, unit: "deg" },
-      { key: "bladeRadius", default: 24, min: 6, max: 40, step: 0.5, unit: "mm" },
+      { key: "bladeRadius", default: 0, min: 0, max: 40, step: 0.5, unit: "mm" },
     ],
     needsCalibration: false,
     compute(input, plan) {
       const center = input.points.center![0]!;
       const plateau = two(input.points.plateau);
+      const blade = tploBladeMm(plan, center, plateau, input.params.bladeRadius);
       const r = planTploRotation({
         tibialPlateau: plateau,
         mechanicalAxis: two(input.points.axis),
         osteotomyCenter: center,
         targetTpaDeg: input.params.targetTpa,
-        bladeRadiusMm: plan.calibration ? input.params.bladeRadius : undefined,
+        bladeRadiusMm: blade ?? undefined,
       });
       const warnings: string[] = [];
       if (!plan.calibration) warnings.push("noCalibrationChord");
@@ -268,14 +290,7 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
           { key: "predictedTpa", value: r.predictedTpaDeg, unit: "deg" },
           {
             key: "suggestedBlade",
-            value: plan.calibration
-              ? pickSize(
-                  GENERIC_SIZES.tploBladeMm,
-                  Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) *
-                    plan.calibration.mmPerPx,
-                  "up",
-                )
-              : null,
+            value: tploBladeMm(plan, center, plateau),
             unit: "mm",
           },
         ],

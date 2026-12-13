@@ -84,6 +84,48 @@ describe("assistant TPLO", () => {
   });
 });
 
+describe("lame TPLO automatique", () => {
+  it("sans rayon saisi, prend la plus petite lame générique qui englobe le plateau", () => {
+    let plan = base();
+    // 0,25 mm/px : plateau à 40 et 60 px du centre → 15 mm → lame de 15 mm (et non 24 mm).
+    plan = setCalibration(plan, {
+      a: { x: 0, y: 0 },
+      b: { x: 100, y: 0 },
+      knownLengthMm: 25,
+      mmPerPx: 0.25,
+      method: "line",
+    });
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [
+          { x: 460, y: 300 },
+          { x: 560, y: 300 },
+        ],
+        axis: [
+          { x: 500, y: 300 },
+          { x: 500, y: 900 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 0 },
+    });
+    expect(readWizard(plan, "tplo").params.bladeRadius).toBe(0);
+    plan = placeTploCenter(plan, { x: 500, y: 300 }, ctx(plan));
+    const r = computeWizard("tplo", plan)!;
+    expect(r.rows.find((x) => x.key === "suggestedBlade")!.value).toBe(15);
+    const o = findObject(plan, readWizard(plan, "tplo").objectId!);
+    expect(isOsteotomy(o) && o.cut.kind === "arc" && o.cut.radiusPx).toBeCloseTo(60, 6);
+    // Un rayon saisi reste prioritaire.
+    plan = writeWizard(plan, "tplo", {
+      ...readWizard(plan, "tplo"),
+      params: { targetTpa: 5, bladeRadius: 24 },
+    });
+    const applied = computeWizard("tplo", plan)!.apply!(plan, ctx(plan)).plan;
+    const o2 = findObject(applied, readWizard(applied, "tplo").objectId!);
+    expect(isOsteotomy(o2) && o2.cut.kind === "arc" && o2.cut.radiusPx).toBeCloseTo(96, 6);
+    expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
+  });
+});
+
 describe("assistants génériques", () => {
   it("TTA exige une calibration", () => {
     let plan = base();

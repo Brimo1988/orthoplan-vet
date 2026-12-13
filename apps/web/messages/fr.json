@@ -454,7 +454,7 @@
     },
     "params": {
       "targetTpa": "TPA visé",
-      "bladeRadius": "Rayon de lame",
+      "bladeRadius": "Rayon de lame (0 = auto)",
       "cutLength": "Longueur de coupe",
       "cupSize": "Cupule (0 = auto)"
     },
