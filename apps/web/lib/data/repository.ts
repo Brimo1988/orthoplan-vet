@@ -16,6 +16,7 @@ import type {
   Side,
 } from "@/lib/domain/case";
 import type { Plan } from "@orthoplan/plan-schema";
+import type { Implant } from "@orthoplan/implants";
 
 export interface NewRadiograph {
   fileName: string;
@@ -71,6 +72,18 @@ export interface CaseRepository {
    * version. Lève `PlanConflictError` si cette version existe déjà (autre appareil plus rapide).
    */
   savePlan(plan: Plan): Promise<void>;
+
+  /**
+   * Catalogue PERSONNEL d'implants (importé en CSV/JSON). Le catalogue de démonstration est livré
+   * avec l'app et n'est pas stocké ici.
+   */
+  listCustomImplants(): Promise<Implant[]>;
+  /** Ajoute ou remplace (même identifiant) les implants donnés. */
+  saveCustomImplants(implants: Implant[]): Promise<void>;
+  deleteCustomImplant(id: string): Promise<void>;
+  /** Identifiants des implants favoris (démonstration ou personnels). */
+  listImplantFavorites(): Promise<string[]>;
+  setImplantFavorite(implantId: string, favorite: boolean): Promise<void>;
 }
 
 export class PlanConflictError extends Error {

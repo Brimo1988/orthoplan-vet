@@ -120,8 +120,17 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
       }
       return key === "cut.center" ? { ...o, cut: { ...cut, center: p } } : o;
     }
-    case "implant":
-      return key === "position" ? { ...o, position: p } : o;
+    case "implant": {
+      if (key === "position") return { ...o, position: p };
+      if (key === "rotate") {
+        // Le grand axe de l'implant s'oriente vers la poignée (degrés, sens horaire, 0,1°).
+        const dx = p.x - o.position.x;
+        const dy = p.y - o.position.y;
+        if (dx === 0 && dy === 0) return o;
+        return { ...o, rotationDeg: Math.round((Math.atan2(dy, dx) * 1800) / Math.PI) / 10 };
+      }
+      return o;
+    }
   }
 }
 

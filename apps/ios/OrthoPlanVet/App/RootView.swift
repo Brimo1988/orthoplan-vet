@@ -1,7 +1,8 @@
 import SwiftUI
 import OrthoPlanCore
 
-/// Phase 0 : coquille de navigation iPad (split view) avec le système de design.
+/// Coquille de navigation (split view iPad, pile sur iPhone) avec le système de design.
+/// Phase 5 : la section « Implants » ouvre la bibliothèque générique.
 /// La liste des cas, l'atelier et la synchronisation arrivent en Phase 7.
 struct RootView: View {
     @State private var selection: String? = "cases"
@@ -15,21 +16,29 @@ struct RootView: View {
             }
             .navigationTitle("OrthoPlan Vet")
         } detail: {
-            VStack(alignment: .leading, spacing: OPSpace.s4) {
-                Text("Planifiez vos chirurgies orthopédiques avec précision")
-                    .font(.largeTitle.weight(.semibold))
-                    .foregroundStyle(OPColor.text)
-                Text("Mesure de démonstration : \(OrthoPlanCore.formatMeasurement(24.04, unit: .millimeter))")
-                    .font(.body.monospacedDigit())
-                    .foregroundStyle(OPColor.textMuted)
-                DisclaimerView()
+            if selection == "implants" {
+                NavigationStack { ImplantLibraryView() }
+            } else {
+                home
             }
-            .padding(OPSpace.s6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(OPColor.bg)
-            .accessibilityIdentifier("home")
         }
         .tint(OPColor.primary)
+    }
+
+    private var home: some View {
+        VStack(alignment: .leading, spacing: OPSpace.s4) {
+            Text("Planifiez vos chirurgies orthopédiques avec précision")
+                .font(.largeTitle.weight(.semibold))
+                .foregroundStyle(OPColor.text)
+            Text("Mesure de démonstration : \(OrthoPlanCore.formatMeasurement(24.04, unit: .millimeter))")
+                .font(.body.monospacedDigit())
+                .foregroundStyle(OPColor.textMuted)
+            DisclaimerView()
+        }
+        .padding(OPSpace.s6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(OPColor.bg)
+        .accessibilityIdentifier("home")
     }
 }
 

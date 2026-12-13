@@ -1,0 +1,38 @@
+{
+  "name": "@orthoplan/implants",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bibliothèque d'implants GÉNÉRIQUES : modèle, formes à l'échelle (mm), catalogue de démonstration, import CSV/JSON validé, placement et collisions. Aucune donnée de fabricant.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog/demo-catalog.json": "./catalog/demo-catalog.json"
+  },
+  "files": [
+    "dist",
+    "catalog"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src scripts",
+    "test": "vitest run --coverage",
+    "generate": "tsx scripts/generate-catalog.ts",
+    "check:generated": "tsx scripts/generate-catalog.ts --check"
+  },
+  "dependencies": {
+    "@orthoplan/plan-schema": "workspace:*",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^4.0.0",
+    "tsx": "^4.20.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -17,6 +17,7 @@ import type {
 } from "@/lib/domain/case";
 import { toPrefixTsQuery } from "@/lib/domain/search";
 import { Plan } from "@orthoplan/plan-schema";
+import type { Implant } from "@orthoplan/implants";
 import {
   PlanConflictError,
   type CaseRepository,
@@ -29,10 +30,15 @@ import {
   caseFromRow,
   caseToRow,
   extensionFor,
+  implantFromRows,
+  implantSizesToRows,
+  implantToRow,
   radiographFromRow,
   safeFileName,
   type AttachmentRow,
   type CaseRow,
+  type ImplantRow,
+  type ImplantSizeRow,
   type RadiographRow,
 } from "./supabase-mapping";
 
@@ -378,5 +384,70 @@ export class SupabaseRepository implements CaseRepository {
     // 23505 = violation d'unicité (radiograph_id, version) : un autre appareil a enregistré avant.
     if (res.error?.code === "23505") throw new PlanConflictError();
     check(res);
+  }
+
+  // --- Implants personnels et favoris ---------------------------------------------------------
+
+  async listCustomImplants(): Promise<Implant[]> {
+    const uid = await this.userId();
+    const rows = check(
+      await this.sb
+        .from("implants")
+        .select(
+          "id,catalog_key,manufacturer,name,type,reference,characteristics,implant_sizes(label,reference,dimensions_mm,sort_order)",
+        )
+        .eq("owner_id", uid)
+        .not("catalog_key", "is", null)
+        .order("name"),
+    ) as unknown as (Omit<ImplantRow, "is_demo" | "owner_id"> & {
+      id: string;
+      implant_sizes: Omit<ImplantSizeRow, "implant_id">[];
+    })[];
+    return rows.flatMap((r) => {
+      const implant = implantFromRows(r, r.implant_sizes);
+      return implant ? [implant] : [];
+    });
+  }
+
+  async saveCustomImplants(implants: Implant[]): Promise<void> {
+    const uid = await this.userId();
+    for (const i of implants) {
+      const saved = check(
+        await this.sb
+          .from("implants")
+          .upsert(implantToRow(i, uid), { onConflict: "owner_id,catalog_key" })
+          .select("id")
+          .single(),
+      ) as { id: string };
+      // Les tailles sont remplacées en bloc : l'import fait foi.
+      check(await this.sb.from("implant_sizes").delete().eq("implant_id", saved.id));
+      check(await this.sb.from("implant_sizes").insert(implantSizesToRows(i, saved.id)));
+    }
+  }
+
+  async deleteCustomImplant(id: string): Promise<void> {
+    const uid = await this.userId();
+    check(await this.sb.from("implants").delete().eq("owner_id", uid).eq("catalog_key", id));
+    check(await this.sb.from("implant_favorites").delete().eq("implant_key", id));
+  }
+
+  async listImplantFavorites(): Promise<string[]> {
+    const rows = check(await this.sb.from("implant_favorites").select("implant_key")) as {
+      implant_key: string;
+    }[];
+    return rows.map((r) => r.implant_key);
+  }
+
+  async setImplantFavorite(implantId: string, favorite: boolean): Promise<void> {
+    const uid = await this.userId();
+    if (favorite) {
+      check(
+        await this.sb
+          .from("implant_favorites")
+          .upsert({ user_id: uid, implant_key: implantId }, { onConflict: "user_id,implant_key" }),
+      );
+    } else {
+      check(await this.sb.from("implant_favorites").delete().eq("implant_key", implantId));
+    }
   }
 }

@@ -304,11 +304,11 @@ function WizardOverlay({
 
 /* ------------------------------------------------------------------ panneau */
 
-const btn =
+export const btn =
   "inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-surface-2 disabled:opacity-40";
-const btnPrimary =
+export const btnPrimary =
   "inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-fg hover:bg-primary-hover disabled:opacity-40";
-const h3 = "text-xs font-semibold uppercase tracking-wide text-muted";
+export const h3 = "text-xs font-semibold uppercase tracking-wide text-muted";
 
 function PlanningPanel({
   ctx,
@@ -438,7 +438,7 @@ function PlanningPanel({
   );
 }
 
-function NumberField({
+export function NumberField({
   label,
   value,
   unit,

@@ -15,6 +15,7 @@ import type {
 } from "@/lib/domain/case";
 import { applyCaseQuery } from "@/lib/domain/search";
 import { Plan } from "@orthoplan/plan-schema";
+import { Implant } from "@orthoplan/implants";
 import {
   PlanConflictError,
   type CaseRepository,
@@ -57,6 +58,8 @@ interface DemoDb extends DBSchema {
     value: StoredPlan;
     indexes: { byCase: string; byRadiograph: string };
   };
+  implants: { key: string; value: Implant };
+  implantFavorites: { key: string; value: { id: string; at: string } };
 }
 
 export const DEMO_DB_NAME = "orthoplan-demo";
@@ -74,7 +77,7 @@ export class DemoRepository implements CaseRepository {
 
   /** Ouverture paresseuse : rien ne touche IndexedDB pendant le rendu serveur. */
   private get db(): Promise<IDBPDatabase<DemoDb>> {
-    this.dbPromise ??= openDB<DemoDb>(this.dbName, 2, {
+    this.dbPromise ??= openDB<DemoDb>(this.dbName, 3, {
       upgrade(db, oldVersion) {
         if (oldVersion < 1) {
           db.createObjectStore("cases", { keyPath: "id" });
@@ -87,6 +90,10 @@ export class DemoRepository implements CaseRepository {
           const plans = db.createObjectStore("plans", { keyPath: "key" });
           plans.createIndex("byCase", "caseId");
           plans.createIndex("byRadiograph", "radiographId");
+        }
+        if (oldVersion < 3) {
+          db.createObjectStore("implants", { keyPath: "id" });
+          db.createObjectStore("implantFavorites", { keyPath: "id" });
         }
       },
     });
@@ -329,6 +336,40 @@ export class DemoRepository implements CaseRepository {
     const c = await tx.objectStore("cases").get(plan.caseId);
     if (c) await tx.objectStore("cases").put({ ...c, updatedAt: now() });
     await tx.done;
+  }
+
+  // --- Implants (catalogue personnel et favoris) ---------------------------------------------
+
+  async listCustomImplants(): Promise<Implant[]> {
+    const rows = await (await this.db).getAll("implants");
+    // Revalidation : une donnée locale altérée ne doit pas casser l'atelier.
+    return rows.flatMap((r) => {
+      const parsed = Implant.safeParse(r);
+      return parsed.success ? [parsed.data] : [];
+    });
+  }
+
+  async saveCustomImplants(implants: Implant[]): Promise<void> {
+    const db = await this.db;
+    const tx = db.transaction("implants", "readwrite");
+    for (const i of implants) await tx.store.put(JSON.parse(JSON.stringify(i)) as Implant);
+    await tx.done;
+  }
+
+  async deleteCustomImplant(id: string): Promise<void> {
+    const db = await this.db;
+    await db.delete("implants", id);
+    await db.delete("implantFavorites", id);
+  }
+
+  async listImplantFavorites(): Promise<string[]> {
+    return (await (await this.db).getAllKeys("implantFavorites")).map(String);
+  }
+
+  async setImplantFavorite(implantId: string, favorite: boolean): Promise<void> {
+    const db = await this.db;
+    if (favorite) await db.put("implantFavorites", { id: implantId, at: now() });
+    else await db.delete("implantFavorites", implantId);
   }
 
   private async touch(caseId: string) {

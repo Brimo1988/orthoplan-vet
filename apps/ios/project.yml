@@ -10,7 +10,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.5.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
@@ -25,6 +25,9 @@ targets:
     platform: iOS
     sources:
       - path: OrthoPlanVet
+      # Même catalogue d'implants génériques que le web (généré par packages/implants).
+      - path: ../../packages/implants/catalog/demo-catalog.json
+        buildPhase: resources
     dependencies:
       - package: OrthoPlanCore
     info:

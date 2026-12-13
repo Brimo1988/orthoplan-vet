@@ -492,5 +492,57 @@
       "thrGeneric": "Tailles génériques uniquement : utilisez les gabarits de votre fabricant.",
       "parallel": "Axes parallèles : aucune angulation détectée."
     }
+  },
+  "implants": {
+    "tab": "Implants",
+    "needCalibration": "Calibrez d'abord la radiographie : les implants sont dessinés à l'échelle réelle.",
+    "recent": "Boîte à outils (récents)",
+    "placeAgain": "Placer à nouveau au centre de la vue",
+    "library": "Bibliothèque",
+    "search": "Rechercher (nom, système, référence)",
+    "filterType": "Filtrer par type",
+    "allTypes": "Tous les types",
+    "filterManufacturer": "Filtrer par fabricant",
+    "allManufacturers": "Tous les fabricants",
+    "favoritesOnly": "Favoris seulement",
+    "count": "{n, plural, =0 {Aucun implant} one {# implant} other {# implants}}",
+    "refine": "{n, plural, one {# autre résultat : affinez la recherche.} other {# autres résultats : affinez la recherche.}}",
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "sizes": "{n, plural, one {# taille} other {# tailles}}",
+    "size": "Taille",
+    "place": "Placer",
+    "missing": "Implant absent du catalogue (implant personnel supprimé ?) : la copie enregistrée reste dans le plan.",
+    "rotation": "Orientation (°, horaire +)",
+    "rotateLeft": "Tourner de 5° vers la gauche",
+    "rotateRight": "Tourner de 5° vers la droite",
+    "flip": "Miroir",
+    "collision": "Chevauchement probable avec un autre implant (estimation par enveloppe convexe).",
+    "handles": "Glissez l'implant pour le déplacer et la poignée ronde pour l'orienter.",
+    "disclaimer": "Formes et tailles génériques, indicatives : elles aident à estimer une taille et ne remplacent ni les gabarits du fabricant ni le jugement du chirurgien.",
+    "types": {
+      "plate": "Plaque",
+      "tplo_plate": "Plaque de nivellement (TPLO)",
+      "screw": "Vis",
+      "cage": "Cage (TTA)",
+      "pin": "Broche",
+      "wire": "Cerclage",
+      "thr_cup": "Cupule (PTH)",
+      "thr_stem": "Tige fémorale (PTH)",
+      "thr_head": "Tête fémorale (PTH)",
+      "other": "Autre"
+    },
+    "import": {
+      "title": "Catalogue personnel",
+      "help": "Importez vos propres implants (CSV ou JSON, 2 Mo max). Chaque ligne décrit une taille ; le fichier est vérifié avant tout enregistrement.",
+      "choose": "Importer un fichier",
+      "busy": "Import en cours…",
+      "template": "Télécharger le modèle CSV",
+      "failed": "Import impossible (compte en lecture seule ou connexion perdue). Réessayez.",
+      "done": "{n, plural, =0 {Aucun implant importé.} one {# implant importé.} other {# implants importés.}}",
+      "errors": "{n, plural, one {# ligne refusée :} other {# lignes refusées :}}",
+      "where": "[{where}]",
+      "delete": "Supprimer {name}"
+    }
   }
 }
