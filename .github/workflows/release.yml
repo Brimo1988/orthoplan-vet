@@ -36,6 +36,7 @@ jobs:
       - name: Build de l'app pour le simulateur
         working-directory: apps/ios
         run: |
+          set -o pipefail
           xcodebuild build \
             -project OrthoPlanVet.xcodeproj -scheme OrthoPlanVet \
             -configuration Release -sdk iphonesimulator \
@@ -44,6 +45,7 @@ jobs:
       - name: Tests d'interface (XCUITest)
         working-directory: apps/ios
         run: |
+          set -o pipefail
           xcodebuild test \
             -project OrthoPlanVet.xcodeproj -scheme OrthoPlanVet \
             -destination "id=${{ steps.sim.outputs.udid }}" \
