@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SampleCases } from "./sample-cases";
 import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
@@ -182,9 +183,17 @@ export function CaseList() {
         ) : isLoading ? (
           <p className="p-4 text-sm text-muted">{t("actions.loading")}</p>
         ) : data && data.length === 0 ? (
-          <p className="p-4 text-sm text-muted">
-            {filtered ? t("dashboard.emptyFiltered") : t("dashboard.empty")}
-          </p>
+          <>
+            <p className="p-4 text-sm text-muted">
+              {filtered ? t("dashboard.emptyFiltered") : t("dashboard.empty")}
+            </p>
+            {/* Téléphone et tablette : le panneau de droite (avec les exemples) est masqué. */}
+            {!filtered && (
+              <div className="p-4 pt-0 lg:hidden">
+                <SampleCases />
+              </div>
+            )}
+          </>
         ) : (
           <>
             <p className="px-3 pt-2 text-xs text-muted" aria-live="polite">

@@ -538,6 +538,7 @@
       "choose": "Importer un fichier",
       "busy": "Import en cours…",
       "template": "Télécharger le modèle CSV",
+      "showTemplate": "Voir le modèle (à copier)",
       "failed": "Import impossible (compte en lecture seule ou connexion perdue). Réessayez.",
       "done": "{n, plural, =0 {Aucun implant importé.} one {# implant importé.} other {# implants importés.}}",
       "errors": "{n, plural, one {# ligne refusée :} other {# lignes refusées :}}",

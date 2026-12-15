@@ -11,10 +11,12 @@ import { cn } from "@/lib/utils";
 import { CaseList } from "./case-list";
 
 export function CasesShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const atIndex = pathname === "/cases";
+  // Export statique (GitHub Pages) : les chemins finissent par « / » (trailingSlash) et l'atelier
+  // est servi sur /cases/workshop/?id=… ; on normalise avant de comparer.
+  const path = usePathname().replace(/\/+$/, "") || "/";
+  const atIndex = path === "/cases";
   // L'atelier (Phase 3) occupe tout l'écran.
-  if (/^\/cases\/[^/]+\/workshop\//.test(pathname)) return <>{children}</>;
+  if (/^\/cases\/(?:[^/]+\/)?workshop(?:\/|$)/.test(path)) return <>{children}</>;
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader />

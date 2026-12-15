@@ -8,6 +8,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { supabaseConfig } from "@/lib/config";
+import { STATIC_EXPORT } from "@/lib/routes";
 import { browserSupabase } from "@/lib/supabase/browser";
 
 export function AppHeader() {
@@ -15,7 +16,7 @@ export function AppHeader() {
   const router = useRouter();
   const signedMode = supabaseConfig() !== null;
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-2 sm:gap-3 border-b border-border bg-surface px-3 sm:px-4">
       <Link href="/cases" aria-label={t("dashboard.title")} className="shrink-0">
         <Logo size={28} />
       </Link>
@@ -39,15 +40,19 @@ export function AppHeader() {
           <ShieldCheck size={16} aria-hidden />
           <span className="sr-only md:not-sr-only">{t("privacy.nav")}</span>
         </Link>
-        <LocaleSwitcher />
-        <ThemeToggle
-          labels={{
-            light: t("design.themeLight"),
-            dark: t("design.themeDark"),
-            system: t("design.themeSystem"),
-            group: t("design.theme"),
-          }}
-        />
+        {/* Site statique : la langue suit la valeur par défaut (pas de cookie lu au rendu). */}
+        {!STATIC_EXPORT && <LocaleSwitcher />}
+        {/* Sur téléphone, le thème suit celui de l'appareil : la barre tient dans 360 px. */}
+        <div className="hidden sm:block">
+          <ThemeToggle
+            labels={{
+              light: t("design.themeLight"),
+              dark: t("design.themeDark"),
+              system: t("design.themeSystem"),
+              group: t("design.theme"),
+            }}
+          />
+        </div>
         {signedMode && (
           <Button
             variant="ghost"
