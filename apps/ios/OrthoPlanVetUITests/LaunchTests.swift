@@ -21,19 +21,26 @@ final class LaunchTests: XCTestCase {
         let sample = app.buttons["open-sample"]
         guard sample.waitForExistence(timeout: 10) else { return XCTFail("Bouton d'exemple absent") }
         sample.tap()
-        let canvas = app.otherElements["workshop-canvas"].firstMatch
-        XCTAssertTrue(canvas.waitForExistence(timeout: 10))
+        let canvas = app.descendants(matching: .any).matching(identifier: "workshop-canvas").firstMatch
+        XCTAssertTrue(canvas.waitForExistence(timeout: 10), "Atelier : zone de dessin absente")
         // Calibration : deux points à 40 % de distance horizontale.
-        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)).tap()
-        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.8)).tap()
-        app.buttons["validate-calibration"].tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.6)).tap()
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.6)).tap()
+        let validate = app.buttons["validate-calibration"]
+        XCTAssertTrue(validate.waitForExistence(timeout: 5), "Bouton de calibration absent")
+        XCTAssertTrue(validate.isEnabled, "Calibration : les deux points n'ont pas été enregistrés")
+        validate.tap()
         // TPLO : plateau, axe, centre.
-        for (x, y) in [(0.45, 0.35), (0.6, 0.4), (0.52, 0.37), (0.48, 0.9), (0.52, 0.42)] {
+        for (x, y) in [(0.45, 0.35), (0.6, 0.4), (0.52, 0.37), (0.48, 0.75), (0.52, 0.42)] {
             canvas.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
         }
-        XCTAssertTrue(app.otherElements["tplo-results"].waitForExistence(timeout: 5) || app.staticTexts["Angle du plateau tibial (TPA)"].exists)
+        let tpa = app.staticTexts["Angle du plateau tibial (TPA)"]
+        XCTAssertTrue(tpa.waitForExistence(timeout: 5), "TPLO : résultats non calculés")
         app.buttons["open-results"].tap()
-        XCTAssertTrue(app.staticTexts["TPLO"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Résultats"].waitForExistence(timeout: 10), "Écran Résultats non ouvert")
+        let tploSection = app.staticTexts["TPLO"]
+        for _ in 0..<6 where !tploSection.exists { app.swipeUp() }
+        XCTAssertTrue(tploSection.exists, "Résultats : section TPLO absente")
     }
 
     func testCreateCase() throws {

@@ -63,6 +63,7 @@ import { cn } from "@/lib/utils";
 import { SidePanel, type PanelTab } from "./side-panel";
 import { useAutosave } from "./use-autosave";
 import { WorkshopCanvas } from "./workshop-canvas";
+import { caseHref } from "@/lib/routes";
 
 const TOOLS: [Tool, ReactNode][] = [
   ["select", <MousePointer2 key="i" size={18} />],
@@ -401,7 +402,7 @@ export function WorkshopEditor({
       {/* Barre supérieure */}
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-surface px-2">
         <Link
-          href={`/cases/${radio.caseId}`}
+          href={caseHref(radio.caseId)}
           className={tbBtn}
           aria-label={t("backToCase")}
           title={t("backToCase")}

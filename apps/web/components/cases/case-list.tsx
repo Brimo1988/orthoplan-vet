@@ -11,6 +11,7 @@ import { qk, useRepository } from "@/lib/data/repository-context";
 import { useEntitlement } from "@/lib/billing/entitlement-context";
 import { SORTS, SPECIES, STATUSES, type CaseQuery } from "@/lib/domain/case";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/routes";
 
 export function CaseList() {
   const t = useTranslations();
@@ -195,7 +196,7 @@ export function CaseList() {
                 return (
                   <li key={c.id}>
                     <Link
-                      href={`/cases/${c.id}`}
+                      href={caseHref(c.id)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex gap-3 px-3 py-2.5 hover:bg-surface-2",

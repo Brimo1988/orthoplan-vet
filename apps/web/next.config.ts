@@ -30,13 +30,26 @@ const securityHeaders = [
   },
 ];
 
+// Export statique en mode démo pour GitHub Pages (D56) : pas de serveur, donc ni en-têtes,
+// ni proxy, ni routes API ; le workflow Pages retire ces fichiers avant le build.
+const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@orthoplan/core", "@orthoplan/plan-schema"],
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  ...(staticExport
+    ? {
+        output: "export",
+        basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }),
 };
 
 export default withNextIntl(config);

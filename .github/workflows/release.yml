@@ -1,0 +1,86 @@
+name: Livraison (app iOS simulateur + release)
+
+# Produit une app iOS installable sur le simulateur (sans signature Apple),
+# exécute les tests d'interface et capture des écrans réels de l'app.
+# Sur un tag v*, publie le tout dans une release GitHub.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", "apps/ios/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  ios-simulator:
+    name: App iOS (simulateur) + tests d'interface
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Génération du projet Xcode
+        working-directory: apps/ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Choix d'un simulateur iPhone
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build de l'app pour le simulateur
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project OrthoPlanVet.xcodeproj -scheme OrthoPlanVet \
+            -configuration Release -sdk iphonesimulator \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify
+      - name: Tests d'interface (XCUITest)
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project OrthoPlanVet.xcodeproj -scheme OrthoPlanVet \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath ui-tests.xcresult CODE_SIGNING_ALLOWED=NO | xcbeautify
+      - name: Installation, lancement et captures d'écran
+        working-directory: apps/ios
+        run: |
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          UDID=${{ steps.sim.outputs.udid }}
+          mkdir -p captures
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" ca.orthoplanvet.app -uitest
+          sleep 8
+          xcrun simctl io "$UDID" screenshot captures/01-accueil.png
+          xcrun simctl terminate "$UDID" ca.orthoplanvet.app || true
+          xcrun simctl launch "$UDID" ca.orthoplanvet.app -uitest -readonly
+          sleep 8
+          xcrun simctl io "$UDID" screenshot captures/02-lecture-seule.png
+          (cd "$(dirname "$APP")" && ditto -c -k --keepParent "$(basename "$APP")" "$GITHUB_WORKSPACE/OrthoPlanVet-simulateur.zip")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrthoPlanVet-simulateur
+          path: OrthoPlanVet-simulateur.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-ios
+          path: apps/ios/captures/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-tests-xcresult
+          path: apps/ios/ui-tests.xcresult
+      - name: Publication dans la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" OrthoPlanVet-simulateur.zip apps/ios/captures/*.png --clobber

@@ -33,7 +33,7 @@ final class SubscriptionModel {
         // Tests d'interface : « -readonly » simule un essai terminé.
         if args.contains("-readonly") { expireLocalTrial() }
         updates = Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 if case .verified(let t) = result { await t.finish() }
                 await self?.refresh()
             }
@@ -43,8 +43,8 @@ final class SubscriptionModel {
     /// Relit les droits App Store ; à appeler au lancement et au retour au premier plan.
     func refresh() async {
         now = Date()
-        var best: Transaction?
-        for await result in Transaction.currentEntitlements {
+        var best: StoreKit.Transaction?
+        for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let t) = result, Self.productIDs.contains(t.productID), t.revocationDate == nil else { continue }
             if (t.expirationDate ?? .distantFuture) > (best?.expirationDate ?? .distantPast) { best = t }
         }

@@ -57,6 +57,7 @@ jobs:
       - name: Build iOS (simulateur, sans signature)
         working-directory: apps/ios
         run: |
+          set -o pipefail
           xcodebuild build-for-testing \
             -project OrthoPlanVet.xcodeproj \
             -scheme OrthoPlanVet \

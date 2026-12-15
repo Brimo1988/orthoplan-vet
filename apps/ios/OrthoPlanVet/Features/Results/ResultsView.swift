@@ -62,6 +62,7 @@ struct ResultsView: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("results")
         .task {
             let image = library.image(for: item)
