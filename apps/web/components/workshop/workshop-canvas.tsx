@@ -88,6 +88,15 @@ export function WorkshopCanvas(p: CanvasProps) {
     if (!stage) return;
     const evt = e.evt;
     const pos = local(evt, stage);
+    // Un pointeur « principal » est le premier contact : rien d'autre n'est appuyé. Les doigts
+    // d'un toucher précédent dont le « pointerup » s'est perdu (iOS, PWA) sont oubliés, sinon le
+    // toucher suivant passerait pour un pincement à deux doigts et ne poserait aucun point.
+    if (evt.isPrimary) {
+      const lost = gesture.current;
+      if (lost?.kind === "move" || lost?.kind === "handle") p.dispatch({ type: "commit" });
+      pointers.current.clear();
+      gesture.current = null;
+    }
     stage.container().setPointerCapture?.(evt.pointerId);
     pointers.current.set(evt.pointerId, { pos, type: evt.pointerType });
     if (evt.pointerType === "pen") penSeen.current = true;

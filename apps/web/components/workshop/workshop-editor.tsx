@@ -84,7 +84,7 @@ const SHORTCUT_OF = Object.fromEntries(
 const floating =
   "rounded-lg border border-border bg-surface/95 shadow-[var(--op-shadow-toolbar)] backdrop-blur";
 const tbBtn =
-  "inline-flex h-10 w-10 items-center justify-center rounded-md text-fg hover:bg-surface-2 disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-primary-fg";
+  "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-fg hover:bg-surface-2 disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-primary-fg";
 
 /** Extension de l'atelier (phase 4 : ostéotomie, assistants). */
 export interface WorkshopExtension {
@@ -507,7 +507,9 @@ export function WorkshopEditor({
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      {/* Téléphone : panneau sous l'image (jamais par-dessus, pour que le cadrage et les touchers
+          visent la partie visible). Tablette et ordinateur : panneau à droite. */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div
           ref={host}
           className="relative min-w-0 flex-1 overflow-hidden"
@@ -541,7 +543,7 @@ export function WorkshopEditor({
             aria-label={t("title")}
             className={cn(
               floating,
-              "absolute left-2 top-2 flex max-h-[calc(100%-1rem)] flex-col gap-0.5 overflow-y-auto p-1",
+              "absolute left-2 right-2 top-2 flex gap-0.5 overflow-x-auto p-1 md:right-auto md:max-h-[calc(100%-1rem)] md:flex-col md:overflow-x-visible md:overflow-y-auto",
             )}
           >
             {TOOLS.map(([k, icon]) => (
@@ -590,7 +592,7 @@ export function WorkshopEditor({
               role="alert"
               className={cn(
                 floating,
-                "absolute left-1/2 top-3 -translate-x-1/2 px-3 py-1.5 text-sm text-warning",
+                "absolute left-1/2 top-16 -translate-x-1/2 px-3 py-1.5 text-sm text-warning md:top-3",
               )}
             >
               {notice}
@@ -647,7 +649,7 @@ export function WorkshopEditor({
         </div>
 
         {panelOpen && ctx && (
-          <div className="absolute inset-x-0 bottom-0 z-10 h-[45%] md:static md:h-auto md:w-80 md:shrink-0">
+          <div className="h-[42%] shrink-0 md:h-auto md:w-80">
             <SidePanel
               plan={plan}
               dispatch={dispatch}

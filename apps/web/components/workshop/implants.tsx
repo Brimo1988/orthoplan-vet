@@ -674,15 +674,45 @@ function IconBtn({
   );
 }
 
+const TEMPLATE_NAME = "modele-implants.csv";
+
+/**
+ * Télécharge le modèle CSV. Sur iPhone et iPad (Safari, application sur l'écran d'accueil), un
+ * lien « data: » avec l'attribut download ne fait rien : on passe par la feuille de partage
+ * (« Enregistrer dans Fichiers ») quand elle accepte les fichiers, sinon par un lien « blob: ».
+ */
+async function downloadTemplate() {
+  // BOM UTF-8 : Excel et Numbers lisent alors correctement les accents.
+  const blob = new Blob(["\uFEFF", CSV_TEMPLATE], { type: "text/csv;charset=utf-8" });
+  const touch = window.matchMedia?.("(pointer: coarse)").matches;
+  if (touch && typeof File !== "undefined" && navigator.canShare) {
+    const file = new File([blob], TEMPLATE_NAME, { type: "text/csv" });
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        // Partage annulé par l'utilisateur : rien d'autre à faire.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = TEMPLATE_NAME;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
 function ImportSection({ catalog }: { catalog: ImplantCatalog }) {
   const t = useTranslations("implants");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<(ImportResult & { saved: number }) | null>(null);
   const [failed, setFailed] = useState(false);
-  const templateHref = useMemo(
-    () => `data:text/csv;charset=utf-8,${encodeURIComponent(CSV_TEMPLATE)}`,
-    [],
-  );
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
@@ -714,14 +744,21 @@ function ImportSection({ catalog }: { catalog: ImplantCatalog }) {
             data-testid="implant-import"
           />
         </label>
-        <a
+        <button
+          type="button"
           className="text-xs text-primary underline"
-          href={templateHref}
-          download="modele-implants.csv"
+          onClick={() => void downloadTemplate()}
+          data-testid="implant-template"
         >
           {t("import.template")}
-        </a>
+        </button>
       </div>
+      <details className="text-xs">
+        <summary className="cursor-pointer text-muted">{t("import.showTemplate")}</summary>
+        <pre className="mt-1 max-h-40 overflow-auto rounded-md bg-surface-2 p-2 text-[11px] select-all">
+          {CSV_TEMPLATE}
+        </pre>
+      </details>
       {failed && (
         <p className="text-xs text-danger" role="alert">
           {t("import.failed")}

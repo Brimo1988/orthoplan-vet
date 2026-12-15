@@ -2,7 +2,7 @@
  * Adresses des pages d'un cas. L'export statique (GitHub Pages, D56) ne peut pas
  * servir de segments dynamiques : il utilise des pages à paramètres de requête.
  */
-const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+export const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
 /** Préfixe de déploiement (ex. « /orthoplan-vet » sur GitHub Pages) pour les fichiers de public/. */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";

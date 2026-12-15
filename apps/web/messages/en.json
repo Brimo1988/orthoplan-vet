@@ -538,6 +538,7 @@
       "choose": "Import a file",
       "busy": "Importing…",
       "template": "Download the CSV template",
+      "showTemplate": "Show the template (to copy)",
       "failed": "Import failed (read-only account or lost connection). Please try again.",
       "done": "{n, plural, =0 {No implants imported.} one {# implant imported.} other {# implants imported.}}",
       "errors": "{n, plural, one {# row rejected:} other {# rows rejected:}}",
