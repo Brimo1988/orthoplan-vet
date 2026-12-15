@@ -113,6 +113,7 @@ struct WorkshopCanvas: View {
                 .padding(OPSpace.s3)
                 .accessibilityLabel("Recentrer l'image")
             }
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("workshop-canvas")
         }
     }

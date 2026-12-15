@@ -325,6 +325,7 @@ struct WorkshopView: View {
                 }
                 .padding(OPSpace.s3)
                 .background(OPColor.surface, in: RoundedRectangle(cornerRadius: OPRadius.md))
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("tplo-results")
             }
         }
