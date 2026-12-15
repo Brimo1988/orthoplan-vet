@@ -1,0 +1,8 @@
+# Aperçu du site web en mode démo (sans Supabase ni Stripe) sur Netlify.
+[build]
+  base = "apps/web"
+  command = "cd ../.. && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@orthoplan/web"
+  publish = ".next"
+
+[build.environment]
+  NEXT_TELEMETRY_DISABLED = "1"
