@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { CaseForm } from "@/components/cases/case-form";
 import { Card } from "@/components/ui/field";
 import { qk, useRepository } from "@/lib/data/repository-context";
+import { caseHref } from "@/lib/routes";
 
 export default function NewCasePage() {
   const t = useTranslations();
@@ -28,7 +29,7 @@ export default function NewCasePage() {
           onSubmit={async (f) => {
             const c = await repo.createCase(f);
             await qc.invalidateQueries({ queryKey: qk.allCases });
-            router.push(`/cases/${c.id}`);
+            router.push(caseHref(c.id));
           }}
         />
       </Card>

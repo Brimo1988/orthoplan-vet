@@ -15,6 +15,7 @@ import { DEFAULT_LAYER_NAMES, createPlan } from "@/lib/workshop/plan-ops";
 import { useImplantExtension } from "./implants";
 import { usePlanningExtension } from "./planning";
 import { WorkshopEditor, combineExtensions } from "./workshop-editor";
+import { caseHref } from "@/lib/routes";
 
 export { APP_VERSION };
 
@@ -65,7 +66,7 @@ export default function Workshop({ caseId, radioId }: { caseId: string; radioId:
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-canvas p-6 text-center">
         <p role="alert">{message}</p>
-        <Link href={`/cases/${caseId}`} className="text-primary underline">
+        <Link href={caseHref(caseId)} className="text-primary underline">
           {t("backToCase")}
         </Link>
       </div>

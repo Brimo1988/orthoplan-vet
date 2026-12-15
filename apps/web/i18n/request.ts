@@ -4,6 +4,14 @@ import { getRequestConfig } from "next-intl/server";
 import { LOCALE_COOKIE, defaultLocale, getMessages, isLocale } from "@/lib/i18n";
 
 export default getRequestConfig(async () => {
+  // Export statique (GitHub Pages, D56) : pas de requête, donc langue par défaut.
+  if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "1") {
+    return {
+      locale: defaultLocale,
+      messages: getMessages(defaultLocale),
+      timeZone: "America/Toronto",
+    };
+  }
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   let locale = isLocale(fromCookie) ? fromCookie : null;
   if (!locale) {

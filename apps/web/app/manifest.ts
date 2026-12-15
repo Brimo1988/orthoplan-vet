@@ -1,4 +1,8 @@
 import type { MetadataRoute } from "next";
+import { assetPath } from "@/lib/routes";
+
+// Statique : requis par l'export GitHub Pages, sans effet sur le serveur.
+export const dynamic = "force-static";
 
 // Manifeste PWA (installable). Le service worker hors ligne arrive avec l'atelier (Phase 3).
 export default function manifest(): MetadataRoute.Manifest {
@@ -7,10 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "OrthoPlan",
     description: "Planification préopératoire orthopédique pour chiens et chats",
     lang: "fr-CA",
-    start_url: "/",
+    start_url: assetPath("/"),
     display: "standalone",
     background_color: "#0A0C0F",
     theme_color: "#1B6670",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    icons: [{ src: assetPath("/icon.svg"), sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
 }

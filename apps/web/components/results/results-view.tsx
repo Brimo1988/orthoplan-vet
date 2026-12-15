@@ -24,6 +24,7 @@ import {
 } from "@/lib/results/export";
 import { buildReport, type ReportRow, type Translate } from "@/lib/results/report";
 import { cn } from "@/lib/utils";
+import { workshopHref } from "@/lib/routes";
 
 export function useExportContext(lookup: (id: string) => Implant | undefined): ExportContext {
   const t = useTranslations();
@@ -154,7 +155,7 @@ export function ResultsView({
               <div className="flex flex-wrap gap-2">
                 {workshopLinks && (
                   <Link
-                    href={`/cases/${item.caseId}/workshop/${item.id}`}
+                    href={workshopHref(item.caseId, item.id)}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-surface-2"
                   >
                     <PenTool size={15} aria-hidden /> {t("results.openWorkshop")}

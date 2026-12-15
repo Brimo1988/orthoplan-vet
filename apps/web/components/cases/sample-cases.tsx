@@ -9,6 +9,7 @@ import { qk, useRepository } from "@/lib/data/repository-context";
 import { CaseInput } from "@/lib/domain/case";
 import { prepareRadiograph } from "@/lib/imaging/prepare";
 import { SAMPLE_CASES, creditLine, type SampleCase } from "@/lib/samples";
+import { assetPath, caseHref } from "@/lib/routes";
 
 /** Crée un cas d'exemple à partir d'une vraie radiographie sous licence libre. */
 export function SampleCases() {
@@ -23,7 +24,7 @@ export function SampleCases() {
     setBusy(s.id);
     setError(false);
     try {
-      const res = await fetch(s.file);
+      const res = await fetch(assetPath(s.file));
       if (!res.ok) throw new Error(String(res.status));
       const blob = await res.blob();
       const file = new File([blob], s.fileName, { type: blob.type || "image/png" });
@@ -36,7 +37,7 @@ export function SampleCases() {
       const r = await prepareRadiograph(file);
       await repo.addRadiograph(c.id, { ...r, view: s.view, laterality: s.laterality });
       await qc.invalidateQueries({ queryKey: qk.allCases });
-      router.push(`/cases/${c.id}`);
+      router.push(caseHref(c.id));
     } catch {
       setError(true);
     } finally {

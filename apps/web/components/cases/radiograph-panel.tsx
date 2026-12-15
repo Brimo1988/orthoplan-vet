@@ -10,6 +10,7 @@ import { qk, useRepository } from "@/lib/data/repository-context";
 import { SIDES, VIEWS, type RadiographRecord } from "@/lib/domain/case";
 import { ImportError, prepareRadiograph } from "@/lib/imaging/prepare";
 import { cn } from "@/lib/utils";
+import { workshopHref } from "@/lib/routes";
 
 export function RadiographPanel({ caseId }: { caseId: string }) {
   const t = useTranslations();
@@ -180,7 +181,7 @@ function RadiographCard({ r, onChange }: { r: RadiographRecord; onChange: () => 
         />
         <div className="flex gap-2">
           <Link
-            href={`/cases/${r.caseId}/workshop/${r.id}`}
+            href={workshopHref(r.caseId, r.id)}
             className={buttonVariants({ size: "sm", className: "flex-1" })}
           >
             <PenTool size={15} aria-hidden />
