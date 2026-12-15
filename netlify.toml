@@ -6,3 +6,7 @@
 
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"
+
+# Runtime Next.js (fonctions serveur, proxy, routes dynamiques).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
