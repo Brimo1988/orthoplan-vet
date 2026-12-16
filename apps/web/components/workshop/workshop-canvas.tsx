@@ -12,7 +12,7 @@ import { circleFrom3Points, distancePx } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type Konva from "konva";
 import type { Context } from "konva/lib/Context";
-import { useCallback, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Circle, Group, Layer, Line, Shape, Stage } from "react-konva";
 import { setHandle, translateObject } from "@/lib/workshop/geometry-handles";
 import { findObject, isEditable, isShown, objectsInDrawOrder } from "@/lib/workshop/plan-ops";
@@ -59,7 +59,12 @@ type Gesture =
   | { kind: "pan"; last: Point }
   | { kind: "pinch"; dist: number; mid: Point; start: Viewport }
   | { kind: "move"; id: string; from: Point }
-  | { kind: "handle"; id: string; key: string };
+  | { kind: "handle"; id: string; key: string }
+  /** Tracé : doigt ou souris appuyé après la pose d'un point ; relâché plus loin = point suivant. */
+  | { kind: "draw"; start: Point; touch: boolean };
+
+/** Glissement minimal (pixels écran) pour qu'un relâchement pose le point suivant. */
+const DRAG_TO_DRAW_PX = 10;
 
 export { filterCss };
 
@@ -69,6 +74,8 @@ export function WorkshopCanvas(p: CanvasProps) {
   const pointers = useRef(new Map<number, { pos: Point; type: string }>());
   const gesture = useRef<Gesture | null>(null);
   const penSeen = useRef(false);
+  /** Loupe affichée pendant un tracé au doigt. */
+  const [loupe, setLoupe] = useState(false);
 
   const m = useMemo(() => imageToScreenMatrix(viewport, display), [viewport, display]);
   const s = useCallback((q: Point) => applyToPoint(m, q), [m]);
@@ -109,6 +116,7 @@ export function WorkshopCanvas(p: CanvasProps) {
       // Deux doigts : pincement + déplacement. Un geste d'édition en cours est validé.
       if (gesture.current?.kind === "move" || gesture.current?.kind === "handle")
         p.dispatch({ type: "commit" });
+      setLoupe(false);
       const [a, b] = [...pointers.current.values()].map((x) => x.pos) as [Point, Point];
       gesture.current = {
         kind: "pinch",
@@ -143,6 +151,11 @@ export function WorkshopCanvas(p: CanvasProps) {
       const last = p.draft[p.draft.length - 1];
       if (last && distancePx(s(last), pos) < 3) return; // double-clic : pas de point en double
       p.onDraftPoint(img);
+      // On peut aussi tracer d'un seul geste : appuyer sur le premier point, tirer la ligne,
+      // relâcher sur le second (comme sur papier). Le toucher-toucher reste possible.
+      gesture.current = { kind: "draw", start: pos, touch: evt.pointerType !== "mouse" };
+      setLoupe(evt.pointerType === "touch");
+      p.onHover(img);
       return;
     }
 
@@ -176,6 +189,10 @@ export function WorkshopCanvas(p: CanvasProps) {
       return;
     }
     switch (g.kind) {
+      case "draw": {
+        p.onHover(toImage(pos));
+        return;
+      }
       case "pinch": {
         const pts = [...pointers.current.values()].map((x) => x.pos);
         if (pts.length < 2) return;
@@ -225,6 +242,22 @@ export function WorkshopCanvas(p: CanvasProps) {
     pointers.current.delete(e.evt.pointerId);
     const g = gesture.current;
     if (g?.kind === "move" || g?.kind === "handle") p.dispatch({ type: "commit" });
+    if (g?.kind === "draw") {
+      const stage = e.target.getStage();
+      const pos = stage ? local(e.evt, stage) : g.start;
+      const needed = pointsNeeded(tool);
+      // `p.draft` contient déjà le point posé à l'appui (rendu entre-temps).
+      const room = needed === null || p.draft.length < needed;
+      if (
+        e.evt.type !== "pointercancel" &&
+        p.draft.length > 0 &&
+        room &&
+        distancePx(pos, g.start) >= DRAG_TO_DRAW_PX
+      )
+        p.onDraftPoint(toImage(pos));
+      if (g.touch) p.onHover(null);
+      setLoupe(false);
+    }
     if (pointers.current.size === 0) gesture.current = null;
     else if (g?.kind === "pinch") {
       const rest = [...pointers.current.values()][0];
@@ -312,8 +345,96 @@ export function WorkshopCanvas(p: CanvasProps) {
           <Handles o={selected} s={s} />
         )}
         <DraftPreview tool={tool} draft={p.draft} hover={p.hover} s={s} zoom={viewport.zoom} />
+        {loupe && p.hover && (
+          <Loupe
+            image={p.image}
+            display={display}
+            m={m}
+            at={s(p.hover)}
+            from={p.draft.length ? s(p.draft[p.draft.length - 1]!) : null}
+            size={size}
+          />
+        )}
       </Layer>
     </Stage>
+  );
+}
+
+const LOUPE_R = 56;
+const LOUPE_ZOOM = 2.5;
+
+/**
+ * Loupe au doigt : pendant un tracé tactile, le doigt cache le point visé. Un médaillon grossi
+ * au-dessus du doigt montre l'image sous le point, avec un réticule et le trait en cours.
+ */
+function Loupe({
+  image,
+  display,
+  m,
+  at,
+  from,
+  size,
+}: {
+  image: HTMLImageElement;
+  display: Plan["image"];
+  m: ReturnType<typeof imageToScreenMatrix>;
+  at: Point;
+  from: Point | null;
+  size: { width: number; height: number };
+}) {
+  const gap = LOUPE_R + 48;
+  const L = {
+    x: Math.min(Math.max(at.x, LOUPE_R + 4), size.width - LOUPE_R - 4),
+    y: at.y - gap > LOUPE_R + 4 ? at.y - gap : at.y + gap,
+  };
+  const z = (q: Point): Point => ({
+    x: L.x + LOUPE_ZOOM * (q.x - at.x),
+    y: L.y + LOUPE_ZOOM * (q.y - at.y),
+  });
+  return (
+    <Shape
+      listening={false}
+      sceneFunc={(ctx: Context) => {
+        const c = ctx._context;
+        c.save();
+        c.beginPath();
+        c.arc(L.x, L.y, LOUPE_R, 0, Math.PI * 2);
+        c.clip();
+        c.fillStyle = "#0A0C0F";
+        c.fill();
+        c.save();
+        c.translate(L.x, L.y);
+        c.scale(LOUPE_ZOOM, LOUPE_ZOOM);
+        c.translate(-at.x, -at.y);
+        c.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+        c.filter = filterCss(display);
+        c.drawImage(image, 0, 0, display.widthPx, display.heightPx);
+        c.restore();
+        if (from) {
+          const f = z(from);
+          c.beginPath();
+          c.moveTo(f.x, f.y);
+          c.lineTo(L.x, L.y);
+          c.strokeStyle = "#2EC4D6";
+          c.lineWidth = 2;
+          c.stroke();
+        }
+        c.beginPath();
+        c.moveTo(L.x - 12, L.y);
+        c.lineTo(L.x + 12, L.y);
+        c.moveTo(L.x, L.y - 12);
+        c.lineTo(L.x, L.y + 12);
+        c.strokeStyle = "#FFFFFF";
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.restore();
+        c.beginPath();
+        c.arc(L.x, L.y, LOUPE_R, 0, Math.PI * 2);
+        c.strokeStyle = "#2EC4D6";
+        c.lineWidth = 2;
+        c.stroke();
+      }}
+    />
   );
 }
 

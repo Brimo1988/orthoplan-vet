@@ -27,15 +27,29 @@ import {
 } from "@orthoplan/implants";
 import type { Plan, Point } from "@orthoplan/plan-schema";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FlipHorizontal2, Plus, RotateCcw, RotateCw, Star, Trash2, Upload } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FlipHorizontal2,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Star,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Circle, Group, Label, Line, Shape, Tag, Text } from "react-konva";
 import { useRepository } from "@/lib/data/repository-context";
 import { addObject, findObject, replaceObject } from "@/lib/workshop/plan-ops";
 import {
+  DEFAULT_FINISH_COLOR,
+  IMPLANT_FINISHES,
   RECENT_KEY,
+  finishOf,
   isImplant,
+  metalStops,
   parseRecent,
   placeImplants,
   pushRecent,
@@ -230,6 +244,8 @@ function drawMetalImplant(
     axis: Point;
     colliding: boolean;
     accent: string | null;
+    /** Teinte du métal (couleur de l'objet). */
+    finish: string;
   },
 ) {
   if (m.outline.length < 3) return;
@@ -251,12 +267,7 @@ function drawMetalImplant(
     for (const h of m.holes) holePath(ctx, h);
   };
   const grad = ctx.createLinearGradient(cx + n.x * lo, cy + n.y * lo, cx + n.x * hi, cy + n.y * hi);
-  grad.addColorStop(0, "#3b4148");
-  grad.addColorStop(0.16, "#8a929b");
-  grad.addColorStop(0.4, "#eef1f4");
-  grad.addColorStop(0.58, "#c6ccd3");
-  grad.addColorStop(0.84, "#78808a");
-  grad.addColorStop(1, "#353b42");
+  for (const [at, c] of metalStops(m.finish)) grad.addColorStop(at, c);
 
   ctx.save();
   ctx.globalAlpha = 0.94;
@@ -385,7 +396,8 @@ function ImplantOverlay({
                     y: Math.sin((o.rotationDeg * Math.PI) / 180),
                   }),
                   colliding,
-                  accent: selected ? color : null,
+                  accent: selected ? "#2EC4D6" : null,
+                  finish: o.style.color,
                 })
               }
             />
@@ -494,6 +506,7 @@ function ImplantsPanel({ ctx, catalog }: { ctx: ExtensionContext; catalog: Impla
       layerId: implantLayerOf(plan, ctx.activeLayerId),
       now: new Date().toISOString(),
       position: center,
+      color: DEFAULT_FINISH_COLOR,
     });
     dispatch({ type: "apply", fn: (p) => addObject(p, o) });
     ctx.onSelect(o.id);
@@ -737,9 +750,47 @@ function SelectedImplant({
             ))}
           </select>
         </label>
+      ) : null}
+      {implant ? (
+        <SizeStepper
+          implant={implant}
+          sizeId={o.sizeId}
+          onPick={(size) => update((cur) => withSize(cur, implant, size))}
+        />
       ) : (
         <p className="text-xs text-muted">{t("missing")}</p>
       )}
+      <div className="space-y-1">
+        <span>{t("finish.label")}</span>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("finish.label")}>
+          {IMPLANT_FINISHES.map((f) => {
+            const on = finishOf(o.style.color).key === f.key;
+            const stops = metalStops(f.color);
+            return (
+              <button
+                key={f.key}
+                role="radio"
+                aria-checked={on}
+                title={t(`finish.${f.key}`)}
+                aria-label={t(`finish.${f.key}`)}
+                onClick={() =>
+                  update((cur) => ({ ...cur, style: { ...cur.style, color: f.color } }))
+                }
+                className={cn(
+                  "h-8 w-8 rounded-full border-2",
+                  on ? "border-primary" : "border-border",
+                )}
+                style={{
+                  background: `linear-gradient(135deg, ${stops
+                    .map(([at, c]) => `${c} ${Math.round(at * 100)}%`)
+                    .join(", ")})`,
+                }}
+                data-testid={`implant-finish-${f.key}`}
+              />
+            );
+          })}
+        </div>
+      </div>
       <NumberField
         key={`r${o.rotationDeg}`}
         label={t("rotation")}
@@ -780,6 +831,35 @@ function SelectedImplant({
       )}
       <p className="text-xs text-muted">{t("handles")}</p>
     </section>
+  );
+}
+
+/** Taille précédente / suivante en un toucher (la liste reste disponible au-dessus). */
+function SizeStepper({
+  implant,
+  sizeId,
+  onPick,
+}: {
+  implant: Implant;
+  sizeId: string;
+  onPick: (size: Implant["sizes"][number]) => void;
+}) {
+  const t = useTranslations("implants");
+  const i = implant.sizes.findIndex((s) => s.id === sizeId);
+  const prev = i > 0 ? implant.sizes[i - 1] : undefined;
+  const next = i >= 0 ? implant.sizes[i + 1] : undefined;
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <IconBtn label={t("sizeSmaller")} onClick={() => prev && onPick(prev)}>
+        <ChevronLeft size={14} /> {t("sizeSmaller")}
+      </IconBtn>
+      <span className="tabular text-xs text-muted">
+        {i + 1} / {implant.sizes.length}
+      </span>
+      <IconBtn label={t("sizeLarger")} onClick={() => next && onPick(next)}>
+        {t("sizeLarger")} <ChevronRight size={14} />
+      </IconBtn>
+    </div>
   );
 }
 

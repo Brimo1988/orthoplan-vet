@@ -232,7 +232,7 @@
       "select": "Click an object to select it; drag its handles to edit it.",
       "pan": "Drag to move the view.",
       "calibrate": "Draw a segment across the object of known size (ball, ruler).",
-      "distance": "Click both ends.",
+      "distance": "Drag from one end to the other (or tap both).",
       "angle3": "Click a point, the vertex, then the second point.",
       "angle2Lines": "Draw the first line (2 clicks), then the second (2 clicks).",
       "circle": "Click three points on the outline.",
@@ -498,7 +498,8 @@
       "smaller": "Smaller blade",
       "larger": "Larger blade",
       "hint": "Or drag the orange handle on the cut arc.",
-      "needsCalibration": "Calibrate the image to set the blade in mm."
+      "needsCalibration": "Calibrate the image to set the blade in mm.",
+      "presets": "Common blades (mm)"
     }
   },
   "implants": {
@@ -526,7 +527,7 @@
     "rotateRight": "Rotate 5° to the right",
     "flip": "Mirror",
     "collision": "Probable overlap with another implant (convex-hull estimate).",
-    "handles": "Drag the implant to move it and the round handle to orient it.",
+    "handles": "Drag the implant to move it and the round handle to orient it. Change size with “Smaller” / “Larger”.",
     "disclaimer": "Generic, indicative shapes and sizes: they help estimate a size and replace neither the manufacturer's templates nor the surgeon's judgement.",
     "types": {
       "plate": "Plate",
@@ -552,6 +553,17 @@
       "errors": "{n, plural, one {# row rejected:} other {# rows rejected:}}",
       "where": "[{where}]",
       "delete": "Delete {name}"
+    },
+    "sizeSmaller": "Smaller",
+    "sizeLarger": "Larger",
+    "finish": {
+      "label": "Metal colour",
+      "steel": "Stainless steel",
+      "titanium": "Titanium",
+      "gold": "Gold anodised titanium",
+      "blue": "Blue anodised titanium",
+      "green": "Green anodised titanium",
+      "violet": "Violet anodised titanium"
     }
   },
   "results": {
