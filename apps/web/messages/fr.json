@@ -500,6 +500,29 @@
       "hint": "Ou glissez la poignée orange sur l'arc de coupe.",
       "needsCalibration": "Calibrez l'image pour régler la lame en mm.",
       "presets": "Lames courantes (mm)"
+    },
+    "saw": {
+      "title": "Lame et coupe",
+      "name": "Lame",
+      "place": "Placer la lame",
+      "hint": "Touchez le centre de la lame : le sommet du plateau tibial (éminence intercondylienne).",
+      "help": "Placez la lame, réglez sa taille et son orientation, puis lancez la coupe pour faire tourner le plateau.",
+      "size": "Taille de lame",
+      "opening": "Ouverture",
+      "bladeHelp": "Glissez le cercle cyan pour déplacer la lame, l'anneau cyan pour l'orienter (l'arc rouge passe de l'autre côté), le point rouge pour changer sa taille.",
+      "start": "Commencer la coupe",
+      "cutHelp": "Tournez le plateau en glissant l'anneau cyan, ou avec le curseur. La zone libérée apparaît en noir.",
+      "cancel": "Annuler la coupe",
+      "done": "Terminé",
+      "rotateLess": "Tourner de −0,5°",
+      "rotateMore": "Tourner de +0,5°",
+      "arcShort": "arc",
+      "results": {
+        "size": "Lame",
+        "rotation": "Rotation",
+        "arc": "Déplacement sur la lame",
+        "chord": "Corde"
+      }
     }
   },
   "implants": {

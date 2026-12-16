@@ -35,7 +35,7 @@ import {
 } from "react";
 import { useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
-import { translateObject } from "@/lib/workshop/geometry-handles";
+import { translateObject, type Handle } from "@/lib/workshop/geometry-handles";
 import { canRedo, canUndo } from "@/lib/workshop/history";
 import { formatMeasure, measuresOf } from "@/lib/workshop/measurements";
 import {
@@ -92,6 +92,17 @@ export interface WorkshopExtension {
   panelTabs?: (ctx: ExtensionContext) => [string, string, ReactNode][];
   imageOverlays?: (ctx: ExtensionContext) => ReactNode;
   screenOverlays?: (ctx: ExtensionContext) => ReactNode;
+  /** Poignées propres à certains objets (null : poignées par défaut). */
+  handlesFor?: (o: PlanObject) => Handle[] | null;
+  /** Boutons d'action ajoutés à la barre d'outils. */
+  actions?: (ctx: ExtensionContext) => ToolbarAction[];
+}
+export interface ToolbarAction {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  pressed: boolean;
+  run: () => void;
 }
 /** Assemble plusieurs extensions (outils, onglets et calques dans l'ordre donné). */
 export function combineExtensions(...exts: WorkshopExtension[]): WorkshopExtension {
@@ -102,6 +113,14 @@ export function combineExtensions(...exts: WorkshopExtension[]): WorkshopExtensi
       exts.map((e, i) => <Fragment key={i}>{e.imageOverlays?.(ctx)}</Fragment>),
     screenOverlays: (ctx) =>
       exts.map((e, i) => <Fragment key={i}>{e.screenOverlays?.(ctx)}</Fragment>),
+    handlesFor: (o) => {
+      for (const e of exts) {
+        const h = e.handlesFor?.(o);
+        if (h) return h;
+      }
+      return null;
+    },
+    actions: (ctx) => exts.flatMap((e) => e.actions?.(ctx) ?? []),
   };
 }
 export interface ExtensionContext {
@@ -535,6 +554,7 @@ export function WorkshopEditor({
               labelFor={labelFor}
               imageOverlays={ctx && extension?.imageOverlays?.(ctx)}
               screenOverlays={ctx && extension?.screenOverlays?.(ctx)}
+              handlesFor={extension?.handlesFor}
             />
           )}
 
@@ -570,6 +590,20 @@ export function WorkshopEditor({
                 {icon}
               </button>
             ))}
+            {ctx &&
+              extension?.actions?.(ctx).map((a) => (
+                <button
+                  key={a.key}
+                  className={tbBtn}
+                  aria-pressed={a.pressed}
+                  aria-label={a.label}
+                  title={a.label}
+                  onClick={a.run}
+                  data-testid={`action-${a.key}`}
+                >
+                  {a.icon}
+                </button>
+              ))}
           </nav>
 
           {/* Aide contextuelle de l'outil */}

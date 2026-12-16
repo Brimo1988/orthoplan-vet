@@ -21,7 +21,7 @@ import {
 } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import { addObject, findObject, replaceObject } from "./plan-ops";
-import { arcCutToward, buildOsteotomy, isOsteotomy, type Osteotomy } from "./osteotomy";
+import { buildOsteotomy, isOsteotomy, tploBladeCut, type Osteotomy } from "./osteotomy";
 
 export const WIZARD_KINDS = [
   "tplo",
@@ -280,13 +280,11 @@ export function syncBladeFromCut(plan: Plan, objectId: string): Plan {
 export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): Plan {
   const input = readWizard(plan, "tplo");
   const plateau = input.points.plateau ? two(input.points.plateau) : null;
-  const toward = plateau
-    ? { x: (plateau[0].x + plateau[1].x) / 2, y: (plateau[0].y + plateau[1].y) / 2 }
-    : { x: center.x, y: center.y - 1 };
+  const axis = input.points.axis ? two(input.points.axis) : null;
   const r = plateau
     ? arcRadiusPx(plan, center, plateau, input.params.bladeRadius)
     : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
-  const cut = arcCutToward(center, r, toward);
+  const cut = tploBladeCut(center, r, plateau, axis);
   const existing = input.objectId ? findObject(plan, input.objectId) : undefined;
   const transform = isOsteotomy(existing)
     ? { ...existing.transform, pivot: center }
@@ -340,10 +338,11 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
         ],
         warnings,
         apply(p, ctx) {
-          const cut = arcCutToward(
+          const cut = tploBladeCut(
             center,
             arcRadiusPx(p, center, plateau, input.params.bladeRadius),
-            { x: (plateau[0].x + plateau[1].x) / 2, y: (plateau[0].y + plateau[1].y) / 2 },
+            plateau,
+            two(input.points.axis),
           );
           return upsertOsteotomy(p, kind, ctx, cut, r.transform, kind.toUpperCase());
         },

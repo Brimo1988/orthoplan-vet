@@ -4,6 +4,7 @@
  */
 import {
   applyToPoint,
+  arcSweepDeg,
   bearingDeg,
   circleFrom3Points,
   fragmentMatrix,
@@ -60,18 +61,27 @@ export function rotateArmPx(o: Osteotomy): number {
   return Math.max(size / 4, 10);
 }
 
-/** Position de la poignée de rotation : au-dessus du pivot quand la rotation est nulle. */
+/**
+ * Direction (degrés) de la poignée de rotation quand la rotation est nulle : au-dessus du pivot,
+ * ou, pour une lame (coupe en arc), du côté opposé à l'arc (vers l'articulation).
+ */
+function restHandleDeg(o: Osteotomy): number {
+  return o.cut.kind === "arc" ? bladeRingDeg(o.cut) : -90;
+}
+
+/** Position de la poignée de rotation (elle tourne avec le fragment). */
 export function rotateHandlePoint(o: Osteotomy, armPx = rotateArmPx(o)): Point {
   const c = displayedPivot(o.transform);
-  const a = ((o.transform.rotationDeg - 90) * Math.PI) / 180;
-  return { x: c.x + armPx * Math.cos(a), y: c.y + armPx * Math.sin(a) };
+  const arm = o.cut.kind === "arc" ? bladeRingArmPx(o.cut) : armPx;
+  const a = ((o.transform.rotationDeg + restHandleDeg(o)) * Math.PI) / 180;
+  return { x: c.x + arm * Math.cos(a), y: c.y + arm * Math.sin(a) };
 }
 
 /** Rotation qui place la poignée de rotation sur `at`. */
 export function rotationFromHandle(o: Osteotomy, at: Point): Transform {
   const c = displayedPivot(o.transform);
   if (Math.hypot(at.x - c.x, at.y - c.y) < 1e-6) return o.transform;
-  return { ...o.transform, rotationDeg: normalizeDeg180(bearingDeg(c, at) + 90) };
+  return { ...o.transform, rotationDeg: normalizeDeg180(bearingDeg(c, at) - restHandleDeg(o)) };
 }
 
 /**
@@ -170,4 +180,121 @@ export function buildOsteotomy(
       translation: opts.transform?.translation ?? { x: 0, y: 0 },
     },
   };
+}
+
+/* ------------------------------------------------------------- lame (scie circulaire) */
+
+type ArcCut = Extract<OsteotomyCut, { kind: "arc" }>;
+
+/** Ouverture par défaut de la lame : demi-cercle, la corde passe par le centre. */
+export const BLADE_SWEEP_DEFAULT = 180;
+/** Bornes de l'ouverture réglable (degrés). */
+export const BLADE_SWEEP_RANGE = { min: 60, max: 300, step: 5 } as const;
+
+/** Milieu de l'arc (degrés, sens horaire du plan). */
+export function arcMidDeg(cut: ArcCut): number {
+  return normalizeDeg180(cut.startDeg + arcSweepDeg(cut.startDeg, cut.endDeg) / 2);
+}
+
+/** Direction de l'anneau d'orientation : à l'opposé du milieu de l'arc. */
+export function bladeRingDeg(cut: ArcCut): number {
+  return normalizeDeg180(arcMidDeg(cut) + 180);
+}
+
+/** Distance centre → anneau d'orientation (px image) : un peu au-delà du cercle de lame. */
+export function bladeRingArmPx(cut: ArcCut): number {
+  return cut.radiusPx * 1.25;
+}
+
+/** Point de l'anneau d'orientation d'une lame non tournée. */
+export function bladeRingPoint(cut: ArcCut): Point {
+  const a = (bladeRingDeg(cut) * Math.PI) / 180;
+  const arm = bladeRingArmPx(cut);
+  return { x: cut.center.x + arm * Math.cos(a), y: cut.center.y + arm * Math.sin(a) };
+}
+
+/** Lame centrée sur `center`, arc tourné vers `midDeg`, ouverte de `sweepDeg`. */
+export function bladeCut(
+  center: Point,
+  radiusPx: number,
+  midDeg: number,
+  sweepDeg = BLADE_SWEEP_DEFAULT,
+): ArcCut {
+  return {
+    kind: "arc",
+    center,
+    radiusPx,
+    startDeg: normalizeDeg180(midDeg - sweepDeg / 2),
+    endDeg: normalizeDeg180(midDeg + sweepDeg / 2),
+  };
+}
+
+/** Oriente la lame : l'anneau va vers `at`, l'arc passe de l'autre côté (ouverture conservée). */
+export function orientBlade(cut: ArcCut, at: Point): ArcCut {
+  if (Math.hypot(at.x - cut.center.x, at.y - cut.center.y) < 1e-6) return cut;
+  const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
+  return bladeCut(cut.center, cut.radiusPx, bearingDeg(cut.center, at) + 180, sweep);
+}
+
+/** Change l'ouverture de la lame autour du même milieu. */
+export function setBladeSweep(cut: ArcCut, sweepDeg: number): ArcCut {
+  const s = Math.min(BLADE_SWEEP_RANGE.max, Math.max(BLADE_SWEEP_RANGE.min, sweepDeg));
+  return bladeCut(cut.center, cut.radiusPx, arcMidDeg(cut), s);
+}
+
+/**
+ * Déplace la lame entière (centre de coupe ET pivot). Le fragment n'ayant pas encore bougé, le
+ * pivot reste au centre de la lame, comme une scie posée sur l'os.
+ */
+export function moveBlade(o: Osteotomy, at: Point): Osteotomy {
+  if (o.cut.kind !== "arc") return o;
+  return {
+    ...o,
+    cut: { ...o.cut, center: at },
+    transform: { ...o.transform, pivot: at, translation: { x: 0, y: 0 } },
+  };
+}
+
+/**
+ * Déplacement du plateau le long de la lame pour une rotation donnée : longueur d'arc (r·θ) et
+ * corde (2r·sin θ/2), en pixels image, signés comme la rotation.
+ */
+export function bladeTravelPx(o: Osteotomy): { arc: number; chord: number } | null {
+  if (o.cut.kind !== "arc") return null;
+  const th = (o.transform.rotationDeg * Math.PI) / 180;
+  const r = o.cut.radiusPx;
+  return { arc: r * th, chord: 2 * r * Math.sin(th / 2) };
+}
+
+/**
+ * Lame TPLO : la corde suit le plateau tibial et passe par le centre, l'arc part du côté distal
+ * (vers le point de l'axe le plus éloigné du centre, sinon vers le bas de l'image). Le fragment
+ * est donc le demi-disque proximal compris entre le plateau et la coupe.
+ */
+export function tploBladeCut(
+  center: Point,
+  radiusPx: number,
+  plateau: readonly [Point, Point] | null,
+  axis: readonly [Point, Point] | null,
+): ArcCut {
+  let distal = { x: 0, y: 1 };
+  if (axis) {
+    const far =
+      Math.hypot(axis[0].x - center.x, axis[0].y - center.y) >
+      Math.hypot(axis[1].x - center.x, axis[1].y - center.y)
+        ? axis[0]
+        : axis[1];
+    const d = { x: far.x - center.x, y: far.y - center.y };
+    if (Math.hypot(d.x, d.y) > 1e-6) distal = d;
+  }
+  let mid = radToDeg(Math.atan2(distal.y, distal.x));
+  if (plateau) {
+    const a = radToDeg(Math.atan2(plateau[1].y - plateau[0].y, plateau[1].x - plateau[0].x));
+    // Perpendiculaire au plateau, du côté distal.
+    const n1 = a + 90;
+    const dot =
+      Math.cos((n1 * Math.PI) / 180) * distal.x + Math.sin((n1 * Math.PI) / 180) * distal.y;
+    mid = dot >= 0 ? n1 : a - 90;
+  }
+  return bladeCut(center, radiusPx, mid, BLADE_SWEEP_DEFAULT);
 }

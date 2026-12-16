@@ -6,7 +6,7 @@
 import type { Context } from "konva/lib/Context";
 import { Circle, Group, Label, Line, Rect, Shape, Tag, Text } from "react-konva";
 import type { PlanObject, Point } from "@orthoplan/plan-schema";
-import { handlesOf } from "@/lib/workshop/geometry-handles";
+import { handlesOf, type Handle } from "@/lib/workshop/geometry-handles";
 
 export const HANDLE_SIZE = 10;
 // Zone de saisie élargie autour des poignées : un doigt (≈ 40 px) doit pouvoir les attraper.
@@ -214,31 +214,68 @@ export function ObjectShape({ o, s, zoom, selected, label }: ShapeProps) {
   );
 }
 
-/** Poignées carrées d'un objet sélectionné et modifiable. */
-export function Handles({ o, s }: { o: PlanObject; s: (p: Point) => Point }) {
+export const BLADE_RED = "#E5484D";
+export const BLADE_CYAN = "#38D6FF";
+
+/** Poignées d'un objet sélectionné et modifiable (carrées ; rondes pour la lame). */
+export function Handles({
+  o,
+  s,
+  handles = handlesOf(o),
+}: {
+  o: PlanObject;
+  s: (p: Point) => Point;
+  handles?: Handle[];
+}) {
+  const blade = o.type === "osteotomy" && o.cut.kind === "arc";
   return (
     <>
-      {handlesOf(o).map((h) => {
+      {handles.map((h) => {
         const p = s(h.point);
-        if (h.key === "cut.radius")
-          // Poignée de rayon de lame : ronde, orange, plus grosse que les autres.
+        const common = { x: p.x, y: p.y, objId: o.id, handleKey: h.key };
+        if (h.key === "blade.move")
+          // Cercle cyan au centre de la lame : on la saisit pour la déplacer.
           return (
             <Circle
               key={h.key}
-              x={p.x}
-              y={p.y}
+              {...common}
+              radius={22}
+              fill="rgba(56,214,255,0.14)"
+              stroke={BLADE_CYAN}
+              strokeWidth={2.5}
+              hitStrokeWidth={HIT}
+            />
+          );
+        if (h.key === "blade.orient" || (blade && h.key === "rotate"))
+          // Anneau cyan au bout de la tige : orienter la lame, puis faire tourner le plateau.
+          return (
+            <Circle
+              key={h.key}
+              {...common}
+              radius={11}
+              fill="rgba(10,12,15,0.45)"
+              stroke={BLADE_CYAN}
+              strokeWidth={3}
+              hitStrokeWidth={HIT + 8}
+            />
+          );
+        if (h.key === "cut.radius")
+          // Poignée de rayon de lame : ronde, sur l'arc, plus grosse que les autres.
+          return (
+            <Circle
+              key={h.key}
+              {...common}
               radius={8}
-              fill="#F2A541"
-              stroke="#0A0C0F"
+              fill={blade ? BLADE_RED : "#F2A541"}
+              stroke="#FFFFFF"
               strokeWidth={2}
               hitStrokeWidth={HIT + 8}
-              objId={o.id}
-              handleKey={h.key}
             />
           );
         return (
           <Rect
             key={h.key}
+            {...common}
             x={p.x - HANDLE_SIZE / 2}
             y={p.y - HANDLE_SIZE / 2}
             width={HANDLE_SIZE}
@@ -247,8 +284,6 @@ export function Handles({ o, s }: { o: PlanObject; s: (p: Point) => Point }) {
             stroke="#FFFFFF"
             strokeWidth={1.5}
             hitStrokeWidth={HIT}
-            objId={o.id}
-            handleKey={h.key}
           />
         );
       })}

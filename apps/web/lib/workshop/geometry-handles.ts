@@ -4,7 +4,16 @@
  * Tout est exprimé en pixels de l'image originale.
  */
 import type { PlanObject, Point } from "@orthoplan/plan-schema";
-import { displayedPivot, movePivot, rotateHandlePoint, rotationFromHandle } from "./osteotomy";
+import {
+  bladeRingPoint,
+  displayedPivot,
+  isMoved,
+  moveBlade,
+  movePivot,
+  orientBlade,
+  rotateHandlePoint,
+  rotationFromHandle,
+} from "./osteotomy";
 
 export interface Handle {
   key: string;
@@ -86,6 +95,22 @@ export function handlesOf(o: PlanObject): Handle[] {
   }
 }
 
+/**
+ * Poignées d'une lame (ostéotomie en arc), selon l'étape :
+ *  - « blade » : déplacer la lame (cercle cyan au centre), l'orienter (anneau cyan), régler son
+ *    rayon (point rouge sur l'arc) ;
+ *  - « cut » : faire tourner le plateau (anneau cyan qui suit le fragment).
+ */
+export function bladeHandles(o: PlanObject, phase: "blade" | "cut"): Handle[] {
+  if (o.type !== "osteotomy" || o.cut.kind !== "arc") return handlesOf(o);
+  if (phase === "cut") return [{ key: "rotate", point: rotateHandlePoint(o) }];
+  return [
+    { key: "blade.move", point: o.cut.center },
+    { key: "blade.orient", point: bladeRingPoint(o.cut) },
+    { key: "cut.radius", point: arcRadiusHandlePoint(o.cut) },
+  ];
+}
+
 /** Déplace une poignée. Retourne l'objet inchangé si la clé est inconnue. */
 export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
   switch (o.type) {
@@ -124,6 +149,9 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
     case "osteotomy": {
       if (key === "pivot") return { ...o, transform: movePivot(o.transform, p) };
       if (key === "rotate") return { ...o, transform: rotationFromHandle(o, p) };
+      if (key === "blade.move") return moveBlade(o, p);
+      if (key === "blade.orient")
+        return o.cut.kind === "arc" ? { ...o, cut: orientBlade(o.cut, p) } : o;
       const cut = o.cut;
       if (cut.kind === "polygon") {
         const i = idx(key, "cut.points.");
@@ -184,6 +212,9 @@ export function translateObject(o: PlanObject, d: Point): PlanObject {
     case "text":
       return { ...o, at: shift(o.at, d) };
     case "osteotomy":
+      // Lame pas encore tournée : on déplace la lame elle-même (centre et pivot).
+      if (o.cut.kind === "arc" && !isMoved(o.transform))
+        return moveBlade(o, shift(o.cut.center, d));
       return {
         ...o,
         transform: { ...o.transform, translation: shift(o.transform.translation, d) },

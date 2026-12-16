@@ -104,6 +104,33 @@ public func arcCutToward(_ center: Point2D, radiusPx: Double, toward: Point2D, s
     )
 }
 
+/// Lame de scie TPLO (D60) : demi-cercle (180°) dont la corde est parallèle au plateau
+/// et passe par le centre ; l'arc est du côté distal (point de l'axe le plus éloigné du centre,
+/// sinon vers le bas de l'image). Port de tploBladeCut (apps/web/lib/workshop/osteotomy.ts).
+public func tploBladeCut(_ center: Point2D, radiusPx: Double, plateau: [Point2D]?, axis: [Point2D]?) -> OsteotomyCut {
+    var dx = 0.0, dy = 1.0
+    if let axis, axis.count == 2 {
+        let d0 = hypot(axis[0].x - center.x, axis[0].y - center.y)
+        let d1 = hypot(axis[1].x - center.x, axis[1].y - center.y)
+        let far = d0 > d1 ? axis[0] : axis[1]
+        let fx = far.x - center.x, fy = far.y - center.y
+        if hypot(fx, fy) > 1e-6 { dx = fx; dy = fy }
+    }
+    var mid = radToDeg(atan2(dy, dx))
+    if let plateau, plateau.count == 2 {
+        let a = radToDeg(atan2(plateau[1].y - plateau[0].y, plateau[1].x - plateau[0].x))
+        let n1 = a + 90
+        let dot = cos(n1 * .pi / 180) * dx + sin(n1 * .pi / 180) * dy
+        mid = dot >= 0 ? n1 : a - 90
+    }
+    return .arc(
+        center: center,
+        radiusPx: radiusPx,
+        startDeg: normalizeDeg180(mid - 90),
+        endDeg: normalizeDeg180(mid + 90)
+    )
+}
+
 public enum SizePickMode: Sendable { case nearest, up }
 
 /// Sélectionne une taille dans une liste : la plus proche, ou la plus petite ≥ valeur (« up »).

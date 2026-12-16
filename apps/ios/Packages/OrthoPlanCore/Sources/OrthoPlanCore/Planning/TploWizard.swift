@@ -119,10 +119,11 @@ public enum TploWizard {
             WizardRow(key: "predictedTpa", value: r.predictedTpaDeg, unit: .deg),
             WizardRow(key: "suggestedBlade", value: bladeMm(mmPerPx: mmPerPx, center: center, plateau: input.plateau), unit: .mm),
         ]
-        let cut = arcCutToward(
+        let cut = tploBladeCut(
             center,
             radiusPx: arcRadiusPx(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm),
-            toward: midpoint(input.plateau[0], input.plateau[1])
+            plateau: input.plateau,
+            axis: input.axis
         )
         return TploWizardResult(plan: r, rows: rows, warnings: warnings, cut: cut, transform: r.transform)
     }

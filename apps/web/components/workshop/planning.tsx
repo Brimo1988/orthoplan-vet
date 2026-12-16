@@ -7,21 +7,29 @@
  *  - panneau « Planification » : coupes, réglages numériques, comparaison avant/après, assistants.
  */
 import { GeometryError } from "@orthoplan/core";
-import type { Plan, Point } from "@orthoplan/plan-schema";
+import { arcSweepDeg } from "@orthoplan/core";
+import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type { Context } from "konva/lib/Context";
-import { Check, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
+import { Check, CircleDashed, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Group, Label, Line, Shape, Tag, Text } from "react-konva";
 import { isShown, findObject, addObject, replaceObject } from "@/lib/workshop/plan-ops";
+import { bladeHandles } from "@/lib/workshop/geometry-handles";
 import {
+  BLADE_SWEEP_RANGE,
   arcCutFrom3Points,
+  bladeRingPoint,
+  bladeTravelPx,
   buildOsteotomy,
   displayedPivot,
   isMoved,
   isOsteotomy,
   movedOutlineOf,
   outlineOf,
+  rotateHandlePoint,
+  setBladeSweep,
+  tploBladeCut,
   type Osteotomy,
 } from "@/lib/workshop/osteotomy";
 import { screenToImage } from "@/lib/workshop/viewport";
@@ -32,6 +40,7 @@ import {
   BLADE_RANGE_MM,
   computeWizard,
   setBladeRadius,
+  syncBladeFromCut,
   tploBladeMm,
   placeTploCenter,
   readWizard,
@@ -41,6 +50,7 @@ import {
   type WizardRow,
 } from "@/lib/workshop/wizards";
 import { cn } from "@/lib/utils";
+import { BLADE_CYAN, BLADE_RED } from "./object-shapes";
 import { filterCss } from "./workshop-canvas";
 import type { ExtensionContext, WorkshopExtension } from "./workshop-editor";
 
@@ -50,7 +60,19 @@ interface PlanningUi {
   /** Fragment « recollé » : on ne noircit plus la zone d'origine. */
   hideGap: boolean;
   wizard: WizardKind | null;
+  /** Lames passées à l'étape « coupe » (l'anneau cyan fait alors tourner le plateau). */
+  cutting: string[];
 }
+
+type Setter = (fn: (u: PlanningUi) => PlanningUi) => void;
+
+/** Étape d'une lame : « blade » (placer, orienter, dimensionner) ou « cut » (tourner). */
+function bladePhase(o: Osteotomy, ui: PlanningUi): "blade" | "cut" {
+  return isMoved(o.transform) || ui.cutting.includes(o.id) ? "cut" : "blade";
+}
+
+type Blade = Osteotomy & { cut: Extract<Osteotomy["cut"], { kind: "arc" }> };
+const isBlade = (o: PlanObject | undefined): o is Blade => isOsteotomy(o) && o.cut.kind === "arc";
 
 const flat = (pts: Point[]) => pts.flatMap((p) => [p.x, p.y]);
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
@@ -75,7 +97,12 @@ function applyCtx(plan: Plan, activeLayerId: string): ApplyContext {
 
 export function usePlanningExtension(image: HTMLImageElement): WorkshopExtension {
   const t = useTranslations("planning");
-  const [ui, setUi] = useState<PlanningUi>({ compare: null, hideGap: false, wizard: null });
+  const [ui, setUi] = useState<PlanningUi>({
+    compare: null,
+    hideGap: false,
+    wizard: null,
+    cutting: [],
+  });
   return useMemo<WorkshopExtension>(
     () => ({
       panelTabs: (ctx) => [
@@ -83,6 +110,16 @@ export function usePlanningExtension(image: HTMLImageElement): WorkshopExtension
       ],
       imageOverlays: (ctx) => <FragmentImages ctx={ctx} image={image} ui={ui} />,
       screenOverlays: (ctx) => <ScreenOverlays ctx={ctx} ui={ui} />,
+      handlesFor: (o) => (isBlade(o) ? bladeHandles(o, bladePhase(o, ui)) : null),
+      actions: (ctx) => [
+        {
+          key: "blade",
+          label: t("saw.place"),
+          icon: <CircleDashed size={18} />,
+          pressed: ctx.pick?.hint === t("saw.hint"),
+          run: () => startBlade(ctx, t, setUi),
+        },
+      ],
     }),
     [image, ui, t],
   );
@@ -173,6 +210,16 @@ function ScreenOverlays({ ctx, ui }: { ctx: ExtensionContext; ui: PlanningUi }) 
   return (
     <>
       {shownOsteotomies(plan).map((o) => {
+        if (isBlade(o))
+          return (
+            <BladeOverlay
+              key={o.id}
+              o={o}
+              ctx={ctx}
+              phase={bladePhase(o, ui)}
+              selected={o.id === ctx.selection}
+            />
+          );
         let outline: Point[];
         let movedOutline: Point[];
         try {
@@ -253,6 +300,126 @@ function ScreenOverlays({ ctx, ui }: { ctx: ExtensionContext; ui: PlanningUi }) 
   );
 }
 
+/** Points d'un arc de cercle (pixels image), échantillonné tous les ~3°. */
+function arcPoints(c: Point, r: number, fromDeg: number, sweepDeg: number): Point[] {
+  const n = Math.max(2, Math.ceil(sweepDeg / 3));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = ((fromDeg + (sweepDeg * i) / n) * Math.PI) / 180;
+    return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
+  });
+}
+
+/**
+ * Lame (scie circulaire) dessinée comme dans un planificateur : cercle complet rouge pointillé,
+ * arc de lame rouge épais, cercle cyan au centre, tige cyan vers l'anneau d'orientation. Après
+ * « Commencer la coupe », le contour du plateau découpé suit la rotation et l'étiquette donne la
+ * rotation et le déplacement le long de la lame.
+ */
+function BladeOverlay({
+  o,
+  ctx,
+  phase,
+  selected,
+}: {
+  o: Osteotomy;
+  ctx: ExtensionContext;
+  phase: "blade" | "cut";
+  selected: boolean;
+}) {
+  const t = useTranslations("planning");
+  const locale = useLocale();
+  if (o.cut.kind !== "arc") return null;
+  const { plan, s } = ctx;
+  const cut = o.cut;
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
+  const full = arcPoints(cut.center, cut.radiusPx, 0, 360).map(s);
+  const blade = arcPoints(cut.center, cut.radiusPx, cut.startDeg, sweep).map(s);
+  const c = s(cut.center);
+  const rScreen = Math.hypot(full[0]!.x - c.x, full[0]!.y - c.y);
+  let moved: Point[];
+  try {
+    moved = isMoved(o.transform) ? movedOutlineOf(o, plan.image.widthPx, plan.image.heightPx) : [];
+  } catch {
+    moved = [];
+  }
+  const pv = s(displayedPivot(o.transform));
+  const ring = s(phase === "cut" ? rotateHandlePoint(o) : bladeRingPoint(cut));
+  const mm = plan.calibration?.mmPerPx;
+  const travel = bladeTravelPx(o);
+  const len = (px: number) => (mm ? `${nf.format(px * mm)} mm` : `${nf.format(px)} px`);
+  const size = mm ? `${nf.format(cut.radiusPx * mm)} mm` : `${nf.format(cut.radiusPx)} px`;
+  const text =
+    phase === "cut" && travel
+      ? `↻ ${nf.format(o.transform.rotationDeg)}° · ${t("saw.arcShort")} ${len(travel.arc)}`
+      : `${t("saw.name")} ${size}`;
+  return (
+    <Group>
+      <Line
+        points={flat(full)}
+        closed
+        stroke={BLADE_RED}
+        strokeWidth={1}
+        dash={[5, 5]}
+        opacity={0.6}
+        listening={false}
+      />
+      {moved.length > 0 && (
+        <Line
+          points={flat(moved.map(s))}
+          closed
+          stroke={BLADE_RED}
+          strokeWidth={1.5}
+          opacity={0.9}
+          listening={false}
+        />
+      )}
+      <Line
+        points={flat(blade)}
+        stroke={BLADE_RED}
+        strokeWidth={selected ? 6 : 5}
+        lineCap="round"
+        lineJoin="round"
+        hitStrokeWidth={28}
+        shadowColor="#000"
+        shadowBlur={selected ? 6 : 2}
+        shadowOpacity={0.8}
+        objId={o.id}
+      />
+      {selected && phase === "blade" && (
+        <Line
+          points={flat(arcPoints(cut.center, cut.radiusPx * 0.5, 0, 360).map(s))}
+          closed
+          stroke={BLADE_CYAN}
+          strokeWidth={1.5}
+          opacity={0.9}
+          listening={false}
+        />
+      )}
+      {selected && (
+        <Line
+          points={[pv.x, pv.y, ring.x, ring.y]}
+          stroke={BLADE_CYAN}
+          strokeWidth={2}
+          listening={false}
+        />
+      )}
+      <Line
+        points={[c.x - 6, c.y, c.x + 6, c.y, c.x, c.y, c.x, c.y - 6, c.x, c.y + 6]}
+        stroke={BLADE_RED}
+        strokeWidth={1.5}
+        listening={false}
+      />
+      {o.style.labelVisible && (
+        <Label x={c.x + rScreen * 0.5 + 8} y={c.y + 8} listening={false}>
+          <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
+          <Text text={text} fill="#FFFFFF" fontSize={13} fontFamily={FONT} padding={4} />
+        </Label>
+      )}
+    </Group>
+  );
+}
+
 /** Tracés saisis par l'assistant ouvert (points et segments). */
 function WizardOverlay({
   plan,
@@ -314,6 +481,47 @@ export const btnPrimary =
   "inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-fg hover:bg-primary-hover disabled:opacity-40";
 export const h3 = "text-xs font-semibold uppercase tracking-wide text-muted";
 
+type T = (key: string) => string;
+
+/**
+ * Pose une lame (scie circulaire) d'un toucher au centre de rotation. Si l'assistant TPLO connaît
+ * déjà le plateau et l'axe, la corde suit le plateau et l'arc part du côté distal ; sinon l'arc
+ * est sous le centre. Rayon : lame suggérée (ou 24 mm), à défaut un huitième de l'image.
+ */
+function startBlade(ctx: ExtensionContext, t: T, setUi: Setter) {
+  if (ctx.pick?.hint === t("saw.hint")) {
+    ctx.requestPoints(null);
+    return;
+  }
+  ctx.requestPoints({
+    count: 1,
+    hint: t("saw.hint"),
+    onDone: (pts) => {
+      const plan = ctx.plan;
+      const center = pts[0]!;
+      const wiz = readWizard(plan, "tplo");
+      const plateau =
+        wiz.points.plateau?.length === 2 ? (wiz.points.plateau as [Point, Point]) : null;
+      const axis = wiz.points.axis?.length === 2 ? (wiz.points.axis as [Point, Point]) : null;
+      const mmPerPx = plan.calibration?.mmPerPx;
+      const mm = plateau ? tploBladeMm(plan, center, plateau) : 24;
+      const radiusPx =
+        mmPerPx && mm ? mm / mmPerPx : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
+      const o = buildOsteotomy(tploBladeCut(center, radiusPx, plateau, axis), {
+        id: crypto.randomUUID(),
+        now: new Date().toISOString(),
+        layerId: layersFor(plan, ctx.activeLayerId).osteotomyLayerId,
+        imageW: plan.image.widthPx,
+        imageH: plan.image.heightPx,
+        label: t("saw.name"),
+      });
+      ctx.dispatch({ type: "apply", fn: (p) => addObject(p, o) });
+      setUi((u) => ({ ...u, cutting: u.cutting.filter((id) => id !== o.id) }));
+      ctx.onSelect(o.id);
+    },
+  });
+}
+
 function PlanningPanel({
   ctx,
   ui,
@@ -360,6 +568,23 @@ function PlanningPanel({
   return (
     <div className="space-y-5 text-sm">
       <section className="space-y-2">
+        <h3 className={h3}>{t("saw.title")}</h3>
+        <button
+          className={cn(btnPrimary, "w-full justify-center py-2")}
+          aria-pressed={ctx.pick?.hint === t("saw.hint")}
+          onClick={() => startBlade(ctx, t, setUi)}
+          data-testid="saw-place"
+        >
+          <CircleDashed size={16} /> {t("saw.place")}
+        </button>
+        {isBlade(selected) ? (
+          <SawControls key={selected.id} o={selected} ctx={ctx} ui={ui} setUi={setUi} />
+        ) : (
+          <p className="text-xs text-muted">{t("saw.help")}</p>
+        )}
+      </section>
+
+      <section className="space-y-2">
         <h3 className={h3}>{t("cut.title")}</h3>
         <div className="flex flex-wrap gap-2">
           {(["polygon", "line", "arc"] as const).map((k) => (
@@ -374,7 +599,7 @@ function PlanningPanel({
             </button>
           ))}
         </div>
-        {isOsteotomy(selected) ? (
+        {isOsteotomy(selected) && !isBlade(selected) ? (
           <OsteotomyControls o={selected} ctx={ctx} />
         ) : (
           <p className="text-xs text-muted">{t("cut.help")}</p>
@@ -560,6 +785,263 @@ function OsteotomyControls({ o, ctx }: { o: Osteotomy; ctx: ExtensionContext }) 
         </button>
       </div>
       <p className="text-xs text-muted">{t("cut.handles")}</p>
+    </div>
+  );
+}
+
+/** Règle le rayon d'une lame (px image) ; l'assistant TPLO/CBLO qui la pilote suit. */
+function withBladeRadius(plan: Plan, id: string, radiusPx: number): Plan {
+  const cur = findObject(plan, id);
+  if (!isBlade(cur) || cur.cut.kind !== "arc" || !(radiusPx > 0)) return plan;
+  const next = replaceObject(plan, { ...cur, cut: { ...cur.cut, radiusPx } });
+  return syncBladeFromCut(next, id);
+}
+
+const sliderCls = "h-9 min-w-0 flex-1";
+
+/**
+ * Réglages d'une lame, en deux étapes comme dans un planificateur :
+ *  1. lame : taille (curseur gradué + tailles courantes), ouverture, « Commencer la coupe » ;
+ *  2. coupe : rotation du plateau (anneau cyan, curseur, ±0,5°), déplacement le long de la lame
+ *     (arc r·θ) et corde (2r·sin θ/2), « Annuler la coupe » ou « Terminé ».
+ */
+function SawControls({
+  o,
+  ctx,
+  ui,
+  setUi,
+}: {
+  o: Osteotomy;
+  ctx: ExtensionContext;
+  ui: PlanningUi;
+  setUi: Setter;
+}) {
+  const t = useTranslations("planning");
+  const locale = useLocale();
+  const { plan, dispatch } = ctx;
+  if (o.cut.kind !== "arc") return null;
+  const cut = o.cut;
+  const phase = bladePhase(o, ui);
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const mmPerPx = plan.calibration?.mmPerPx ?? null;
+  const unit = mmPerPx ? "mm" : "px";
+  const toUnit = (px: number) => (mmPerPx ? px * mmPerPx : px);
+  const sizeRange = mmPerPx
+    ? BLADE_RANGE_MM
+    : {
+        min: 10,
+        max: Math.round(Math.max(plan.image.widthPx, plan.image.heightPx) / 2),
+        step: 1,
+      };
+  const size = Math.round(toUnit(cut.radiusPx) * 2) / 2;
+  const radiusFrom = (v: number) => (mmPerPx ? v / mmPerPx : v);
+  const update = (mode: "preview" | "apply", fn: (p: Plan) => Plan) => dispatch({ type: mode, fn });
+  const resize = (mode: "preview" | "apply", v: number) =>
+    update(mode, (p) => withBladeRadius(p, o.id, radiusFrom(v)));
+  const reshape = (mode: "preview" | "apply", sweep: number) =>
+    update(mode, (p) => {
+      const cur = findObject(p, o.id);
+      return isBlade(cur) && cur.cut.kind === "arc"
+        ? replaceObject(p, { ...cur, cut: setBladeSweep(cur.cut, sweep) })
+        : p;
+    });
+  const rotate = (mode: "preview" | "apply", deg: number) =>
+    update(mode, (p) => {
+      const cur = findObject(p, o.id);
+      const r = Math.max(-60, Math.min(60, Math.round(deg * 10) / 10));
+      return isBlade(cur)
+        ? replaceObject(p, { ...cur, transform: { ...cur.transform, rotationDeg: r } })
+        : p;
+    });
+  const commit = () => dispatch({ type: "commit" });
+  const sweep = Math.round(arcSweepDeg(cut.startDeg, cut.endDeg));
+  const rot = o.transform.rotationDeg;
+  const travel = bladeTravelPx(o)!;
+  const ticks = `blade-ticks-${o.id}`;
+
+  if (phase === "blade")
+    return (
+      <div className="space-y-3 rounded-md border border-border p-2.5" data-testid="saw-controls">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className={h3}>{t("saw.size")}</span>
+            <span className="tabular font-medium" data-testid="saw-size">
+              {nf.format(size)} {unit}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              className={cn(btn, "h-9 w-9 justify-center p-0")}
+              onClick={() => resize("apply", Math.max(sizeRange.min, size - sizeRange.step))}
+              aria-label={t("blade.smaller")}
+              data-testid="saw-minus"
+            >
+              <Minus size={14} />
+            </button>
+            <input
+              type="range"
+              min={sizeRange.min}
+              max={sizeRange.max}
+              step={sizeRange.step}
+              value={size}
+              list={mmPerPx ? ticks : undefined}
+              onChange={(e) => resize("preview", Number(e.target.value))}
+              onPointerUp={commit}
+              onKeyUp={commit}
+              onBlur={commit}
+              className={cn(sliderCls, "accent-[#E5484D]")}
+              aria-label={t("saw.size")}
+              data-testid="saw-size-slider"
+            />
+            <button
+              className={cn(btn, "h-9 w-9 justify-center p-0")}
+              onClick={() => resize("apply", Math.min(sizeRange.max, size + sizeRange.step))}
+              aria-label={t("blade.larger")}
+              data-testid="saw-plus"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
+          {mmPerPx ? (
+            <>
+              <datalist id={ticks}>
+                {BLADE_PRESETS_MM.map((mm) => (
+                  <option key={mm} value={mm} />
+                ))}
+              </datalist>
+              <div className="flex flex-wrap gap-1" role="group" aria-label={t("blade.presets")}>
+                {BLADE_PRESETS_MM.map((mm) => (
+                  <button
+                    key={mm}
+                    className={cn(
+                      btn,
+                      "h-8 px-2 text-xs tabular",
+                      size === mm && "bg-primary text-primary-fg",
+                    )}
+                    onClick={() => resize("apply", mm)}
+                    data-testid={`saw-preset-${mm}`}
+                  >
+                    {mm}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-warning">{t("blade.needsCalibration")}</p>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className={h3}>{t("saw.opening")}</span>
+            <span className="tabular font-medium" data-testid="saw-opening">
+              {sweep}°
+            </span>
+          </div>
+          <input
+            type="range"
+            min={BLADE_SWEEP_RANGE.min}
+            max={BLADE_SWEEP_RANGE.max}
+            step={BLADE_SWEEP_RANGE.step}
+            value={sweep}
+            onChange={(e) => reshape("preview", Number(e.target.value))}
+            onPointerUp={commit}
+            onKeyUp={commit}
+            onBlur={commit}
+            className={cn(sliderCls, "w-full accent-[#E5484D]")}
+            aria-label={t("saw.opening")}
+            data-testid="saw-opening-slider"
+          />
+        </div>
+        <p className="text-xs text-muted">{t("saw.bladeHelp")}</p>
+        <button
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-success px-3 py-2 text-sm font-medium text-primary-fg hover:opacity-90"
+          onClick={() => setUi((u) => ({ ...u, cutting: [...u.cutting, o.id] }))}
+          data-testid="saw-start"
+        >
+          <Scissors size={16} /> {t("saw.start")}
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="space-y-3 rounded-md border border-border p-2.5" data-testid="saw-controls">
+      <dl className="divide-y divide-border rounded-md bg-surface-2/50" data-testid="saw-results">
+        {(
+          [
+            ["size", `${nf.format(size)} ${unit}`],
+            ["rotation", `${nf.format(rot)}°`],
+            ["arc", `${nf.format(toUnit(travel.arc))} ${unit}`],
+            ["chord", `${nf.format(toUnit(travel.chord))} ${unit}`],
+          ] as const
+        ).map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-2 px-2 py-1">
+            <dt className="text-muted">{t(`saw.results.${k}`)}</dt>
+            <dd className="tabular font-medium" data-testid={`saw-${k}`}>
+              {v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex items-center gap-1.5">
+        <button
+          className={cn(btn, "h-9 w-9 justify-center p-0")}
+          onClick={() => rotate("apply", rot - 0.5)}
+          aria-label={t("saw.rotateLess")}
+          data-testid="saw-rot-minus"
+        >
+          <Minus size={14} />
+        </button>
+        <input
+          type="range"
+          min={-60}
+          max={60}
+          step={0.5}
+          value={rot}
+          onChange={(e) => rotate("preview", Number(e.target.value))}
+          onPointerUp={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+          className={cn(sliderCls, "accent-[#38D6FF]")}
+          aria-label={t("saw.results.rotation")}
+          data-testid="saw-rot-slider"
+        />
+        <button
+          className={cn(btn, "h-9 w-9 justify-center p-0")}
+          onClick={() => rotate("apply", rot + 0.5)}
+          aria-label={t("saw.rotateMore")}
+          data-testid="saw-rot-plus"
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+      <p className="text-xs text-muted">{t("saw.cutHelp")}</p>
+      <div className="flex gap-2">
+        <button
+          className={cn(btn, "flex-1 justify-center")}
+          onClick={() => {
+            update("apply", (p) => {
+              const cur = findObject(p, o.id);
+              return isBlade(cur)
+                ? replaceObject(p, {
+                    ...cur,
+                    transform: { ...cur.transform, rotationDeg: 0, translation: { x: 0, y: 0 } },
+                  })
+                : p;
+            });
+            setUi((u) => ({ ...u, cutting: u.cutting.filter((id) => id !== o.id) }));
+          }}
+          data-testid="saw-cancel"
+        >
+          <RotateCcw size={14} /> {t("saw.cancel")}
+        </button>
+        <button
+          className={cn(btnPrimary, "flex-1 justify-center")}
+          onClick={() => ctx.onSelect(null)}
+          data-testid="saw-done"
+        >
+          <Check size={14} /> {t("saw.done")}
+        </button>
+      </div>
     </div>
   );
 }
