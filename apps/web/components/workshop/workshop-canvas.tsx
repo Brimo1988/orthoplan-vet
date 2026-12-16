@@ -17,6 +17,7 @@ import { Circle, Group, Layer, Line, Shape, Stage } from "react-konva";
 import { setHandle, translateObject } from "@/lib/workshop/geometry-handles";
 import { findObject, isEditable, isShown, objectsInDrawOrder } from "@/lib/workshop/plan-ops";
 import type { EditorAction } from "@/lib/workshop/state";
+import { syncBladeFromCut } from "@/lib/workshop/wizards";
 import { CLOSE_POLYGON_SCREEN_PX, pointsNeeded, type Tool } from "@/lib/workshop/tools";
 import {
   imageToScreenMatrix,
@@ -97,7 +98,10 @@ export function WorkshopCanvas(p: CanvasProps) {
       pointers.current.clear();
       gesture.current = null;
     }
-    stage.container().setPointerCapture?.(evt.pointerId);
+    // Capture sur la zone de Konva (`content`) et non sur son conteneur : Konva écoute
+    // `content`, et un pointeur capturé par le conteneur ne lui parviendrait plus. Au doigt,
+    // les « pointermove » se perdaient : poignées, déplacements et panoramique restaient figés.
+    stage.content.setPointerCapture?.(evt.pointerId);
     pointers.current.set(evt.pointerId, { pos, type: evt.pointerType });
     if (evt.pointerType === "pen") penSeen.current = true;
 
@@ -206,7 +210,10 @@ export function WorkshopCanvas(p: CanvasProps) {
           type: "preview",
           fn: (base) => {
             const o = findObject(base, g.id);
-            return o ? replaceIn(base, setHandle(o, g.key, at)) : base;
+            if (!o) return base;
+            const next = replaceIn(base, setHandle(o, g.key, at));
+            // Rayon de lame : l'assistant TPLO/CBLO qui pilote la coupe suit la poignée.
+            return g.key === "cut.radius" ? syncBladeFromCut(next, g.id) : next;
           },
         });
         return;

@@ -519,19 +519,19 @@
         "placed": [
           {
             "id": "a",
-            "outlineCount": 38,
+            "outlineCount": 88,
             "outlineSample": [
               {
-                "x": 471.288922,
-                "y": 329.311712
+                "x": 543.400884,
+                "y": 431.209387
               },
               {
-                "x": 487.403473,
-                "y": 420.701872
+                "x": 544.446891,
+                "y": 433.718276
               }
             ],
-            "holeCount": 6,
-            "hullCount": 34
+            "holeCount": 7,
+            "hullCount": 39
           },
           {
             "id": "b",

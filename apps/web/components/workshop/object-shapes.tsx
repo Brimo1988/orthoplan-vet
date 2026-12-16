@@ -9,7 +9,8 @@ import type { PlanObject, Point } from "@orthoplan/plan-schema";
 import { handlesOf } from "@/lib/workshop/geometry-handles";
 
 export const HANDLE_SIZE = 10;
-const HIT = 14;
+// Zone de saisie élargie autour des poignées : un doigt (≈ 40 px) doit pouvoir les attraper.
+const HIT = 30;
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 const flat = (pts: Point[]) => pts.flatMap((p) => [p.x, p.y]);
@@ -219,6 +220,22 @@ export function Handles({ o, s }: { o: PlanObject; s: (p: Point) => Point }) {
     <>
       {handlesOf(o).map((h) => {
         const p = s(h.point);
+        if (h.key === "cut.radius")
+          // Poignée de rayon de lame : ronde, orange, plus grosse que les autres.
+          return (
+            <Circle
+              key={h.key}
+              x={p.x}
+              y={p.y}
+              radius={8}
+              fill="#F2A541"
+              stroke="#0A0C0F"
+              strokeWidth={2}
+              hitStrokeWidth={HIT + 8}
+              objId={o.id}
+              handleKey={h.key}
+            />
+          );
         return (
           <Rect
             key={h.key}

@@ -23,7 +23,11 @@ const out = {
         ...s,
         shape: {
           outline: shape.outline.map(pt),
-          holes: shape.holes.map((h) => [round(h.x), round(h.y), round(h.r)]),
+          holes: shape.holes.map((h) =>
+            h.len
+              ? [round(h.x), round(h.y), round(h.r), round(h.len)]
+              : [round(h.x), round(h.y), round(h.r)],
+          ),
           details: shape.details.map((l) => l.map(pt)),
         },
       };

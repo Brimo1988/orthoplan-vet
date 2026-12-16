@@ -27,9 +27,15 @@ export function localToImage(p: Pt, pose: Pose, mmPerPx: number): Pt {
   };
 }
 
+/** Trou placé (pixels image) ; un trou oblong porte la direction de son grand axe. */
+export interface PlacedHole extends Hole {
+  /** Vecteur unitaire du grand axe local (x) en repère image, pour les trous oblongs. */
+  dir?: Pt;
+}
+
 export interface PlacedShape {
   outline: Pt[];
-  holes: Hole[];
+  holes: PlacedHole[];
   details: Pt[][];
 }
 
@@ -38,7 +44,18 @@ export function placeShape(shape: ImplantShape, pose: Pose, mmPerPx: number): Pl
   const f = (p: Pt) => localToImage(p, pose, mmPerPx);
   return {
     outline: shape.outline.map(f),
-    holes: shape.holes.map((h) => ({ ...f(h), r: h.r / mmPerPx })),
+    holes: shape.holes.map((h): PlacedHole => {
+      const c = f(h);
+      if (!h.len) return { ...c, r: h.r / mmPerPx };
+      const e = f({ x: h.x + 1, y: h.y });
+      const n = Math.hypot(e.x - c.x, e.y - c.y) || 1;
+      return {
+        ...c,
+        r: h.r / mmPerPx,
+        len: h.len / mmPerPx,
+        dir: { x: (e.x - c.x) / n, y: (e.y - c.y) / n },
+      };
+    }),
     details: shape.details.map((l) => l.map(f)),
   };
 }

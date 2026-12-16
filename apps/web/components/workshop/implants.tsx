@@ -30,7 +30,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FlipHorizontal2, Plus, RotateCcw, RotateCw, Star, Trash2, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Circle, Group, Label, Line, Tag, Text } from "react-konva";
+import { Circle, Group, Label, Line, Shape, Tag, Text } from "react-konva";
 import { useRepository } from "@/lib/data/repository-context";
 import { addObject, findObject, replaceObject } from "@/lib/workshop/plan-ops";
 import {
@@ -181,6 +181,139 @@ function implantLayerOf(plan: Plan, fallback: string): string {
 
 /* ------------------------------------------------------------------ repère écran */
 
+/** Direction unitaire à l'écran d'un vecteur donné en repère image, posé en `at`. */
+function screenDir(s: (p: Point) => Point, at: Point, v: Point): Point {
+  const a = s(at);
+  const b = s({ x: at.x + v.x, y: at.y + v.y });
+  const n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return { x: (b.x - a.x) / n, y: (b.y - a.y) / n };
+}
+
+interface MetalHole {
+  c: Point;
+  r: number;
+  /** Distance entre les centres des demi-cercles (trou oblong), 0 pour un trou rond. */
+  len: number;
+  dir: Point | null;
+}
+
+function holePath(ctx: CanvasRenderingContext2D, h: MetalHole, grow = 0) {
+  const r = h.r + grow;
+  if (!h.len || !h.dir) {
+    ctx.moveTo(h.c.x + r, h.c.y);
+    ctx.arc(h.c.x, h.c.y, r, 0, Math.PI * 2);
+    return;
+  }
+  const a = Math.atan2(h.dir.y, h.dir.x);
+  const hx = (h.dir.x * h.len) / 2;
+  const hy = (h.dir.y * h.len) / 2;
+  ctx.moveTo(
+    h.c.x + hx + r * Math.cos(a - Math.PI / 2),
+    h.c.y + hy + r * Math.sin(a - Math.PI / 2),
+  );
+  ctx.arc(h.c.x + hx, h.c.y + hy, r, a - Math.PI / 2, a + Math.PI / 2);
+  ctx.arc(h.c.x - hx, h.c.y - hy, r, a + Math.PI / 2, a + (3 * Math.PI) / 2);
+  ctx.closePath();
+}
+
+/**
+ * Dessine un implant comme une pièce métallique (plaque ou vis) : dégradé « acier » dans
+ * l'épaisseur, trous réellement évidés (la radiographie reste visible au travers), fraisure
+ * autour de chaque trou et ombre portée. Rendu générique, sans reprendre un modèle commercial.
+ */
+function drawMetalImplant(
+  ctx: CanvasRenderingContext2D,
+  m: {
+    outline: Point[];
+    holes: MetalHole[];
+    details: Point[][];
+    axis: Point;
+    colliding: boolean;
+    accent: string | null;
+  },
+) {
+  if (m.outline.length < 3) return;
+  const n = { x: -m.axis.y, y: m.axis.x };
+  const cx = m.outline.reduce((a, p) => a + p.x, 0) / m.outline.length;
+  const cy = m.outline.reduce((a, p) => a + p.y, 0) / m.outline.length;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const p of m.outline) {
+    const d = (p.x - cx) * n.x + (p.y - cy) * n.y;
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  const body = () => {
+    ctx.beginPath();
+    ctx.moveTo(m.outline[0]!.x, m.outline[0]!.y);
+    for (const p of m.outline.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.closePath();
+    for (const h of m.holes) holePath(ctx, h);
+  };
+  const grad = ctx.createLinearGradient(cx + n.x * lo, cy + n.y * lo, cx + n.x * hi, cy + n.y * hi);
+  grad.addColorStop(0, "#3b4148");
+  grad.addColorStop(0.16, "#8a929b");
+  grad.addColorStop(0.4, "#eef1f4");
+  grad.addColorStop(0.58, "#c6ccd3");
+  grad.addColorStop(0.84, "#78808a");
+  grad.addColorStop(1, "#353b42");
+
+  ctx.save();
+  ctx.globalAlpha = 0.94;
+  ctx.shadowColor = "rgba(0,0,0,0.65)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetX = 1.5;
+  ctx.shadowOffsetY = 2;
+  body();
+  ctx.fillStyle = grad;
+  ctx.fill("evenodd");
+  ctx.restore();
+
+  ctx.save();
+  if (m.colliding) {
+    body();
+    ctx.fillStyle = "rgba(255,90,90,0.38)";
+    ctx.fill("evenodd");
+  }
+  // Fraisures : liseré clair autour du trou, arête sombre à l'intérieur.
+  for (const h of m.holes) {
+    ctx.beginPath();
+    holePath(ctx, h, Math.max(0.8, h.r * 0.28));
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = Math.max(0.8, h.r * 0.22);
+    ctx.stroke();
+    ctx.beginPath();
+    holePath(ctx, h);
+    ctx.strokeStyle = "rgba(18,22,27,0.9)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  // Filets, cône… en trait sombre fin.
+  ctx.strokeStyle = "rgba(25,30,36,0.8)";
+  ctx.lineWidth = 1;
+  for (const d of m.details) {
+    if (d.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(d[0]!.x, d[0]!.y);
+    for (const p of d.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  // Arête de la pièce, puis surlignage de sélection.
+  ctx.beginPath();
+  ctx.moveTo(m.outline[0]!.x, m.outline[0]!.y);
+  for (const p of m.outline.slice(1)) ctx.lineTo(p.x, p.y);
+  ctx.closePath();
+  ctx.strokeStyle = "rgba(20,24,29,0.95)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  if (m.accent) {
+    ctx.strokeStyle = m.accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function ImplantOverlay({
   ctx,
   byId,
@@ -229,42 +362,42 @@ function ImplantOverlay({
         );
         return (
           <Group key={o.id}>
+            {/* Rendu « métal » : contour + trous évidés en un seul tracé pair-impair, dégradé
+                métallique dans l'épaisseur, fraisures autour des trous, ombre portée. */}
+            <Shape
+              listening={false}
+              sceneFunc={(c) =>
+                drawMetalImplant(c._context, {
+                  outline,
+                  holes: placed.holes.map((h) => {
+                    const ctr = s(h);
+                    const dir = h.dir ? screenDir(s, h, h.dir) : null;
+                    return {
+                      c: ctr,
+                      r: Math.max(1, h.r * scale),
+                      len: h.len && dir ? h.len * scale : 0,
+                      dir,
+                    };
+                  }),
+                  details: placed.details.map((d) => d.map(s)),
+                  axis: screenDir(s, o.position, {
+                    x: Math.cos((o.rotationDeg * Math.PI) / 180),
+                    y: Math.sin((o.rotationDeg * Math.PI) / 180),
+                  }),
+                  colliding,
+                  accent: selected ? color : null,
+                })
+              }
+            />
+            {/* Zone de saisie (invisible) : sélection et déplacement de l'implant. */}
             <Line
               points={flat(outline)}
               closed
-              stroke={color}
-              strokeWidth={o.style.strokeWidth + (selected ? 1 : 0)}
-              fill={colliding ? "rgba(255,107,107,0.18)" : "rgba(123,211,137,0.16)"}
+              fill="rgba(0,0,0,0.002)"
+              strokeEnabled={false}
               hitStrokeWidth={12}
-              shadowColor="#000"
-              shadowBlur={selected ? 6 : 2}
-              shadowOpacity={0.8}
               objId={o.id}
             />
-            {placed.holes.map((h, i) => {
-              const c = s(h);
-              return (
-                <Circle
-                  key={i}
-                  x={c.x}
-                  y={c.y}
-                  radius={Math.max(1, h.r * scale)}
-                  stroke={color}
-                  strokeWidth={1}
-                  listening={false}
-                />
-              );
-            })}
-            {placed.details.map((d, i) => (
-              <Line
-                key={`d${i}`}
-                points={flat(d.map(s))}
-                stroke={color}
-                strokeWidth={1}
-                opacity={0.8}
-                listening={false}
-              />
-            ))}
             {selected && handle && (
               <>
                 <Line

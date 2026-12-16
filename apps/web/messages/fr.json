@@ -359,7 +359,7 @@
       "dy": "Translation verticale",
       "flipSide": "Garder l'autre côté de la coupe",
       "reset": "Remettre en place",
-      "handles": "Glissez le fragment pour le déplacer, la poignée ronde pour le tourner et la croix pour déplacer le pivot.",
+      "handles": "Glissez le fragment pour le déplacer, la poignée ronde pour le tourner, la croix pour déplacer le pivot et la poignée orange de l'arc pour agrandir ou réduire la lame.",
       "hint": {
         "polygon": "Cliquez les sommets du fragment ; double-cliquez ou revenez au premier point pour fermer.",
         "line": "Cliquez deux points sur le trait de coupe.",
@@ -491,6 +491,14 @@
       "noSize": "Aucune taille générique ne couvre l'avancement calculé.",
       "thrGeneric": "Tailles génériques uniquement : utilisez les gabarits de votre fabricant.",
       "parallel": "Axes parallèles : aucune angulation détectée."
+    },
+    "blade": {
+      "label": "Rayon de lame",
+      "auto": "auto",
+      "smaller": "Lame plus petite",
+      "larger": "Lame plus grande",
+      "hint": "Ou glissez la poignée orange sur l'arc de coupe.",
+      "needsCalibration": "Calibrez l'image pour régler la lame en mm."
     }
   },
   "implants": {
