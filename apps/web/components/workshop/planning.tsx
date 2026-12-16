@@ -28,6 +28,7 @@ import { screenToImage } from "@/lib/workshop/viewport";
 import {
   WIZARDS,
   WIZARD_KINDS,
+  BLADE_PRESETS_MM,
   BLADE_RANGE_MM,
   computeWizard,
   setBladeRadius,
@@ -630,6 +631,23 @@ function BladeControl({ kind, ctx }: { kind: "tplo" | "cblo"; ctx: ExtensionCont
         >
           <Plus size={14} />
         </button>
+      </div>
+      <div className="flex flex-wrap gap-1" role="group" aria-label={t("blade.presets")}>
+        {BLADE_PRESETS_MM.map((mm) => (
+          <button
+            key={mm}
+            className={cn(
+              btn,
+              "h-8 px-2 text-xs tabular",
+              shown === mm && "bg-primary text-primary-fg",
+            )}
+            disabled={disabled}
+            onClick={() => apply(mm)}
+            data-testid={`blade-preset-${mm}`}
+          >
+            {mm}
+          </button>
+        ))}
       </div>
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span>{disabled ? t("blade.needsCalibration") : t("blade.hint")}</span>

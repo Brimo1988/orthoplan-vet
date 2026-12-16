@@ -235,6 +235,9 @@ function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm
 /** Bornes du rayon de lame réglable à la main (mm). */
 export const BLADE_RANGE_MM = { min: 5, max: 40, step: 0.5 } as const;
 
+/** Rayons de lame courants (mm), proposés en un toucher. Valeurs génériques arrondies. */
+export const BLADE_PRESETS_MM = [12, 15, 18, 21, 24, 27, 30, 33] as const;
+
 const BLADE_KINDS = ["tplo", "cblo"] as const;
 type BladeKind = (typeof BLADE_KINDS)[number];
 

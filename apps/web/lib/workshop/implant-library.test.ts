@@ -109,3 +109,16 @@ describe("boîte à outils des implants récents", () => {
     ]);
   });
 });
+
+describe("teintes de métal", () => {
+  it("rend une couleur inconnue (anciens plans) en acier", async () => {
+    const { finishOf, metalStops, IMPLANT_FINISHES } = await import("./implant-library");
+    expect(finishOf("#7BD389").key).toBe("steel");
+    expect(finishOf("#d8b55b").key).toBe("gold");
+    for (const f of IMPLANT_FINISHES) {
+      const stops = metalStops(f.color);
+      expect(stops).toHaveLength(6);
+      for (const [, c] of stops) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});

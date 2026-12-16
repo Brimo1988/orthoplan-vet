@@ -100,3 +100,50 @@ export function parseRecent(raw: string | null): RecentEntry[] {
     return [];
   }
 }
+
+/**
+ * Teintes de métal proposées pour les implants (couleur de l'objet du plan) : acier inoxydable
+ * et titane, nu ou anodisé. Couleurs génériques, sans lien avec un fabricant.
+ */
+export const IMPLANT_FINISHES = [
+  { key: "steel", color: "#C6CCD3" },
+  { key: "titanium", color: "#A7AFB9" },
+  { key: "gold", color: "#D8B55B" },
+  { key: "blue", color: "#6F9AD8" },
+  { key: "green", color: "#77B98A" },
+  { key: "violet", color: "#A68AD6" },
+] as const;
+export type ImplantFinish = (typeof IMPLANT_FINISHES)[number]["key"];
+export const DEFAULT_FINISH_COLOR = IMPLANT_FINISHES[0].color;
+
+/** Teinte de l'implant : une couleur hors de la liste (anciens plans) est rendue en acier. */
+export function finishOf(color: string): (typeof IMPLANT_FINISHES)[number] {
+  const c = color.toUpperCase();
+  return IMPLANT_FINISHES.find((f) => f.color === c) ?? IMPLANT_FINISHES[0];
+}
+
+const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (rgb: number[], to: number, t: number) =>
+  `#${rgb
+    .map((v) =>
+      Math.round(v + (to - v) * t)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+
+/**
+ * Arrêts du dégradé « métal » dans l'épaisseur de la pièce : bords sombres, reflet clair au
+ * premier tiers, d'après la teinte choisie.
+ */
+export function metalStops(color: string): [number, string][] {
+  const rgb = hex(finishOf(color).color);
+  return [
+    [0, mix(rgb, 0, 0.72)],
+    [0.16, mix(rgb, 0, 0.3)],
+    [0.4, mix(rgb, 255, 0.78)],
+    [0.58, mix(rgb, 255, 0.15)],
+    [0.84, mix(rgb, 0, 0.38)],
+    [1, mix(rgb, 0, 0.74)],
+  ];
+}

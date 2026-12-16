@@ -232,7 +232,7 @@
       "select": "Cliquez un objet pour le sélectionner ; glissez ses poignées pour le modifier.",
       "pan": "Glissez pour déplacer la vue.",
       "calibrate": "Tracez un segment sur l'objet de taille connue (bille, règle).",
-      "distance": "Cliquez les deux extrémités.",
+      "distance": "Glissez d’une extrémité à l’autre (ou touchez les deux).",
       "angle3": "Cliquez un point, le sommet, puis le second point.",
       "angle2Lines": "Tracez la première droite (2 clics), puis la seconde (2 clics).",
       "circle": "Cliquez trois points du contour.",
@@ -498,7 +498,8 @@
       "smaller": "Lame plus petite",
       "larger": "Lame plus grande",
       "hint": "Ou glissez la poignée orange sur l'arc de coupe.",
-      "needsCalibration": "Calibrez l'image pour régler la lame en mm."
+      "needsCalibration": "Calibrez l'image pour régler la lame en mm.",
+      "presets": "Lames courantes (mm)"
     }
   },
   "implants": {
@@ -526,7 +527,7 @@
     "rotateRight": "Tourner de 5° vers la droite",
     "flip": "Miroir",
     "collision": "Chevauchement probable avec un autre implant (estimation par enveloppe convexe).",
-    "handles": "Glissez l'implant pour le déplacer et la poignée ronde pour l'orienter.",
+    "handles": "Glissez l'implant pour le déplacer et la poignée ronde pour l'orienter. Changez de taille avec « Plus petite » / « Plus grande ».",
     "disclaimer": "Formes et tailles génériques, indicatives : elles aident à estimer une taille et ne remplacent ni les gabarits du fabricant ni le jugement du chirurgien.",
     "types": {
       "plate": "Plaque",
@@ -552,6 +553,17 @@
       "errors": "{n, plural, one {# ligne refusée :} other {# lignes refusées :}}",
       "where": "[{where}]",
       "delete": "Supprimer {name}"
+    },
+    "sizeSmaller": "Plus petite",
+    "sizeLarger": "Plus grande",
+    "finish": {
+      "label": "Couleur du métal",
+      "steel": "Acier inoxydable",
+      "titanium": "Titane",
+      "gold": "Titane anodisé or",
+      "blue": "Titane anodisé bleu",
+      "green": "Titane anodisé vert",
+      "violet": "Titane anodisé violet"
     }
   },
   "results": {
