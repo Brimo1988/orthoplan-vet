@@ -500,6 +500,29 @@
       "hint": "Or drag the orange handle on the cut arc.",
       "needsCalibration": "Calibrate the image to set the blade in mm.",
       "presets": "Common blades (mm)"
+    },
+    "saw": {
+      "title": "Blade and cut",
+      "name": "Blade",
+      "place": "Place the blade",
+      "hint": "Tap the blade centre: the top of the tibial plateau (intercondylar eminence).",
+      "help": "Place the blade, set its size and direction, then start the cut to rotate the plateau.",
+      "size": "Blade size",
+      "opening": "Opening",
+      "bladeHelp": "Drag the cyan circle to move the blade, the cyan ring to aim it (the red arc goes on the other side), the red dot to change its size.",
+      "start": "Start cutting",
+      "cutHelp": "Rotate the plateau by dragging the cyan ring, or with the slider. The freed area shows in black.",
+      "cancel": "Cancel cut",
+      "done": "Done",
+      "rotateLess": "Rotate −0.5°",
+      "rotateMore": "Rotate +0.5°",
+      "arcShort": "arc",
+      "results": {
+        "size": "Blade",
+        "rotation": "Rotation",
+        "arc": "Travel along blade",
+        "chord": "Chord"
+      }
     }
   },
   "implants": {

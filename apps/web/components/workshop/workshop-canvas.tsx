@@ -14,7 +14,7 @@ import type Konva from "konva";
 import type { Context } from "konva/lib/Context";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Circle, Group, Layer, Line, Shape, Stage } from "react-konva";
-import { setHandle, translateObject } from "@/lib/workshop/geometry-handles";
+import { setHandle, translateObject, type Handle } from "@/lib/workshop/geometry-handles";
 import { findObject, isEditable, isShown, objectsInDrawOrder } from "@/lib/workshop/plan-ops";
 import type { EditorAction } from "@/lib/workshop/state";
 import { syncBladeFromCut } from "@/lib/workshop/wizards";
@@ -51,6 +51,8 @@ export interface CanvasProps {
   imageOverlays?: ReactNode;
   /** Couches supplémentaires dans le repère écran. */
   screenOverlays?: ReactNode;
+  /** Poignées imposées par une extension (lame : étape « lame » ou « coupe »). */
+  handlesFor?: (o: PlanObject) => Handle[] | null;
   /** Masque l'image de base (aperçu « après » d'une ostéotomie, par exemple). */
   renderBaseImage?: boolean;
 }
@@ -342,7 +344,7 @@ export function WorkshopCanvas(p: CanvasProps) {
         ))}
         {p.screenOverlays}
         {tool === "select" && selected && isShown(plan, selected) && isEditable(plan, selected) && (
-          <Handles o={selected} s={s} />
+          <Handles o={selected} s={s} handles={p.handlesFor?.(selected) ?? undefined} />
         )}
         <DraftPreview tool={tool} draft={p.draft} hover={p.hover} s={s} zoom={viewport.zoom} />
         {loupe && p.hover && (
