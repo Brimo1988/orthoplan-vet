@@ -98,7 +98,8 @@ describe("formes", () => {
   it("plaque de nivellement : tête plus large que le fût, 3 trous de tête", () => {
     const s = implantShape("tplo_plate", { lengthMm: 60, widthMm: 8, headWidthMm: 19, holes: 4 });
     expect(shapeExtent(s).widthMm).toBeCloseTo(19, 6);
-    expect(s.holes).toHaveLength(7);
+    // 4 trous de fût + 3 trous de tête + 1 trou de broche.
+    expect(s.holes).toHaveLength(8);
   });
 
   it("cerclage, cupule, tige, tête et forme libre", () => {

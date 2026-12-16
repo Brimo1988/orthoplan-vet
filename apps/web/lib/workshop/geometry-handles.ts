@@ -11,6 +11,21 @@ export interface Handle {
   point: Point;
 }
 
+/** Poignée de rayon d'une coupe en arc : au milieu de l'arc (sens horaire de début à fin). */
+export function arcRadiusHandlePoint(cut: {
+  center: Point;
+  radiusPx: number;
+  startDeg: number;
+  endDeg: number;
+}): Point {
+  const sweep = (((cut.endDeg - cut.startDeg) % 360) + 360) % 360;
+  const mid = ((cut.startDeg + sweep / 2) * Math.PI) / 180;
+  return {
+    x: cut.center.x + cut.radiusPx * Math.cos(mid),
+    y: cut.center.y + cut.radiusPx * Math.sin(mid),
+  };
+}
+
 const idx = (key: string, prefix: string): number | null => {
   if (!key.startsWith(prefix)) return null;
   const n = Number(key.slice(prefix.length));
@@ -60,7 +75,11 @@ export function handlesOf(o: PlanObject): Handle[] {
         return [...cut.points.map((p, i) => ({ key: `cut.points.${i}`, point: p })), ...pivot];
       if (cut.kind === "line")
         return [{ key: "cut.a", point: cut.a }, { key: "cut.b", point: cut.b }, ...pivot];
-      return [{ key: "cut.center", point: cut.center }, ...pivot];
+      return [
+        { key: "cut.center", point: cut.center },
+        { key: "cut.radius", point: arcRadiusHandlePoint(cut) },
+        ...pivot,
+      ];
     }
     case "implant":
       return [{ key: "position", point: o.position }];
@@ -117,6 +136,11 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
         if (key === "cut.a") return { ...o, cut: { ...cut, a: p } };
         if (key === "cut.b") return { ...o, cut: { ...cut, b: p } };
         return o;
+      }
+      if (key === "cut.radius") {
+        // Rayon de lame : distance du centre de la coupe à la poignée (au moins 2 px).
+        const r = Math.hypot(p.x - cut.center.x, p.y - cut.center.y);
+        return r >= 2 ? { ...o, cut: { ...cut, radiusPx: r } } : o;
       }
       return key === "cut.center" ? { ...o, cut: { ...cut, center: p } } : o;
     }

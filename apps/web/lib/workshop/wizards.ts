@@ -232,6 +232,47 @@ function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm
   return Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * 1.1;
 }
 
+/** Bornes du rayon de lame réglable à la main (mm). */
+export const BLADE_RANGE_MM = { min: 5, max: 40, step: 0.5 } as const;
+
+const BLADE_KINDS = ["tplo", "cblo"] as const;
+type BladeKind = (typeof BLADE_KINDS)[number];
+
+/**
+ * Règle le rayon de lame d'une TPLO/CBLO et redimensionne aussitôt la coupe en arc liée, sans
+ * attendre « Appliquer » (le centre et l'ouverture de l'arc sont conservés). `mm = 0` revient à
+ * la lame automatique. Sans calibration, seul le paramètre est enregistré.
+ */
+export function setBladeRadius(plan: Plan, kind: BladeKind, mm: number): Plan {
+  const clamped =
+    mm > 0 ? Math.min(BLADE_RANGE_MM.max, Math.max(BLADE_RANGE_MM.min, Math.round(mm * 2) / 2)) : 0;
+  const cur = readWizard(plan, kind);
+  let next = writeWizard(plan, kind, { ...cur, params: { ...cur.params, bladeRadius: clamped } });
+  const o = cur.objectId ? findObject(next, cur.objectId) : undefined;
+  if (!isOsteotomy(o) || o.cut.kind !== "arc" || !plan.calibration) return next;
+  let radiusPx: number;
+  if (clamped > 0) radiusPx = clamped / plan.calibration.mmPerPx;
+  else {
+    const plateau = cur.points.plateau ? two(cur.points.plateau) : null;
+    if (!plateau) return next;
+    radiusPx = arcRadiusPx(next, o.cut.center, plateau);
+  }
+  next = replaceObject(next, { ...o, cut: { ...o.cut, radiusPx } });
+  return next;
+}
+
+/**
+ * Après un glisser de la poignée de rayon sur le canevas : reporte le nouveau rayon (arrondi au
+ * demi-millimètre) dans l'assistant qui pilote cette ostéotomie, pour que « Appliquer » le garde.
+ */
+export function syncBladeFromCut(plan: Plan, objectId: string): Plan {
+  const o = findObject(plan, objectId);
+  if (!isOsteotomy(o) || o.cut.kind !== "arc" || !plan.calibration) return plan;
+  const kind = BLADE_KINDS.find((k) => readWizard(plan, k).objectId === objectId);
+  if (!kind) return plan;
+  return setBladeRadius(plan, kind, o.cut.radiusPx * plan.calibration.mmPerPx);
+}
+
 /** Point de départ de la coupe TPLO : place l'ostéotomie dès la saisie du centre. */
 export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): Plan {
   const input = readWizard(plan, "tplo");

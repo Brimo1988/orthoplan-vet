@@ -1,13 +1,17 @@
 import { applyFragmentTransform, tibialPlateauAngleDeg } from "@orthoplan/core";
 import { Plan } from "@orthoplan/plan-schema";
 import { describe, expect, it } from "vitest";
+import { setHandle } from "./geometry-handles";
 import { isOsteotomy } from "./osteotomy";
+import { replaceObject } from "./plan-ops";
 import { createPlan, findObject, prepareForSave, setCalibration } from "./plan-ops";
 import {
   computeWizard,
   isComplete,
   placeTploCenter,
   readWizard,
+  setBladeRadius,
+  syncBladeFromCut,
   WIZARDS,
   writeWizard,
   type ApplyContext,
@@ -123,6 +127,64 @@ describe("lame TPLO automatique", () => {
     const o2 = findObject(applied, readWizard(applied, "tplo").objectId!);
     expect(isOsteotomy(o2) && o2.cut.kind === "arc" && o2.cut.radiusPx).toBeCloseTo(96, 6);
     expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
+  });
+});
+
+describe("rayon de lame réglable", () => {
+  const calibrated = () => {
+    let plan = setCalibration(base(), {
+      a: { x: 0, y: 0 },
+      b: { x: 100, y: 0 },
+      knownLengthMm: 25,
+      mmPerPx: 0.25,
+      method: "line",
+    });
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [
+          { x: 460, y: 300 },
+          { x: 560, y: 300 },
+        ],
+        axis: [
+          { x: 500, y: 300 },
+          { x: 500, y: 900 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 0 },
+    });
+    return placeTploCenter(plan, { x: 500, y: 300 }, ctx(plan));
+  };
+  const radius = (plan: Plan) => {
+    const o = findObject(plan, readWizard(plan, "tplo").objectId!);
+    return isOsteotomy(o) && o.cut.kind === "arc" ? o.cut.radiusPx : NaN;
+  };
+
+  it("le curseur redimensionne aussitôt la coupe, sans « Appliquer »", () => {
+    let plan = calibrated();
+    expect(radius(plan)).toBeCloseTo(60, 6); // lame auto 15 mm
+    plan = setBladeRadius(plan, "tplo", 21);
+    expect(readWizard(plan, "tplo").params.bladeRadius).toBe(21);
+    expect(radius(plan)).toBeCloseTo(84, 6);
+    // Bornes et arrondi au demi-millimètre.
+    expect(readWizard(setBladeRadius(plan, "tplo", 99), "tplo").params.bladeRadius).toBe(40);
+    expect(readWizard(setBladeRadius(plan, "tplo", 17.3), "tplo").params.bladeRadius).toBe(17.5);
+    // Retour à la lame automatique.
+    plan = setBladeRadius(plan, "tplo", 0);
+    expect(readWizard(plan, "tplo").params.bladeRadius).toBe(0);
+    expect(radius(plan)).toBeCloseTo(60, 6);
+  });
+
+  it("la poignée orange de l'arc règle le rayon et l'assistant le garde", () => {
+    let plan = calibrated();
+    const id = readWizard(plan, "tplo").objectId!;
+    const o = findObject(plan, id)!;
+    // Poignée tirée à 100 px du centre → 25 mm.
+    plan = replaceObject(plan, setHandle(o, "cut.radius", { x: 500, y: 200 }));
+    plan = syncBladeFromCut(plan, id);
+    expect(readWizard(plan, "tplo").params.bladeRadius).toBe(25);
+    expect(radius(plan)).toBeCloseTo(100, 6);
+    const applied = computeWizard("tplo", plan)!.apply!(plan, ctx(plan)).plan;
+    expect(radius(applied)).toBeCloseTo(100, 6);
   });
 });
 

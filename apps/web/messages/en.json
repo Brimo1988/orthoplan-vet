@@ -359,7 +359,7 @@
       "dy": "Vertical translation",
       "flipSide": "Keep the other side of the cut",
       "reset": "Reset position",
-      "handles": "Drag the fragment to move it, the round handle to rotate it and the cross to move the pivot.",
+      "handles": "Drag the fragment to move it, the round handle to rotate it, the cross to move the pivot and the orange handle on the arc to enlarge or shrink the blade.",
       "hint": {
         "polygon": "Click the fragment's vertices; double-click or return to the first point to close.",
         "line": "Click two points on the cut line.",
@@ -491,6 +491,14 @@
       "noSize": "No generic size covers the computed advancement.",
       "thrGeneric": "Generic sizes only: use your manufacturer's templates.",
       "parallel": "Parallel axes: no angulation detected."
+    },
+    "blade": {
+      "label": "Blade radius",
+      "auto": "auto",
+      "smaller": "Smaller blade",
+      "larger": "Larger blade",
+      "hint": "Or drag the orange handle on the cut arc.",
+      "needsCalibration": "Calibrate the image to set the blade in mm."
     }
   },
   "implants": {

@@ -9,7 +9,7 @@
 import { GeometryError } from "@orthoplan/core";
 import type { Plan, Point } from "@orthoplan/plan-schema";
 import type { Context } from "konva/lib/Context";
-import { Check, Crosshair, RotateCcw, Scissors } from "lucide-react";
+import { Check, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Group, Label, Line, Shape, Tag, Text } from "react-konva";
@@ -28,7 +28,10 @@ import { screenToImage } from "@/lib/workshop/viewport";
 import {
   WIZARDS,
   WIZARD_KINDS,
+  BLADE_RANGE_MM,
   computeWizard,
+  setBladeRadius,
+  tploBladeMm,
   placeTploCenter,
   readWizard,
   writeWizard,
@@ -560,6 +563,86 @@ function OsteotomyControls({ o, ctx }: { o: Osteotomy; ctx: ExtensionContext }) 
   );
 }
 
+/**
+ * Rayon de lame TPLO/CBLO : curseur + boutons −/+ (0,5 mm), appliqué en direct à la coupe. La
+ * poignée orange au milieu de l'arc fait la même chose sur le canevas.
+ */
+function BladeControl({ kind, ctx }: { kind: "tplo" | "cblo"; ctx: ExtensionContext }) {
+  const t = useTranslations("planning");
+  const locale = useLocale();
+  const { plan, dispatch } = ctx;
+  const input = readWizard(plan, kind);
+  const chosen = input.params.bladeRadius ?? 0;
+  const center = input.points.center?.[0];
+  const plateau = input.points.plateau;
+  const auto =
+    center && plateau?.length === 2 ? tploBladeMm(plan, center, [plateau[0]!, plateau[1]!]) : null;
+  const shown = chosen > 0 ? chosen : (auto ?? 0);
+  // Avant le centre de rotation, aucun rayon n'est connu : on part d'une lame moyenne.
+  const base = shown || 24;
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const { min, max, step } = BLADE_RANGE_MM;
+  const preview = (mm: number) =>
+    dispatch({ type: "preview", fn: (p) => setBladeRadius(p, kind, mm) });
+  const apply = (mm: number) => dispatch({ type: "apply", fn: (p) => setBladeRadius(p, kind, mm) });
+  const commit = () => dispatch({ type: "commit" });
+  const disabled = !plan.calibration;
+  return (
+    <div className="space-y-1.5" data-testid="blade-control">
+      <div className="flex items-center justify-between gap-2">
+        <span>{t("blade.label")}</span>
+        <span className="tabular font-medium" data-testid="blade-value">
+          {shown > 0 ? `${nf.format(shown)} mm` : "—"}
+          {chosen === 0 && shown > 0 ? ` (${t("blade.auto")})` : ""}
+        </span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <button
+          className={cn(btn, "h-9 w-9 justify-center p-0")}
+          disabled={disabled || shown <= min}
+          onClick={() => apply(Math.max(min, base - step))}
+          aria-label={t("blade.smaller")}
+          data-testid="blade-minus"
+        >
+          <Minus size={14} />
+        </button>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={base}
+          disabled={disabled}
+          onChange={(e) => preview(Number(e.target.value))}
+          onPointerUp={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+          className="h-9 min-w-0 flex-1 accent-[#F2A541]"
+          aria-label={t("blade.label")}
+          data-testid="blade-slider"
+        />
+        <button
+          className={cn(btn, "h-9 w-9 justify-center p-0")}
+          disabled={disabled || shown >= max}
+          onClick={() => apply(Math.min(max, base + step))}
+          aria-label={t("blade.larger")}
+          data-testid="blade-plus"
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+        <span>{disabled ? t("blade.needsCalibration") : t("blade.hint")}</span>
+        {chosen > 0 && (
+          <button className="underline" onClick={() => apply(0)} data-testid="blade-auto">
+            {t("blade.auto")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function WizardPanel({ kind, ctx }: { kind: WizardKind; ctx: ExtensionContext }) {
   const t = useTranslations("planning");
   const locale = useLocale();
@@ -573,20 +656,25 @@ function WizardPanel({ kind, ctx }: { kind: WizardKind; ctx: ExtensionContext })
     ctx.requestPoints({
       count,
       hint: t(`wizards.${kind}.steps.${key}`),
-      onDone: (pts) =>
-        dispatch({
-          type: "apply",
-          fn: (p) =>
-            kind === "tplo" && key === "center"
-              ? placeTploCenter(p, pts[0]!, applyCtx(p, ctx.activeLayerId))
-              : (() => {
-                  const cur = readWizard(p, kind);
-                  return writeWizard(p, kind, {
-                    ...cur,
-                    points: { ...cur.points, [key]: pts },
-                  });
-                })(),
-        }),
+      onDone: (pts) => {
+        // Le réducteur applique `fn` plus tard (au rendu) : le plan suivant est calculé ici,
+        // tout de suite, pour connaître l'identifiant de la coupe à sélectionner.
+        const step = (p: Plan): Plan => {
+          if (kind === "tplo" && key === "center") {
+            return placeTploCenter(p, pts[0]!, applyCtx(p, ctx.activeLayerId));
+          }
+          const cur = readWizard(p, kind);
+          return writeWizard(p, kind, { ...cur, points: { ...cur.points, [key]: pts } });
+        };
+        const base = ctx.plan;
+        const next = step(base);
+        dispatch({ type: "apply", fn: (p) => (p === base ? next : step(p)) });
+        const placed =
+          kind === "tplo" && key === "center" ? readWizard(next, "tplo").objectId : undefined;
+        // La coupe posée est sélectionnée : ses poignées (centre, rayon, rotation) sont
+        // aussitôt saisissables, au lieu qu'un glisser déplace toute l'image.
+        if (placed) ctx.onSelect(placed);
+      },
     });
   };
 
@@ -631,28 +719,32 @@ function WizardPanel({ kind, ctx }: { kind: WizardKind; ctx: ExtensionContext })
           );
         })}
       </ol>
-      {def.params.map((prm) => (
-        <NumberField
-          key={`${prm.key}${input.params[prm.key]}`}
-          label={t(`params.${prm.key}`)}
-          value={input.params[prm.key] ?? prm.default}
-          unit={prm.unit === "deg" ? "°" : "mm"}
-          step={prm.step}
-          onCommit={(v) => {
-            const clamped = Math.min(prm.max, Math.max(prm.min, v));
-            dispatch({
-              type: "apply",
-              fn: (p) => {
-                const cur = readWizard(p, kind);
-                return writeWizard(p, kind, {
-                  ...cur,
-                  params: { ...cur.params, [prm.key]: clamped },
-                });
-              },
-            });
-          }}
-        />
-      ))}
+      {def.params.map((prm) =>
+        prm.key === "bladeRadius" && (kind === "tplo" || kind === "cblo") ? (
+          <BladeControl key={prm.key} kind={kind} ctx={ctx} />
+        ) : (
+          <NumberField
+            key={`${prm.key}${input.params[prm.key]}`}
+            label={t(`params.${prm.key}`)}
+            value={input.params[prm.key] ?? prm.default}
+            unit={prm.unit === "deg" ? "°" : "mm"}
+            step={prm.step}
+            onCommit={(v) => {
+              const clamped = Math.min(prm.max, Math.max(prm.min, v));
+              dispatch({
+                type: "apply",
+                fn: (p) => {
+                  const cur = readWizard(p, kind);
+                  return writeWizard(p, kind, {
+                    ...cur,
+                    params: { ...cur.params, [prm.key]: clamped },
+                  });
+                },
+              });
+            }}
+          />
+        ),
+      )}
       {result && (
         <div className="space-y-2">
           {result.rows.length > 0 && (
@@ -677,18 +769,20 @@ function WizardPanel({ kind, ctx }: { kind: WizardKind; ctx: ExtensionContext })
             <button
               className={btnPrimary}
               onClick={() => {
-                let selectId: string | undefined;
+                // Calcul immédiat (le réducteur n'appelle `fn` qu'au rendu) pour connaître
+                // l'objet à sélectionner.
+                const r = computeWizard(kind, plan);
+                if (!r?.apply) return;
+                const out = r.apply(plan, applyCtx(plan, ctx.activeLayerId));
                 dispatch({
                   type: "apply",
-                  fn: (p) => {
-                    const r = computeWizard(kind, p);
-                    if (!r?.apply) return p;
-                    const out = r.apply(p, applyCtx(p, ctx.activeLayerId));
-                    selectId = out.selectId;
-                    return out.plan;
-                  },
+                  fn: (p) =>
+                    p === plan
+                      ? out.plan
+                      : (computeWizard(kind, p)?.apply?.(p, applyCtx(p, ctx.activeLayerId)).plan ??
+                        p),
                 });
-                if (selectId) ctx.onSelect(selectId);
+                if (out.selectId) ctx.onSelect(out.selectId);
               }}
               data-testid="wizard-apply"
             >
