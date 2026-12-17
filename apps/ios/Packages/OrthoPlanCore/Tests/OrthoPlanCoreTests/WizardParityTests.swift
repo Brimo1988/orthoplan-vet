@@ -117,7 +117,7 @@ final class WizardParityTests: XCTestCase {
             XCTAssertEqual(r.transform.rotationDeg, c.expected.transform.rotationDeg, accuracy: tol, c.name)
             assertPoint(r.transform.translation, c.expected.transform.translation, c.name)
 
-            let outline = try fragmentPolygon(r.cut, imageWidthPx: c.imageW, imageHeightPx: c.imageH)
+            let outline = try r.fragment(imageWidthPx: c.imageW, imageHeightPx: c.imageH)
             XCTAssertEqual(outline.count, c.expected.outlineCount, c.name)
             let sample = [outline[0], outline[outline.count / 2], outline[outline.count - 1]]
             for (a, b) in zip(sample, c.expected.outlineSample) { assertPoint(a, b, c.name) }

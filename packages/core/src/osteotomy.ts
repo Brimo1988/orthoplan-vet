@@ -13,7 +13,18 @@ import { cross, degToRad, normalizeDeg180, radToDeg, sub } from "./vec.js";
 export type OsteotomyCut =
   | { kind: "polygon"; points: readonly Point[] }
   | { kind: "line"; a: Point; b: Point; keepSide: "left" | "right" }
-  | { kind: "arc"; center: Point; radiusPx: number; startDeg: number; endDeg: number };
+  | {
+      kind: "arc";
+      center: Point;
+      radiusPx: number;
+      startDeg: number;
+      endDeg: number;
+      /**
+       * Interligne articulaire (deux points) : le fragment s'arrête à cette droite (rien côté
+       * fémur) et englobe toute la partie proximale du tibia entre l'arc et cette droite.
+       */
+      limit?: { a: Point; b: Point };
+    };
 
 /** Côté d'un point par rapport à la droite orientée a→b (à l'écran, y vers le bas). */
 export function lineSide(a: Point, b: Point, p: Point): "left" | "right" | "on" {
@@ -124,9 +135,38 @@ export function fragmentPolygon(
           y: cut.center.y + cut.radiusPx * Math.sin(t),
         });
       }
-      return pts;
+      return cut.limit ? limitArcFragment(pts, cut.limit.a, cut.limit.b, cut.center) : pts;
     }
   }
+}
+
+/**
+ * Fragment d'arc limité par l'interligne (TPLO) : l'arc, puis ses extrémités prolongées
+ * perpendiculairement jusqu'à l'interligne, le tout découpé du côté de l'arc. Ainsi le plateau
+ * entier est pris dans le fragment et rien n'est pris au-delà de l'interligne (fémur).
+ */
+export function limitArcFragment(
+  arc: readonly Point[],
+  a: Point,
+  b: Point,
+  center: Point,
+): Point[] {
+  const d = sub(b, a);
+  const len2 = d.x * d.x + d.y * d.y;
+  if (!(len2 > 1e-9) || arc.length < 2) return [...arc];
+  const foot = (p: Point): Point => {
+    const t = ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / len2;
+    return { x: a.x + d.x * t, y: a.y + d.y * t };
+  };
+  const first = arc[0]!;
+  const last = arc[arc.length - 1]!;
+  const poly = [...arc, foot(last), foot(first)];
+  // Côté conservé : celui du milieu de l'arc (le tibia), sinon celui du centre.
+  const mid = arc[Math.floor(arc.length / 2)]!;
+  let side = lineSide(a, b, mid);
+  if (side === "on") side = lineSide(a, b, center);
+  if (side === "on") return poly;
+  return clipPolygonByLine(poly, a, b, side);
 }
 
 /** Angle (degrés) d'un point vu depuis un centre, dans la convention horaire du plan. */

@@ -1,3 +1,4 @@
+import { fragmentPolygon, lineSide } from "@orthoplan/core";
 import { describe, expect, it } from "vitest";
 import { bladeHandles, setHandle, translateObject } from "./geometry-handles";
 import {
@@ -6,6 +7,8 @@ import {
   bladeRingPoint,
   bladeTravelPx,
   buildOsteotomy,
+  defaultBladeLimit,
+  limitFollowsBlade,
   moveBlade,
   orientBlade,
   rotationFromHandle,
@@ -79,6 +82,8 @@ describe("lame TPLO (D60)", () => {
   it("poignées : lame avant la coupe, rotation après", () => {
     const o = blade();
     expect(bladeHandles(o, "blade").map((h) => h.key)).toEqual([
+      "blade.limitA",
+      "blade.limitB",
       "blade.move",
       "blade.orient",
       "cut.radius",
@@ -100,5 +105,65 @@ describe("lame TPLO (D60)", () => {
     const o = blade();
     const t = rotationFromHandle(o, { x: 260, y: 200 });
     expect(Math.abs(t.rotationDeg)).toBeGreaterThan(0);
+  });
+});
+
+describe("interligne : fragment limité au tibia (D61)", () => {
+  const plateau = [
+    { x: 140, y: 170 },
+    { x: 260, y: 182 },
+  ] as const;
+  const axis = [
+    { x: 200, y: 190 },
+    { x: 205, y: 500 },
+  ] as const;
+  const tplo = () => buildOsteotomy(tploBladeCut(C, 60, plateau, null), opts);
+  const frag = (o: Osteotomy) => fragmentPolygon(o.cut, 600, 600);
+
+  it("rien au-delà de l'interligne (fémur), même quand le cercle le dépasse", () => {
+    const o = tplo();
+    expect(arc(o).limit).toEqual({ a: plateau[0], b: plateau[1] });
+    const poly = frag(o);
+    const femur = lineSide(plateau[0], plateau[1], { x: 200, y: 100 });
+    for (const p of poly) {
+      const side = lineSide(plateau[0], plateau[1], p);
+      expect(side === femur).toBe(false);
+    }
+  });
+
+  it("tout le tibia proximal entre l'arc et l'interligne est coupé (plateau inclus)", () => {
+    const poly = frag(tplo());
+    const ys = poly.map((p) => p.y);
+    // Le fragment remonte jusqu'au plateau (y ≈ 170–182), au-dessus du centre de la lame (y = 200).
+    expect(Math.min(...ys)).toBeLessThan(185);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(169.9);
+    // Il descend jusqu'au bas de l'arc.
+    expect(Math.max(...ys)).toBeCloseTo(260, 0);
+  });
+
+  it("sans plateau : interligne par défaut reculé de 0,6 r, il suit la lame", () => {
+    const o = buildOsteotomy(tploBladeCut(C, 50, null, axis), opts);
+    const l = arc(o).limit!;
+    expect(l).toEqual(defaultBladeLimit(arc(o)));
+    expect((l.a.y + l.b.y) / 2).toBeCloseTo(200 - 30, 0);
+    expect(limitFollowsBlade(arc(o))).toBe(true);
+    const moved = moveBlade(o, { x: 230, y: 210 });
+    expect(arc(moved).limit).toEqual(defaultBladeLimit(arc(moved)));
+    const turned = setHandle(o, "blade.orient", { x: 300, y: 200 }) as Osteotomy;
+    expect(arc(turned).limit).toEqual(defaultBladeLimit(arc(turned)));
+    const bigger = setHandle(o, "cut.radius", { x: 200, y: 280 }) as Osteotomy;
+    expect(arc(bigger).radiusPx).toBeCloseTo(80, 6);
+    expect(arc(bigger).limit).toEqual(defaultBladeLimit(arc(bigger)));
+  });
+
+  it("un interligne posé sur l'articulation ne bouge plus avec la lame", () => {
+    const o = blade();
+    const placed = setHandle(o, "blade.limitA", { x: 120, y: 160 }) as Osteotomy;
+    const placed2 = setHandle(placed, "blade.limitB", { x: 280, y: 165 }) as Osteotomy;
+    const l = arc(placed2).limit!;
+    expect(l).toEqual({ a: { x: 120, y: 160 }, b: { x: 280, y: 165 } });
+    expect(limitFollowsBlade(arc(placed2))).toBe(false);
+    expect(arc(moveBlade(placed2, { x: 210, y: 215 })).limit).toEqual(l);
+    expect(orientBlade(arc(placed2), { x: 200, y: 100 }).limit).toEqual(l);
   });
 });

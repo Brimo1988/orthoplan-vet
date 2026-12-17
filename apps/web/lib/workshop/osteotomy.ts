@@ -229,17 +229,58 @@ export function bladeCut(
   };
 }
 
+/** Recul de l'interligne par défaut au-delà du centre, en fraction du rayon (côté proximal). */
+export const DEFAULT_LIMIT_OFFSET = 0.6;
+
+/**
+ * Interligne par défaut : droite parallèle à la corde de la lame, reculée de 0,6 r du côté
+ * proximal (à l'opposé de l'arc), assez longue pour être saisie aux deux bouts. Le fragment va
+ * donc de l'arc jusqu'à elle ; on la glisse ensuite sur l'interligne fémoro-tibial.
+ */
+export function defaultBladeLimit(cut: ArcCut): { a: Point; b: Point } {
+  const mid = (arcMidDeg(cut) * Math.PI) / 180;
+  const off = cut.radiusPx * DEFAULT_LIMIT_OFFSET;
+  const c = { x: cut.center.x - off * Math.cos(mid), y: cut.center.y - off * Math.sin(mid) };
+  const t = mid + Math.PI / 2;
+  const h = cut.radiusPx * 1.3;
+  const dx = h * Math.cos(t);
+  const dy = h * Math.sin(t);
+  return { a: { x: c.x - dx, y: c.y - dy }, b: { x: c.x + dx, y: c.y + dy } };
+}
+
+/** L'interligne est-il encore celui par défaut (il suit alors la lame) ? */
+export function limitFollowsBlade(cut: ArcCut): boolean {
+  const l = cut.limit;
+  if (!l) return true;
+  const d = defaultBladeLimit(cut);
+  const near = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y) < 0.5;
+  return near(l.a, d.a) && near(l.b, d.b);
+}
+
 /** Oriente la lame : l'anneau va vers `at`, l'arc passe de l'autre côté (ouverture conservée). */
 export function orientBlade(cut: ArcCut, at: Point): ArcCut {
   if (Math.hypot(at.x - cut.center.x, at.y - cut.center.y) < 1e-6) return cut;
   const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
-  return bladeCut(cut.center, cut.radiusPx, bearingDeg(cut.center, at) + 180, sweep);
+  const next = bladeCut(cut.center, cut.radiusPx, bearingDeg(cut.center, at) + 180, sweep);
+  return withLimit(cut, next);
 }
 
 /** Change l'ouverture de la lame autour du même milieu. */
 export function setBladeSweep(cut: ArcCut, sweepDeg: number): ArcCut {
   const s = Math.min(BLADE_SWEEP_RANGE.max, Math.max(BLADE_SWEEP_RANGE.min, sweepDeg));
-  return bladeCut(cut.center, cut.radiusPx, arcMidDeg(cut), s);
+  return withLimit(cut, bladeCut(cut.center, cut.radiusPx, arcMidDeg(cut), s));
+}
+
+/** Reporte l'interligne : celui par défaut suit la lame, celui posé sur l'os ne bouge pas. */
+export function withLimit(prev: ArcCut, next: ArcCut): ArcCut {
+  if (!prev.limit) return next;
+  return { ...next, limit: limitFollowsBlade(prev) ? defaultBladeLimit(next) : prev.limit };
+}
+
+/** Déplace une extrémité de l'interligne. */
+export function setBladeLimitEnd(cut: ArcCut, end: "a" | "b", at: Point): ArcCut {
+  const l = cut.limit ?? defaultBladeLimit(cut);
+  return { ...cut, limit: { ...l, [end]: at } };
 }
 
 /**
@@ -248,9 +289,19 @@ export function setBladeSweep(cut: ArcCut, sweepDeg: number): ArcCut {
  */
 export function moveBlade(o: Osteotomy, at: Point): Osteotomy {
   if (o.cut.kind !== "arc") return o;
+  const cut = o.cut;
+  const moved: ArcCut = { ...cut, center: at };
+  if (cut.limit && limitFollowsBlade(cut)) {
+    const dx = at.x - cut.center.x;
+    const dy = at.y - cut.center.y;
+    moved.limit = {
+      a: { x: cut.limit.a.x + dx, y: cut.limit.a.y + dy },
+      b: { x: cut.limit.b.x + dx, y: cut.limit.b.y + dy },
+    };
+  }
   return {
     ...o,
-    cut: { ...o.cut, center: at },
+    cut: moved,
     transform: { ...o.transform, pivot: at, translation: { x: 0, y: 0 } },
   };
 }
@@ -269,7 +320,8 @@ export function bladeTravelPx(o: Osteotomy): { arc: number; chord: number } | nu
 /**
  * Lame TPLO : la corde suit le plateau tibial et passe par le centre, l'arc part du côté distal
  * (vers le point de l'axe le plus éloigné du centre, sinon vers le bas de l'image). Le fragment
- * est donc le demi-disque proximal compris entre le plateau et la coupe.
+ * est limité par l'interligne (le plateau s'il est tracé) : tout le tibia proximal à l'arc, rien
+ * du fémur.
  */
 export function tploBladeCut(
   center: Point,
@@ -296,5 +348,6 @@ export function tploBladeCut(
       Math.cos((n1 * Math.PI) / 180) * distal.x + Math.sin((n1 * Math.PI) / 180) * distal.y;
     mid = dot >= 0 ? n1 : a - 90;
   }
-  return bladeCut(center, radiusPx, mid, BLADE_SWEEP_DEFAULT);
+  const cut = bladeCut(center, radiusPx, mid, BLADE_SWEEP_DEFAULT);
+  return { ...cut, limit: plateau ? { a: plateau[0], b: plateau[1] } : defaultBladeLimit(cut) };
 }

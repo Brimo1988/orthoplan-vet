@@ -1191,6 +1191,51 @@
                       },
                       "endDeg": {
                         "type": "number"
+                      },
+                      "limit": {
+                        "description": "Interligne articulaire : le fragment TPLO s'arrête à cette droite",
+                        "type": "object",
+                        "properties": {
+                          "a": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number"
+                              },
+                              "y": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Point en pixels de l'image originale"
+                          },
+                          "b": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number"
+                              },
+                              "y": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Point en pixels de l'image originale"
+                          }
+                        },
+                        "required": [
+                          "a",
+                          "b"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
