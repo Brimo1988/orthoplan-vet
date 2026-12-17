@@ -139,6 +139,10 @@ describe("interligne : fragment limité au tibia (D61)", () => {
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(169.9);
     // Il descend jusqu'au bas de l'arc.
     expect(Math.max(...ys)).toBeCloseTo(260, 0);
+    // Crânial ET caudal : le fragment s'étend des deux côtés du centre jusqu'au bord du cercle.
+    const xs = poly.map((p) => p.x);
+    expect(Math.min(...xs)).toBeLessThan(145);
+    expect(Math.max(...xs)).toBeGreaterThan(255);
   });
 
   it("sans plateau : interligne par défaut reculé de 0,6 r, il suit la lame", () => {

@@ -66,7 +66,7 @@ public func arcSweepDeg(_ startDeg: Double, _ endDeg: Double) -> Double {
 }
 
 /// Contour fermé du fragment (pixels image), identique à `fragmentPolygon` côté web. Pour une
-/// coupe en arc, `limit` est l'interligne articulaire (TPLO) : voir `limitArcFragment`.
+/// coupe en arc, `limit` est l'interligne articulaire (TPLO) : voir `limitedBladeArc`.
 public func fragmentPolygon(_ cut: OsteotomyCut, imageWidthPx: Double, imageHeightPx: Double, arcSegments: Int = 72, limit: [Point2D]? = nil) throws -> [Point2D] {
     switch cut {
     case let .polygon(points):
@@ -80,33 +80,41 @@ public func fragmentPolygon(_ cut: OsteotomyCut, imageWidthPx: Double, imageHeig
         return try clipPolygonByLine(rect, a, b, keepSide: keepSide)
     case let .arc(center, radiusPx, startDeg, endDeg):
         guard radiusPx > 0 else { throw GeometryError.invalidInput("le rayon de l'arc doit être strictement positif") }
-        let sweep = arcSweepDeg(startDeg, endDeg)
+        var from = startDeg
+        var sweep = arcSweepDeg(startDeg, endDeg)
+        if let limit, limit.count == 2,
+           let span = limitedBladeArc(center: center, radiusPx: radiusPx, startDeg: startDeg, endDeg: endDeg, a: limit[0], b: limit[1]) {
+            from = span.startDeg
+            sweep = span.sweepDeg
+        }
         let n = max(2, Int((Double(arcSegments) * sweep / 360).rounded(.up)))
-        let pts = (0...n).map { i in
-            let t = degToRad(startDeg + sweep * Double(i) / Double(n))
+        return (0...n).map { i in
+            let t = degToRad(from + sweep * Double(i) / Double(n))
             return Point2D(x: center.x + radiusPx * cos(t), y: center.y + radiusPx * sin(t))
         }
-        if let limit, limit.count == 2 { return try limitArcFragment(pts, limit[0], limit[1], center: center) }
-        return pts
     }
 }
 
-/// Fragment d'arc limité par l'interligne (TPLO, D61) : l'arc, puis ses extrémités prolongées
-/// perpendiculairement jusqu'à l'interligne, découpé du côté de l'arc. Le plateau entier est pris,
-/// rien au-delà de l'interligne (fémur). Identique à `limitArcFragment` côté web.
-public func limitArcFragment(_ arc: [Point2D], _ a: Point2D, _ b: Point2D, center: Point2D) throws -> [Point2D] {
-    let d = Point2D(x: b.x - a.x, y: b.y - a.y)
-    let len2 = d.x * d.x + d.y * d.y
-    guard len2 > 1e-9, arc.count >= 2, let first = arc.first, let last = arc.last else { return arc }
-    func foot(_ p: Point2D) -> Point2D {
-        let t = ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / len2
-        return Point2D(x: a.x + d.x * t, y: a.y + d.y * t)
-    }
-    let poly = arc + [foot(last), foot(first)]
-    var side = lineSide(a, b, arc[arc.count / 2])
-    if side == .on { side = lineSide(a, b, center) }
-    if side == .on { return poly }
-    return try clipPolygonByLine(poly, a, b, keepSide: side)
+/// Coupe TPLO limitée par l'interligne (D61) : la partie du cercle de la lame du côté du tibia
+/// (celui du milieu de l'arc), d'un bord à l'autre de l'interligne. Le fragment est tout le disque
+/// sous l'interligne (tête du tibia crâniale et caudale), rien au-delà (fémur). Identique au web.
+public func limitedBladeArc(center: Point2D, radiusPx: Double, startDeg: Double, endDeg: Double, a: Point2D, b: Point2D) -> (startDeg: Double, sweepDeg: Double)? {
+    guard radiusPx > 0 else { return nil }
+    let dx = b.x - a.x, dy = b.y - a.y
+    let len = (dx * dx + dy * dy).squareRoot()
+    guard len > 1e-9 else { return nil }
+    let mid = degToRad(startDeg + arcSweepDeg(startDeg, endDeg) / 2)
+    let midPt = Point2D(x: center.x + radiusPx * cos(mid), y: center.y + radiusPx * sin(mid))
+    var nx = -dy / len, ny = dx / len
+    let m = (midPt.x - a.x) * nx + (midPt.y - a.y) * ny
+    guard abs(m) >= 1e-9 else { return nil }
+    if m < 0 { nx = -nx; ny = -ny }
+    let sc = (center.x - a.x) * nx + (center.y - a.y) * ny
+    let ratio = -sc / radiusPx
+    if ratio <= -1 { return (0, 360) }
+    let half = acos(min(1, ratio)) * 180 / .pi
+    let axis = atan2(ny, nx) * 180 / .pi
+    return (axis - half, 2 * half)
 }
 
 /// Angle (degrés) d'un point vu depuis un centre, convention horaire du plan.

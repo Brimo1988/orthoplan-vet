@@ -6,7 +6,7 @@ import {
   arcSweepDeg,
   clipPolygonByLine,
   fragmentPolygon,
-  limitArcFragment,
+  limitedBladeArc,
   lineSide,
   pickSize,
   planAngularCorrection,
@@ -315,7 +315,7 @@ describe("ostéotomie : arc limité par l'interligne (D61)", () => {
     for (const p of poly) expect(lineSide(limit.a, limit.b, p)).not.toBe("left");
     const ys = poly.map((p) => p.y);
     expect(Math.min(...ys)).toBeLessThan(95);
-    expect(Math.max(...ys)).toBeCloseTo(140, 6);
+    expect(Math.max(...ys)).toBeCloseTo(140, 1);
   });
 
   it("coupe l'arc quand l'interligne le traverse (cercle qui déborde sur le fémur)", () => {
@@ -324,14 +324,24 @@ describe("ostéotomie : arc limité par l'interligne (D61)", () => {
     for (const p of poly) expect(p.y).toBeGreaterThanOrEqual(120 - 1e-9);
   });
 
-  it("cas dégénérés : interligne nul, ou passant par l'arc et le centre", () => {
-    const arcOnly = fragmentPolygon(base, 300, 300);
-    expect(limitArcFragment(arcOnly, center, center, center)).toEqual(arcOnly);
-    const through = limitArcFragment(arcOnly, { x: 100, y: 0 }, { x: 100, y: 200 }, center);
-    expect(through.length).toBeGreaterThan(2);
-    const mid = arcOnly[Math.floor(arcOnly.length / 2)]!;
-    expect(limitArcFragment(arcOnly, mid, { x: mid.x, y: mid.y - 1 }, mid)).toHaveLength(
-      arcOnly.length + 2,
-    );
+  it("prend la tête du tibia des deux côtés du centre (crânial et caudal)", () => {
+    // Interligne passant par le centre, incliné : demi-disque complet côté arc.
+    const limit = { a: { x: 40, y: 85 }, b: { x: 160, y: 115 } };
+    const span = limitedBladeArc({ ...base, limit })!;
+    expect(span.sweepDeg).toBeCloseTo(180, 6);
+    const poly = fragmentPolygon({ ...base, limit }, 300, 300);
+    const xs = poly.map((p) => p.x);
+    expect(Math.min(...xs)).toBeLessThan(62);
+    expect(Math.max(...xs)).toBeGreaterThan(138);
+  });
+
+  it("cas limites : interligne nul, hors du cercle, ou sur le milieu de l'arc", () => {
+    expect(limitedBladeArc({ ...base, limit: { a: center, b: center } })).toBeNull();
+    expect(limitedBladeArc(base)).toBeNull();
+    const far = limitedBladeArc({ ...base, limit: { a: { x: 0, y: 10 }, b: { x: 300, y: 10 } } });
+    expect(far).toEqual({ startDeg: 0, sweepDeg: 360 });
+    const onMid = { a: { x: 0, y: 140 }, b: { x: 300, y: 140 } };
+    expect(limitedBladeArc({ ...base, limit: onMid })).toBeNull();
+    expect(limitedBladeArc({ ...base, radiusPx: 0, limit: onMid })).toBeNull();
   });
 });

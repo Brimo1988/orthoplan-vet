@@ -125,48 +125,63 @@ export function fragmentPolygon(
       if (!(cut.radiusPx > 0)) {
         throw new GeometryError("INVALID_INPUT", "le rayon de l'arc doit être strictement positif");
       }
-      const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
-      const n = Math.max(2, Math.ceil((arcSegments * sweep) / 360));
+      const span = (cut.limit && limitedBladeArc(cut)) || {
+        startDeg: cut.startDeg,
+        sweepDeg: arcSweepDeg(cut.startDeg, cut.endDeg),
+      };
+      const n = Math.max(2, Math.ceil((arcSegments * span.sweepDeg) / 360));
       const pts: Point[] = [];
       for (let i = 0; i <= n; i++) {
-        const t = degToRad(cut.startDeg + (sweep * i) / n);
+        const t = degToRad(span.startDeg + (span.sweepDeg * i) / n);
         pts.push({
           x: cut.center.x + cut.radiusPx * Math.cos(t),
           y: cut.center.y + cut.radiusPx * Math.sin(t),
         });
       }
-      return cut.limit ? limitArcFragment(pts, cut.limit.a, cut.limit.b, cut.center) : pts;
+      return pts;
     }
   }
 }
 
 /**
- * Fragment d'arc limité par l'interligne (TPLO) : l'arc, puis ses extrémités prolongées
- * perpendiculairement jusqu'à l'interligne, le tout découpé du côté de l'arc. Ainsi le plateau
- * entier est pris dans le fragment et rien n'est pris au-delà de l'interligne (fémur).
+ * Coupe TPLO limitée par l'interligne (D61) : la partie du cercle de la lame située du côté du
+ * tibia (celui du milieu de l'arc), d'un bord à l'autre de l'interligne. Le fragment est donc
+ * tout le disque de la lame sous l'interligne : la tête du tibia entière (crâniale ET caudale)
+ * comprise dans le cercle, rien au-delà de l'interligne (fémur). `null` sans interligne utilisable.
  */
-export function limitArcFragment(
-  arc: readonly Point[],
-  a: Point,
-  b: Point,
-  center: Point,
-): Point[] {
-  const d = sub(b, a);
-  const len2 = d.x * d.x + d.y * d.y;
-  if (!(len2 > 1e-9) || arc.length < 2) return [...arc];
-  const foot = (p: Point): Point => {
-    const t = ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / len2;
-    return { x: a.x + d.x * t, y: a.y + d.y * t };
+export function limitedBladeArc(cut: {
+  center: Point;
+  radiusPx: number;
+  startDeg: number;
+  endDeg: number;
+  limit?: { a: Point; b: Point };
+}): { startDeg: number; sweepDeg: number } | null {
+  const l = cut.limit;
+  if (!l || !(cut.radiusPx > 0)) return null;
+  const d = sub(l.b, l.a);
+  const len = Math.hypot(d.x, d.y);
+  if (!(len > 1e-9)) return null;
+  const mid = degToRad(cut.startDeg + arcSweepDeg(cut.startDeg, cut.endDeg) / 2);
+  const midPt = {
+    x: cut.center.x + cut.radiusPx * Math.cos(mid),
+    y: cut.center.y + cut.radiusPx * Math.sin(mid),
   };
-  const first = arc[0]!;
-  const last = arc[arc.length - 1]!;
-  const poly = [...arc, foot(last), foot(first)];
-  // Côté conservé : celui du milieu de l'arc (le tibia), sinon celui du centre.
-  const mid = arc[Math.floor(arc.length / 2)]!;
-  let side = lineSide(a, b, mid);
-  if (side === "on") side = lineSide(a, b, center);
-  if (side === "on") return poly;
-  return clipPolygonByLine(poly, a, b, side);
+  // Normale unitaire de l'interligne, tournée vers le côté conservé (celui du milieu de l'arc).
+  let nx = -d.y / len;
+  let ny = d.x / len;
+  const sideOf = (p: Point) => (p.x - l.a.x) * nx + (p.y - l.a.y) * ny;
+  const m = sideOf(midPt);
+  if (Math.abs(m) < 1e-9) return null;
+  if (m < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const sc = sideOf(cut.center);
+  const ratio = -sc / cut.radiusPx;
+  if (ratio <= -1) return { startDeg: 0, sweepDeg: 360 };
+  const half = radToDeg(Math.acos(Math.min(1, ratio)));
+  const axis = radToDeg(Math.atan2(ny, nx));
+  return { startDeg: axis - half, sweepDeg: 2 * half };
 }
 
 /** Angle (degrés) d'un point vu depuis un centre, dans la convention horaire du plan. */

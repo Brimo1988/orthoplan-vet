@@ -7,7 +7,7 @@
  *  - panneau « Planification » : coupes, réglages numériques, comparaison avant/après, assistants.
  */
 import { GeometryError } from "@orthoplan/core";
-import { arcSweepDeg } from "@orthoplan/core";
+import { arcSweepDeg, limitedBladeArc } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type { Context } from "konva/lib/Context";
 import { Check, CircleDashed, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
@@ -336,7 +336,9 @@ function BladeOverlay({
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
   const full = arcPoints(cut.center, cut.radiusPx, 0, 360).map(s);
-  const blade = arcPoints(cut.center, cut.radiusPx, cut.startDeg, sweep).map(s);
+  // La lame dessinée est la coupe réelle : le cercle sous l'interligne, d'un bord à l'autre.
+  const span = limitedBladeArc(cut) ?? { startDeg: cut.startDeg, sweepDeg: sweep };
+  const blade = arcPoints(cut.center, cut.radiusPx, span.startDeg, span.sweepDeg).map(s);
   const c = s(cut.center);
   const rScreen = Math.hypot(full[0]!.x - c.x, full[0]!.y - c.y);
   let moved: Point[];
