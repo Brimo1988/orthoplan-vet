@@ -72,6 +72,13 @@ public struct TploWizardResult: Equatable, Sendable {
     public let cut: OsteotomyCut
     /// Rotation du fragment proximal autour du centre.
     public let transform: FragmentTransform2D
+    /// Interligne qui borne le fragment (le plateau tibial) : rien du fémur n'est coupé.
+    public let jointLine: [Point2D]
+
+    /// Contour du fragment : arc de lame + tibia proximal jusqu'à l'interligne.
+    public func fragment(imageWidthPx: Double, imageHeightPx: Double) throws -> [Point2D] {
+        try fragmentPolygon(cut, imageWidthPx: imageWidthPx, imageHeightPx: imageHeightPx, limit: jointLine)
+    }
 
     public func row(_ key: String) -> Double? { rows.first { $0.key == key }?.value }
 }
@@ -125,6 +132,8 @@ public enum TploWizard {
             plateau: input.plateau,
             axis: input.axis
         )
-        return TploWizardResult(plan: r, rows: rows, warnings: warnings, cut: cut, transform: r.transform)
+        return TploWizardResult(
+            plan: r, rows: rows, warnings: warnings, cut: cut, transform: r.transform, jointLine: input.plateau
+        )
     }
 }

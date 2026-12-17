@@ -65,8 +65,9 @@ public func arcSweepDeg(_ startDeg: Double, _ endDeg: Double) -> Double {
     return s
 }
 
-/// Contour fermé du fragment (pixels image), identique à `fragmentPolygon` côté web.
-public func fragmentPolygon(_ cut: OsteotomyCut, imageWidthPx: Double, imageHeightPx: Double, arcSegments: Int = 72) throws -> [Point2D] {
+/// Contour fermé du fragment (pixels image), identique à `fragmentPolygon` côté web. Pour une
+/// coupe en arc, `limit` est l'interligne articulaire (TPLO) : voir `limitArcFragment`.
+public func fragmentPolygon(_ cut: OsteotomyCut, imageWidthPx: Double, imageHeightPx: Double, arcSegments: Int = 72, limit: [Point2D]? = nil) throws -> [Point2D] {
     switch cut {
     case let .polygon(points):
         guard points.count >= 3 else { throw GeometryError.invalidInput("un fragment polygonal exige au moins 3 points") }
@@ -81,11 +82,31 @@ public func fragmentPolygon(_ cut: OsteotomyCut, imageWidthPx: Double, imageHeig
         guard radiusPx > 0 else { throw GeometryError.invalidInput("le rayon de l'arc doit être strictement positif") }
         let sweep = arcSweepDeg(startDeg, endDeg)
         let n = max(2, Int((Double(arcSegments) * sweep / 360).rounded(.up)))
-        return (0...n).map { i in
+        let pts = (0...n).map { i in
             let t = degToRad(startDeg + sweep * Double(i) / Double(n))
             return Point2D(x: center.x + radiusPx * cos(t), y: center.y + radiusPx * sin(t))
         }
+        if let limit, limit.count == 2 { return try limitArcFragment(pts, limit[0], limit[1], center: center) }
+        return pts
     }
+}
+
+/// Fragment d'arc limité par l'interligne (TPLO, D61) : l'arc, puis ses extrémités prolongées
+/// perpendiculairement jusqu'à l'interligne, découpé du côté de l'arc. Le plateau entier est pris,
+/// rien au-delà de l'interligne (fémur). Identique à `limitArcFragment` côté web.
+public func limitArcFragment(_ arc: [Point2D], _ a: Point2D, _ b: Point2D, center: Point2D) throws -> [Point2D] {
+    let d = Point2D(x: b.x - a.x, y: b.y - a.y)
+    let len2 = d.x * d.x + d.y * d.y
+    guard len2 > 1e-9, arc.count >= 2, let first = arc.first, let last = arc.last else { return arc }
+    func foot(_ p: Point2D) -> Point2D {
+        let t = ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / len2
+        return Point2D(x: a.x + d.x * t, y: a.y + d.y * t)
+    }
+    let poly = arc + [foot(last), foot(first)]
+    var side = lineSide(a, b, arc[arc.count / 2])
+    if side == .on { side = lineSide(a, b, center) }
+    if side == .on { return poly }
+    return try clipPolygonByLine(poly, a, b, keepSide: side)
 }
 
 /// Angle (degrés) d'un point vu depuis un centre, convention horaire du plan.

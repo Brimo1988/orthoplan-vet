@@ -216,6 +216,8 @@ export function ObjectShape({ o, s, zoom, selected, label }: ShapeProps) {
 
 export const BLADE_RED = "#E5484D";
 export const BLADE_CYAN = "#38D6FF";
+/** Interligne fémoro-tibial qui borne le fragment TPLO. */
+export const LIMIT_YELLOW = "#F5D547";
 
 /** Poignées d'un objet sélectionné et modifiable (carrées ; rondes pour la lame). */
 export function Handles({
@@ -256,6 +258,23 @@ export function Handles({
               fill="rgba(10,12,15,0.45)"
               stroke={BLADE_CYAN}
               strokeWidth={3}
+              hitStrokeWidth={HIT + 8}
+            />
+          );
+        if (h.key === "blade.limitA" || h.key === "blade.limitB")
+          // Extrémités de l'interligne : losange jaune, à poser sur l'articulation.
+          return (
+            <Rect
+              key={h.key}
+              {...common}
+              width={13}
+              height={13}
+              offsetX={6.5}
+              offsetY={6.5}
+              rotation={45}
+              fill={LIMIT_YELLOW}
+              stroke="#0A0C0F"
+              strokeWidth={1.5}
               hitStrokeWidth={HIT + 8}
             />
           );

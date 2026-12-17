@@ -6,6 +6,7 @@
 import type { PlanObject, Point } from "@orthoplan/plan-schema";
 import {
   bladeRingPoint,
+  defaultBladeLimit,
   displayedPivot,
   isMoved,
   moveBlade,
@@ -13,6 +14,8 @@ import {
   orientBlade,
   rotateHandlePoint,
   rotationFromHandle,
+  setBladeLimitEnd,
+  withLimit,
 } from "./osteotomy";
 
 export interface Handle {
@@ -104,7 +107,10 @@ export function handlesOf(o: PlanObject): Handle[] {
 export function bladeHandles(o: PlanObject, phase: "blade" | "cut"): Handle[] {
   if (o.type !== "osteotomy" || o.cut.kind !== "arc") return handlesOf(o);
   if (phase === "cut") return [{ key: "rotate", point: rotateHandlePoint(o) }];
+  const limit = o.cut.limit ?? defaultBladeLimit(o.cut);
   return [
+    { key: "blade.limitA", point: limit.a },
+    { key: "blade.limitB", point: limit.b },
     { key: "blade.move", point: o.cut.center },
     { key: "blade.orient", point: bladeRingPoint(o.cut) },
     { key: "cut.radius", point: arcRadiusHandlePoint(o.cut) },
@@ -152,6 +158,10 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
       if (key === "blade.move") return moveBlade(o, p);
       if (key === "blade.orient")
         return o.cut.kind === "arc" ? { ...o, cut: orientBlade(o.cut, p) } : o;
+      if (key === "blade.limitA" || key === "blade.limitB")
+        return o.cut.kind === "arc"
+          ? { ...o, cut: setBladeLimitEnd(o.cut, key === "blade.limitA" ? "a" : "b", p) }
+          : o;
       const cut = o.cut;
       if (cut.kind === "polygon") {
         const i = idx(key, "cut.points.");
@@ -168,7 +178,7 @@ export function setHandle(o: PlanObject, key: string, p: Point): PlanObject {
       if (key === "cut.radius") {
         // Rayon de lame : distance du centre de la coupe à la poignée (au moins 2 px).
         const r = Math.hypot(p.x - cut.center.x, p.y - cut.center.y);
-        return r >= 2 ? { ...o, cut: { ...cut, radiusPx: r } } : o;
+        return r >= 2 ? { ...o, cut: withLimit(cut, { ...cut, radiusPx: r }) } : o;
       }
       return key === "cut.center" ? { ...o, cut: { ...cut, center: p } } : o;
     }

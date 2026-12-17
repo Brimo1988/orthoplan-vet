@@ -509,7 +509,7 @@
       "help": "Placez la lame, réglez sa taille et son orientation, puis lancez la coupe pour faire tourner le plateau.",
       "size": "Taille de lame",
       "opening": "Ouverture",
-      "bladeHelp": "Glissez le cercle cyan pour déplacer la lame, l'anneau cyan pour l'orienter (l'arc rouge passe de l'autre côté), le point rouge pour changer sa taille.",
+      "bladeHelp": "Glissez le cercle cyan pour déplacer la lame, l'anneau cyan pour l'orienter (l'arc rouge passe de l'autre côté), le point rouge pour changer sa taille. Posez la ligne jaune pointillée sur l'interligne fémoro-tibial : seul le tibia entre l'arc et cette ligne est coupé, jamais le fémur.",
       "start": "Commencer la coupe",
       "cutHelp": "Tournez le plateau en glissant l'anneau cyan, ou avec le curseur. La zone libérée apparaît en noir.",
       "cancel": "Annuler la coupe",
@@ -517,6 +517,7 @@
       "rotateLess": "Tourner de −0,5°",
       "rotateMore": "Tourner de +0,5°",
       "arcShort": "arc",
+      "jointLine": "Interligne",
       "results": {
         "size": "Lame",
         "rotation": "Rotation",

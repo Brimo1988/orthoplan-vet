@@ -6,6 +6,7 @@ import {
   arcSweepDeg,
   clipPolygonByLine,
   fragmentPolygon,
+  limitArcFragment,
   lineSide,
   pickSize,
   planAngularCorrection,
@@ -300,5 +301,37 @@ describe("validation des entrées", () => {
   });
   it("bearingDeg : convention horaire", () => {
     expect(bearingDeg(p0, { x: 0, y: 10 })).toBeCloseTo(90, 9);
+  });
+});
+
+describe("ostéotomie : arc limité par l'interligne (D61)", () => {
+  const center = { x: 100, y: 100 };
+  // Demi-cercle sous le centre (arc distal), rayon 40.
+  const base = { kind: "arc" as const, center, radiusPx: 40, startDeg: 0, endDeg: 180 };
+
+  it("prend le tibia jusqu'à l'interligne, rien au-delà", () => {
+    const limit = { a: { x: 40, y: 80 }, b: { x: 160, y: 90 } };
+    const poly = fragmentPolygon({ ...base, limit }, 300, 300);
+    for (const p of poly) expect(lineSide(limit.a, limit.b, p)).not.toBe("left");
+    const ys = poly.map((p) => p.y);
+    expect(Math.min(...ys)).toBeLessThan(95);
+    expect(Math.max(...ys)).toBeCloseTo(140, 6);
+  });
+
+  it("coupe l'arc quand l'interligne le traverse (cercle qui déborde sur le fémur)", () => {
+    const limit = { a: { x: 40, y: 120 }, b: { x: 160, y: 120 } };
+    const poly = fragmentPolygon({ ...base, limit }, 300, 300);
+    for (const p of poly) expect(p.y).toBeGreaterThanOrEqual(120 - 1e-9);
+  });
+
+  it("cas dégénérés : interligne nul, ou passant par l'arc et le centre", () => {
+    const arcOnly = fragmentPolygon(base, 300, 300);
+    expect(limitArcFragment(arcOnly, center, center, center)).toEqual(arcOnly);
+    const through = limitArcFragment(arcOnly, { x: 100, y: 0 }, { x: 100, y: 200 }, center);
+    expect(through.length).toBeGreaterThan(2);
+    const mid = arcOnly[Math.floor(arcOnly.length / 2)]!;
+    expect(limitArcFragment(arcOnly, mid, { x: mid.x, y: mid.y - 1 }, mid)).toHaveLength(
+      arcOnly.length + 2,
+    );
   });
 });

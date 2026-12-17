@@ -99,6 +99,11 @@ export const OsteotomyObject = z
           radiusPx: z.number().positive(),
           startDeg: finite,
           endDeg: finite,
+          limit: z
+            .object({ a: Point, b: Point })
+            .strict()
+            .optional()
+            .describe("Interligne articulaire : le fragment TPLO s'arrête à cette droite"),
         })
         .strict(),
     ]),

@@ -509,7 +509,7 @@
       "help": "Place the blade, set its size and direction, then start the cut to rotate the plateau.",
       "size": "Blade size",
       "opening": "Opening",
-      "bladeHelp": "Drag the cyan circle to move the blade, the cyan ring to aim it (the red arc goes on the other side), the red dot to change its size.",
+      "bladeHelp": "Drag the cyan circle to move the blade, the cyan ring to aim it (the red arc goes on the other side), the red dot to change its size. Put the yellow dashed line on the femorotibial joint line: only the tibia between the arc and that line is cut, never the femur.",
       "start": "Start cutting",
       "cutHelp": "Rotate the plateau by dragging the cyan ring, or with the slider. The freed area shows in black.",
       "cancel": "Cancel cut",
@@ -517,6 +517,7 @@
       "rotateLess": "Rotate −0.5°",
       "rotateMore": "Rotate +0.5°",
       "arcShort": "arc",
+      "jointLine": "Joint line",
       "results": {
         "size": "Blade",
         "rotation": "Rotation",

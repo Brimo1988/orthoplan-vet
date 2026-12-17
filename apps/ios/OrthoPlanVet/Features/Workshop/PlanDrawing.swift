@@ -55,7 +55,7 @@ enum PlanDrawing {
 
         // TPLO : coupe, fragment tourné, plateau, axe, centre.
         let t = item.tplo
-        if let r = item.tploResult, let outline = try? fragmentPolygon(r.cut, imageWidthPx: rect.width, imageHeightPx: rect.height) {
+        if let r = item.tploResult, let outline = try? r.fragment(imageWidthPx: rect.width, imageHeightPx: rect.height) {
             cg.saveGState()
             cg.setLineDash(phase: 0, lengths: [lw * 4, lw * 3])
             stroke(cg, path(outline, closed: false), orange.withAlphaComponent(0.7), lw)

@@ -22,6 +22,7 @@ import {
   bladeRingPoint,
   bladeTravelPx,
   buildOsteotomy,
+  defaultBladeLimit,
   displayedPivot,
   isMoved,
   isOsteotomy,
@@ -30,6 +31,7 @@ import {
   rotateHandlePoint,
   setBladeSweep,
   tploBladeCut,
+  withLimit,
   type Osteotomy,
 } from "@/lib/workshop/osteotomy";
 import { screenToImage } from "@/lib/workshop/viewport";
@@ -50,7 +52,7 @@ import {
   type WizardRow,
 } from "@/lib/workshop/wizards";
 import { cn } from "@/lib/utils";
-import { BLADE_CYAN, BLADE_RED } from "./object-shapes";
+import { BLADE_CYAN, BLADE_RED, LIMIT_YELLOW } from "./object-shapes";
 import { filterCss } from "./workshop-canvas";
 import type { ExtensionContext, WorkshopExtension } from "./workshop-editor";
 
@@ -345,6 +347,9 @@ function BladeOverlay({
   }
   const pv = s(displayedPivot(o.transform));
   const ring = s(phase === "cut" ? rotateHandlePoint(o) : bladeRingPoint(cut));
+  const lim = cut.limit ?? defaultBladeLimit(cut);
+  const la = s(lim.a);
+  const lb = s(lim.b);
   const mm = plan.calibration?.mmPerPx;
   const travel = bladeTravelPx(o);
   const len = (px: number) => (mm ? `${nf.format(px * mm)} mm` : `${nf.format(px)} px`);
@@ -386,6 +391,30 @@ function BladeOverlay({
         shadowOpacity={0.8}
         objId={o.id}
       />
+      {phase === "blade" && (
+        // Interligne fémoro-tibial : le fragment s'arrête là (rien du fémur au-delà).
+        <Group listening={false}>
+          <Line
+            points={[la.x, la.y, lb.x, lb.y]}
+            stroke={LIMIT_YELLOW}
+            strokeWidth={2}
+            dash={[8, 5]}
+            opacity={selected ? 1 : 0.7}
+          />
+          {selected && (
+            <Label x={lb.x + 8} y={lb.y - 10}>
+              <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
+              <Text
+                text={t("saw.jointLine")}
+                fill={LIMIT_YELLOW}
+                fontSize={12}
+                fontFamily={FONT}
+                padding={3}
+              />
+            </Label>
+          )}
+        </Group>
+      )}
       {selected && phase === "blade" && (
         <Line
           points={flat(arcPoints(cut.center, cut.radiusPx * 0.5, 0, 360).map(s))}
@@ -793,7 +822,10 @@ function OsteotomyControls({ o, ctx }: { o: Osteotomy; ctx: ExtensionContext }) 
 function withBladeRadius(plan: Plan, id: string, radiusPx: number): Plan {
   const cur = findObject(plan, id);
   if (!isBlade(cur) || cur.cut.kind !== "arc" || !(radiusPx > 0)) return plan;
-  const next = replaceObject(plan, { ...cur, cut: { ...cur.cut, radiusPx } });
+  const next = replaceObject(plan, {
+    ...cur,
+    cut: withLimit(cur.cut, { ...cur.cut, radiusPx }),
+  });
   return syncBladeFromCut(next, id);
 }
 
