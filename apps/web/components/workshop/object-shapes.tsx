@@ -215,7 +215,12 @@ export function ObjectShape({ o, s, zoom, selected, label }: ShapeProps) {
 }
 
 export const BLADE_RED = "#E5484D";
-export const BLADE_CYAN = "#38D6FF";
+/** Bleu clair du cercle de lame et de ses poignées (D64). */
+export const BLADE_CYAN = "#4FD8F0";
+/** Le cercle de lame bleu est un peu plus grand que le trait de coupe rouge. */
+export const BLADE_GUIDE_RATIO = 1.06;
+/** Rayon écran de l'anneau d'orientation / de rotation. */
+export const BLADE_RING_PX = 11;
 /** Interligne fémoro-tibial qui borne le fragment TPLO. */
 export const LIMIT_YELLOW = "#F5D547";
 
@@ -241,11 +246,11 @@ export function Handles({
             <Circle
               key={h.key}
               {...common}
-              radius={22}
-              fill="rgba(56,214,255,0.14)"
+              radius={9}
+              fill="rgba(79,216,240,0.10)"
               stroke={BLADE_CYAN}
-              strokeWidth={2.5}
-              hitStrokeWidth={HIT}
+              strokeWidth={1.5}
+              hitStrokeWidth={HIT + 16}
             />
           );
         if (h.key === "blade.orient" || (blade && h.key === "rotate"))
@@ -254,10 +259,10 @@ export function Handles({
             <Circle
               key={h.key}
               {...common}
-              radius={11}
-              fill="rgba(10,12,15,0.45)"
+              radius={BLADE_RING_PX}
+              fill="rgba(10,12,15,0.25)"
               stroke={BLADE_CYAN}
-              strokeWidth={3}
+              strokeWidth={1.75}
               hitStrokeWidth={HIT + 8}
             />
           );
@@ -284,10 +289,10 @@ export function Handles({
             <Circle
               key={h.key}
               {...common}
-              radius={8}
+              radius={blade ? 6 : 8}
               fill={blade ? BLADE_RED : "#F2A541"}
               stroke="#FFFFFF"
-              strokeWidth={2}
+              strokeWidth={blade ? 1.5 : 2}
               hitStrokeWidth={HIT + 8}
             />
           );

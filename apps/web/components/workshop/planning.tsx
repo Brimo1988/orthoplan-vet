@@ -7,13 +7,13 @@
  *  - panneau « Planification » : coupes, réglages numériques, comparaison avant/après, assistants.
  */
 import { GeometryError } from "@orthoplan/core";
-import { arcSweepDeg, limitedBladeArc } from "@orthoplan/core";
+import { arcSweepDeg } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type { Context } from "konva/lib/Context";
 import { Check, CircleDashed, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { Group, Label, Line, Shape, Tag, Text } from "react-konva";
+import { Circle, Group, Label, Line, Shape, Tag, Text } from "react-konva";
 import { isShown, findObject, addObject, replaceObject } from "@/lib/workshop/plan-ops";
 import { bladeHandles } from "@/lib/workshop/geometry-handles";
 import {
@@ -52,7 +52,13 @@ import {
   type WizardRow,
 } from "@/lib/workshop/wizards";
 import { cn } from "@/lib/utils";
-import { BLADE_CYAN, BLADE_RED, LIMIT_YELLOW } from "./object-shapes";
+import {
+  BLADE_CYAN,
+  BLADE_GUIDE_RATIO,
+  BLADE_RED,
+  BLADE_RING_PX,
+  LIMIT_YELLOW,
+} from "./object-shapes";
 import { filterCss } from "./workshop-canvas";
 import type { ExtensionContext, WorkshopExtension } from "./workshop-editor";
 
@@ -175,7 +181,7 @@ function FragmentImages({
         const { pivot, translation, rotationDeg } = o.transform;
         return (
           <Fragment key={o.id}>
-            {!ui.hideGap && <Line points={flat(outline)} closed fill="#0A0C0F" opacity={0.92} />}
+            {!ui.hideGap && <Line points={flat(outline)} closed fill="#000000" />}
             <Group
               x={pivot.x + translation.x}
               y={pivot.y + translation.y}
@@ -312,10 +318,10 @@ function arcPoints(c: Point, r: number, fromDeg: number, sweepDeg: number): Poin
 }
 
 /**
- * Lame (scie circulaire) dessinée comme dans un planificateur : cercle complet rouge pointillé,
- * arc de lame rouge épais, cercle cyan au centre, tige cyan vers l'anneau d'orientation. Après
- * « Commencer la coupe », le contour du plateau découpé suit la rotation et l'étiquette donne la
- * rotation et le déplacement le long de la lame.
+ * Lame (scie circulaire) dessinée comme dans un planificateur : trait de coupe rouge fin (cercle
+ * complet), cercle de lame bleu clair fin juste à l'extérieur, fine tige bleu clair du centre vers
+ * la poignée d'orientation / de rotation. Après « Commencer la coupe », seul le fragment tourne :
+ * la zone qu'il libère est noircie (repère image), sans contour supplémentaire (D64).
  */
 function BladeOverlay({
   o,
@@ -334,19 +340,10 @@ function BladeOverlay({
   const { plan, s } = ctx;
   const cut = o.cut;
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const sweep = arcSweepDeg(cut.startDeg, cut.endDeg);
   const full = arcPoints(cut.center, cut.radiusPx, 0, 360).map(s);
-  // La lame dessinée est la coupe réelle : le cercle sous l'interligne, d'un bord à l'autre.
-  const span = limitedBladeArc(cut) ?? { startDeg: cut.startDeg, sweepDeg: sweep };
-  const blade = arcPoints(cut.center, cut.radiusPx, span.startDeg, span.sweepDeg).map(s);
+  const guide = arcPoints(cut.center, cut.radiusPx * BLADE_GUIDE_RATIO, 0, 360).map(s);
   const c = s(cut.center);
   const rScreen = Math.hypot(full[0]!.x - c.x, full[0]!.y - c.y);
-  let moved: Point[];
-  try {
-    moved = isMoved(o.transform) ? movedOutlineOf(o, plan.image.widthPx, plan.image.heightPx) : [];
-  } catch {
-    moved = [];
-  }
   const pv = s(displayedPivot(o.transform));
   const ring = s(phase === "cut" ? rotateHandlePoint(o) : bladeRingPoint(cut));
   const lim = cut.limit ?? defaultBladeLimit(cut);
@@ -360,88 +357,61 @@ function BladeOverlay({
     phase === "cut" && travel
       ? `↻ ${nf.format(o.transform.rotationDeg)}° · ${t("saw.arcShort")} ${len(travel.arc)}`
       : `${t("saw.name")} ${size}`;
+  // La tige part du centre et s'arrête au bord de l'anneau (rayon 11 px écran).
+  const dx = ring.x - pv.x;
+  const dy = ring.y - pv.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const stem = { x: ring.x - (dx / d) * BLADE_RING_PX, y: ring.y - (dy / d) * BLADE_RING_PX };
   return (
     <Group>
+      {/* Cercle de lame bleu clair, fin, concentrique et un peu plus grand que la coupe. */}
+      <Line
+        points={flat(guide)}
+        closed
+        stroke={BLADE_CYAN}
+        strokeWidth={selected ? 1.5 : 1.25}
+        listening={false}
+      />
+      {/* Trait de coupe rouge fin : c'est lui qu'on saisit pour sélectionner la lame. */}
       <Line
         points={flat(full)}
         closed
         stroke={BLADE_RED}
         strokeWidth={1}
-        dash={[5, 5]}
-        opacity={0.6}
-        listening={false}
-      />
-      {moved.length > 0 && (
-        <Line
-          points={flat(moved.map(s))}
-          closed
-          stroke={BLADE_RED}
-          strokeWidth={1.5}
-          opacity={0.9}
-          listening={false}
-        />
-      )}
-      <Line
-        points={flat(blade)}
-        stroke={BLADE_RED}
-        strokeWidth={selected ? 6 : 5}
-        lineCap="round"
-        lineJoin="round"
-        hitStrokeWidth={28}
-        shadowColor="#000"
-        shadowBlur={selected ? 6 : 2}
-        shadowOpacity={0.8}
+        hitStrokeWidth={24}
         objId={o.id}
       />
-      {phase === "blade" && (
+      <Line
+        points={[pv.x, pv.y, stem.x, stem.y]}
+        stroke={BLADE_CYAN}
+        strokeWidth={1.25}
+        opacity={0.9}
+        listening={false}
+      />
+      {phase === "blade" && selected && (
         // Interligne fémoro-tibial : le fragment s'arrête là (rien du fémur au-delà).
         <Group listening={false}>
           <Line
             points={[la.x, la.y, lb.x, lb.y]}
             stroke={LIMIT_YELLOW}
-            strokeWidth={2}
-            dash={[8, 5]}
-            opacity={selected ? 1 : 0.7}
+            strokeWidth={1.25}
+            dash={[6, 4]}
+            opacity={0.85}
           />
-          {selected && (
-            <Label x={lb.x + 8} y={lb.y - 10}>
-              <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
-              <Text
-                text={t("saw.jointLine")}
-                fill={LIMIT_YELLOW}
-                fontSize={12}
-                fontFamily={FONT}
-                padding={3}
-              />
-            </Label>
-          )}
+          <Label x={lb.x + 8} y={lb.y - 10}>
+            <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
+            <Text
+              text={t("saw.jointLine")}
+              fill={LIMIT_YELLOW}
+              fontSize={12}
+              fontFamily={FONT}
+              padding={3}
+            />
+          </Label>
         </Group>
       )}
-      {selected && phase === "blade" && (
-        <Line
-          points={flat(arcPoints(cut.center, cut.radiusPx * 0.5, 0, 360).map(s))}
-          closed
-          stroke={BLADE_CYAN}
-          strokeWidth={1.5}
-          opacity={0.9}
-          listening={false}
-        />
-      )}
-      {selected && (
-        <Line
-          points={[pv.x, pv.y, ring.x, ring.y]}
-          stroke={BLADE_CYAN}
-          strokeWidth={2}
-          listening={false}
-        />
-      )}
-      <Line
-        points={[c.x - 6, c.y, c.x + 6, c.y, c.x, c.y, c.x, c.y - 6, c.x, c.y + 6]}
-        stroke={BLADE_RED}
-        strokeWidth={1.5}
-        listening={false}
-      />
-      {o.style.labelVisible && (
+      <Circle x={pv.x} y={pv.y} radius={2.5} fill={BLADE_RED} listening={false} />
+      {o.style.labelVisible && selected && (
         <Label x={c.x + rScreen * 0.5 + 8} y={c.y + 8} listening={false}>
           <Tag fill="rgba(10,12,15,0.78)" cornerRadius={3} />
           <Text text={text} fill="#FFFFFF" fontSize={13} fontFamily={FONT} padding={4} />
