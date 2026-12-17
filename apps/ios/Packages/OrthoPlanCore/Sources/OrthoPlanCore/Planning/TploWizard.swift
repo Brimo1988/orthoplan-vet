@@ -72,7 +72,7 @@ public struct TploWizardResult: Equatable, Sendable {
     public let cut: OsteotomyCut
     /// Rotation du fragment proximal autour du centre.
     public let transform: FragmentTransform2D
-    /// Interligne qui borne le fragment (le plateau tibial) : rien du fémur n'est coupé.
+    /// Interligne qui borne le fragment (le plateau tibial remonté d'une marge) : rien du fémur n'est coupé.
     public let jointLine: [Point2D]
 
     /// Contour du fragment : arc de lame + tibia proximal jusqu'à l'interligne.
@@ -133,7 +133,7 @@ public enum TploWizard {
             axis: input.axis
         )
         return TploWizardResult(
-            plan: r, rows: rows, warnings: warnings, cut: cut, transform: r.transform, jointLine: input.plateau
+            plan: r, rows: rows, warnings: warnings, cut: cut, transform: r.transform, jointLine: tploJointLine(input.plateau, cut: cut)
         )
     }
 }
