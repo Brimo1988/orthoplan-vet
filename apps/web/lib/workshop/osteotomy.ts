@@ -323,6 +323,9 @@ export function bladeTravelPx(o: Osteotomy): { arc: number; chord: number } | nu
  * est limité par l'interligne (le plateau s'il est tracé) : tout le tibia proximal à l'arc, rien
  * du fémur.
  */
+/** Marge de l'interligne au-dessus du plateau, en fraction du rayon de lame (D63). */
+export const JOINT_LINE_MARGIN = 0.12;
+
 export function tploBladeCut(
   center: Point,
   radiusPx: number,
@@ -349,5 +352,17 @@ export function tploBladeCut(
     mid = dot >= 0 ? n1 : a - 90;
   }
   const cut = bladeCut(center, radiusPx, mid, BLADE_SWEEP_DEFAULT);
-  return { ...cut, limit: plateau ? { a: plateau[0], b: plateau[1] } : defaultBladeLimit(cut) };
+  if (!plateau) return { ...cut, limit: defaultBladeLimit(cut) };
+  // Interligne : le plateau remonté de JOINT_LINE_MARGIN·r côté proximal, pour garder le bombement
+  // caudal du plateau (au-dessus de la droite entre ses deux points) dans le fragment.
+  const m = JOINT_LINE_MARGIN * radiusPx;
+  const ux = -Math.cos((mid * Math.PI) / 180) * m;
+  const uy = -Math.sin((mid * Math.PI) / 180) * m;
+  return {
+    ...cut,
+    limit: {
+      a: { x: plateau[0].x + ux, y: plateau[0].y + uy },
+      b: { x: plateau[1].x + ux, y: plateau[1].y + uy },
+    },
+  };
 }

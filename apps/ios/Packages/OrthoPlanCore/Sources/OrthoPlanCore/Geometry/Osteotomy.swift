@@ -160,6 +160,19 @@ public func tploBladeCut(_ center: Point2D, radiusPx: Double, plateau: [Point2D]
     )
 }
 
+/// Marge de l'interligne au-dessus du plateau, en fraction du rayon de lame (D63).
+public let jointLineMargin = 0.12
+
+/// Interligne TPLO : le plateau remonté de `jointLineMargin`·r côté proximal (opposé à l'arc),
+/// pour garder le bombement caudal du plateau dans le fragment.
+public func tploJointLine(_ plateau: [Point2D], cut: OsteotomyCut) -> [Point2D] {
+    guard plateau.count == 2, case let .arc(_, radiusPx, startDeg, _) = cut else { return plateau }
+    let mid = (startDeg + 90) * .pi / 180
+    let m = jointLineMargin * radiusPx
+    let ux = -cos(mid) * m, uy = -sin(mid) * m
+    return plateau.map { Point2D(x: $0.x + ux, y: $0.y + uy) }
+}
+
 public enum SizePickMode: Sendable { case nearest, up }
 
 /// Sélectionne une taille dans une liste : la plus proche, ou la plus petite ≥ valeur (« up »).

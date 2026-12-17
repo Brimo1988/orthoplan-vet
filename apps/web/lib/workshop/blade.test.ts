@@ -9,6 +9,7 @@ import {
   buildOsteotomy,
   defaultBladeLimit,
   limitFollowsBlade,
+  JOINT_LINE_MARGIN,
   moveBlade,
   orientBlade,
   rotationFromHandle,
@@ -122,21 +123,32 @@ describe("interligne : fragment limité au tibia (D61)", () => {
 
   it("rien au-delà de l'interligne (fémur), même quand le cercle le dépasse", () => {
     const o = tplo();
-    expect(arc(o).limit).toEqual({ a: plateau[0], b: plateau[1] });
+    const l = arc(o).limit!;
     const poly = frag(o);
-    const femur = lineSide(plateau[0], plateau[1], { x: 200, y: 100 });
-    for (const p of poly) {
-      const side = lineSide(plateau[0], plateau[1], p);
-      expect(side === femur).toBe(false);
-    }
+    const femur = lineSide(l.a, l.b, { x: 200, y: 100 });
+    for (const p of poly) expect(lineSide(l.a, l.b, p) === femur).toBe(false);
+  });
+
+  it("l'interligne est le plateau remonté d'une marge : le bombement du plateau est coupé (D63)", () => {
+    const o = tplo();
+    const l = arc(o).limit!;
+    const m = JOINT_LINE_MARGIN * 60;
+    // Décalé perpendiculairement au plateau, côté fémur, de m.
+    expect(Math.hypot(l.a.x - plateau[0].x, l.a.y - plateau[0].y)).toBeCloseTo(m, 6);
+    expect(Math.hypot(l.b.x - plateau[1].x, l.b.y - plateau[1].y)).toBeCloseTo(m, 6);
+    expect(l.a.y).toBeLessThan(plateau[0].y);
+    // Un point du plateau bombé (au-dessus de la droite plateau, sous l'interligne) est dans le fragment.
+    const bulge = { x: 230, y: 175 };
+    expect(lineSide(plateau[0], plateau[1], bulge)).not.toBe(lineSide(plateau[0], plateau[1], C));
+    expect(lineSide(l.a, l.b, bulge)).toBe(lineSide(l.a, l.b, C));
   });
 
   it("tout le tibia proximal entre l'arc et l'interligne est coupé (plateau inclus)", () => {
     const poly = frag(tplo());
     const ys = poly.map((p) => p.y);
-    // Le fragment remonte jusqu'au plateau (y ≈ 170–182), au-dessus du centre de la lame (y = 200).
-    expect(Math.min(...ys)).toBeLessThan(185);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(169.9);
+    // Le fragment remonte jusqu'à l'interligne (plateau y ≈ 170–182 moins la marge), au-dessus du centre.
+    expect(Math.min(...ys)).toBeLessThan(180);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(170 - JOINT_LINE_MARGIN * 60 - 0.5);
     // Il descend jusqu'au bas de l'arc.
     expect(Math.max(...ys)).toBeCloseTo(260, 0);
     // Crânial ET caudal : le fragment s'étend des deux côtés du centre jusqu'au bord du cercle.
