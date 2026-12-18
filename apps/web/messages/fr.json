@@ -229,15 +229,15 @@
       "text": "Texte"
     },
     "toolHints": {
-      "select": "Cliquez un objet pour le sélectionner ; glissez ses poignées pour le modifier.",
+      "select": "Touchez un objet pour le sélectionner ; glissez ses poignées pour le modifier. Touchez le croisement de deux lignes pour afficher l’angle (TPA).",
       "pan": "Glissez pour déplacer la vue.",
-      "calibrate": "Tracez un segment sur l'objet de taille connue (bille, règle).",
-      "distance": "Glissez d’une extrémité à l’autre (ou touchez les deux).",
+      "calibrate": "Appuyez sur une extrémité de l’objet de taille connue et glissez jusqu’à l’autre ; relâchez pour terminer.",
+      "distance": "Appuyez sur le premier point, glissez jusqu’au second, relâchez : la ligne s’arrête là. Touchez ensuite le croisement de deux lignes pour l’angle (TPA).",
       "angle3": "Cliquez un point, le sommet, puis le second point.",
-      "angle2Lines": "Tracez la première droite (2 clics), puis la seconde (2 clics).",
+      "angle2Lines": "Tracez chaque droite d’un seul geste : appuyez, glissez, relâchez.",
       "circle": "Cliquez trois points du contour.",
       "area": "Cliquez les sommets ; Entrée, double-clic ou clic sur le premier sommet pour terminer.",
-      "referenceLine": "Cliquez les deux points de la ligne.",
+      "referenceLine": "Appuyez sur le premier point, glissez jusqu’au second, relâchez. Touchez le croisement de deux lignes pour l’angle (TPA).",
       "text": "Cliquez où placer le texte."
     },
     "types": {
@@ -258,7 +258,8 @@
       "radius": "Rayon",
       "area": "Aire",
       "perimeter": "Périmètre",
-      "orientation": "Orientation"
+      "orientation": "Orientation",
+      "tpa": "Pente du plateau tibial (TPA)"
     },
     "undo": "Annuler (Ctrl+Z)",
     "redo": "Rétablir (Ctrl+Maj+Z)",

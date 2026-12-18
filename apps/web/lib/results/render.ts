@@ -8,7 +8,8 @@ import type { Implant } from "@orthoplan/implants";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import { filterCss } from "@/lib/workshop/filter";
 import { placeImplants } from "@/lib/workshop/implant-library";
-import { formatMeasure, measuresOf } from "@/lib/workshop/measurements";
+import { measureText } from "@/lib/workshop/measurements";
+import { isTpa, tpaGeometry } from "@/lib/workshop/angle-at";
 import { isMoved, isOsteotomy, OSTEOTOMY_COLOR, outlineOf } from "@/lib/workshop/osteotomy";
 import { isShown, objectsInDrawOrder } from "@/lib/workshop/plan-ops";
 import { imageToScreenMatrix } from "@/lib/workshop/viewport";
@@ -78,7 +79,8 @@ function anchorOf(o: PlanObject): Point | null {
     case "angle3":
       return o.vertex;
     case "angle2Lines":
-      return o.line2[1];
+      // TPA : étiquette au croisement plateau / axe.
+      return isTpa(o) ? (tpaGeometry(o.line1, o.line2)?.vertex ?? o.line2[1]) : o.line2[1];
     case "circle":
       return { x: o.center.x + o.radiusPx, y: o.center.y };
     case "area":
@@ -108,12 +110,36 @@ function drawObject(ctx: Ctx, o: PlanObject, f: (p: Point) => Point, scale: numb
       polyline(ctx, [f(o.a), f(o.vertex), f(o.c)]);
       ctx.stroke();
       break;
-    case "angle2Lines":
+    case "angle2Lines": {
       polyline(ctx, o.line1.map(f));
       ctx.stroke();
       polyline(ctx, o.line2.map(f));
       ctx.stroke();
+      // TPA (D65) : perpendiculaire à l'axe au croisement et arc jusqu'au plateau.
+      const g = isTpa(o)
+        ? tpaGeometry(o.line1.map(f) as [Point, Point], o.line2.map(f) as [Point, Point])
+        : null;
+      if (g) {
+        const r = 34 * unit;
+        const [p0, p1] = o.line1.map(f) as [Point, Point];
+        const len = Math.max(70 * unit, 0.6 * Math.hypot(p1.x - p0.x, p1.y - p0.y));
+        ctx.setLineDash([8 * unit, 5 * unit]);
+        polyline(ctx, [
+          { x: g.vertex.x - g.perp.x * len * 0.35, y: g.vertex.y - g.perp.y * len * 0.35 },
+          { x: g.vertex.x + g.perp.x * len, y: g.vertex.y + g.perp.y * len },
+        ]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const a1 = Math.atan2(g.perp.y, g.perp.x);
+        let d = Math.atan2(g.plat.y, g.plat.x) - a1;
+        while (d <= -Math.PI) d += 2 * Math.PI;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        ctx.beginPath();
+        ctx.arc(g.vertex.x, g.vertex.y, r, a1, a1 + d, d < 0);
+        ctx.stroke();
+      }
       break;
+    }
     case "circle": {
       const c = f(o.center);
       ctx.beginPath();
@@ -224,12 +250,7 @@ export function renderPlan(
     drawObject(ctx, o, f, frame.scale, unit);
     const at = anchorOf(o);
     if (!at || !o.style.labelVisible) continue;
-    const text =
-      o.type === "text"
-        ? o.text
-        : [o.label, ...measuresOf(o, plan.calibration).map((m) => formatMeasure(m, opts.locale))]
-            .filter(Boolean)
-            .join(" · ");
+    const text = o.type === "text" ? o.text : measureText(o, plan.calibration, opts.locale);
     if (text) label(ctx, text, f(at), o.style.color, unit);
   }
 

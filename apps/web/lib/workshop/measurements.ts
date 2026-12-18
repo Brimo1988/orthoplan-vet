@@ -11,12 +11,13 @@ import {
   signedAngleDeg,
 } from "@orthoplan/core";
 import type { Plan, PlanObject } from "@orthoplan/plan-schema";
+import { TPA_LABEL, isTpa, tpaDeg } from "./angle-at";
 
 export type Unit = "mm" | "px" | "deg" | "mm2" | "px2";
 
 export interface Measure {
   /** Clé de traduction du libellé (workshop.values.*). */
-  key: "length" | "angle" | "diameter" | "radius" | "area" | "perimeter" | "orientation";
+  key: "length" | "angle" | "diameter" | "radius" | "area" | "perimeter" | "orientation" | "tpa";
   value: number;
   unit: Unit;
 }
@@ -49,6 +50,8 @@ export function measuresOf(o: PlanObject, calibration: Plan["calibration"]): Mea
       case "angle3":
         return [{ key: "angle", value: angle3Deg(o.a, o.vertex, o.c), unit: "deg" }];
       case "angle2Lines":
+        // Angle créé au croisement plateau / axe : pente du plateau tibial (D65).
+        if (isTpa(o)) return [{ key: "tpa", value: tpaDeg(o.line1, o.line2), unit: "deg" }];
         return [{ key: "angle", value: angleBetweenLinesDeg(o.line1, o.line2), unit: "deg" }];
       case "circle":
         return [
@@ -82,4 +85,20 @@ export function formatMeasure(m: Pick<Measure, "value" | "unit">, locale: string
   }).format(m.value);
   const suffix = { mm: " mm", px: " px", deg: "°", mm2: " mm²", px2: " px²" }[m.unit];
   return `${n}${suffix}`;
+}
+
+/**
+ * Étiquette d'un objet sur l'image : « TPA 20,0° » pour une pente du plateau tibial, sinon
+ * « libellé · mesures ». `null` s'il n'y a rien à afficher.
+ */
+export function measureText(
+  o: PlanObject,
+  calibration: Plan["calibration"],
+  locale: string,
+): string | null {
+  const ms = measuresOf(o, calibration);
+  if (ms.length === 0) return o.label || null;
+  const values = ms.map((m) => formatMeasure(m, locale)).join(" · ");
+  if (isTpa(o)) return `${TPA_LABEL} ${values}`;
+  return (o.label ? `${o.label} · ` : "") + values;
 }

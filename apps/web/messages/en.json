@@ -229,15 +229,15 @@
       "text": "Text"
     },
     "toolHints": {
-      "select": "Click an object to select it; drag its handles to edit it.",
+      "select": "Tap an object to select it; drag its handles to edit it. Tap where two lines cross to show the angle (TPA).",
       "pan": "Drag to move the view.",
-      "calibrate": "Draw a segment across the object of known size (ball, ruler).",
-      "distance": "Drag from one end to the other (or tap both).",
+      "calibrate": "Press one end of the object of known size and drag to the other; release to finish.",
+      "distance": "Press the first point, drag to the second, release: the line stops there. Then tap where two lines cross for the angle (TPA).",
       "angle3": "Click a point, the vertex, then the second point.",
-      "angle2Lines": "Draw the first line (2 clicks), then the second (2 clicks).",
+      "angle2Lines": "Draw each line in one gesture: press, drag, release.",
       "circle": "Click three points on the outline.",
       "area": "Click the vertices; Enter, double-click or click the first vertex to finish.",
-      "referenceLine": "Click both points of the line.",
+      "referenceLine": "Press the first point, drag to the second, release. Tap where two lines cross for the angle (TPA).",
       "text": "Click where the text goes."
     },
     "types": {
@@ -258,7 +258,8 @@
       "radius": "Radius",
       "area": "Area",
       "perimeter": "Perimeter",
-      "orientation": "Orientation"
+      "orientation": "Orientation",
+      "tpa": "Tibial plateau angle (TPA)"
     },
     "undo": "Undo (Ctrl+Z)",
     "redo": "Redo (Ctrl+Shift+Z)",

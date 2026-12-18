@@ -37,7 +37,8 @@ import { useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
 import { translateObject, type Handle } from "@/lib/workshop/geometry-handles";
 import { canRedo, canUndo } from "@/lib/workshop/history";
-import { formatMeasure, measuresOf } from "@/lib/workshop/measurements";
+import { measureText, measuresOf } from "@/lib/workshop/measurements";
+import { ANGLE_LABEL, TPA_LABEL, existingAngleAt, findAngleAt } from "@/lib/workshop/angle-at";
 import {
   addObject,
   findObject,
@@ -383,9 +384,8 @@ export function WorkshopEditor({
 
   const labelFor = useCallback(
     (o: PlanObject) => {
-      const ms = measuresOf(o, plan.calibration);
-      if (ms.length === 0) return null;
-      return (o.label ? `${o.label} · ` : "") + ms.map((m) => formatMeasure(m, locale)).join(" · ");
+      if (measuresOf(o, plan.calibration).length === 0) return null;
+      return measureText(o, plan.calibration, locale);
     },
     [plan.calibration, locale],
   );
@@ -393,6 +393,38 @@ export function WorkshopEditor({
   const toScreen = useMemo(
     () => (viewport ? imageToScreenMatrix(viewport, plan.image) : null),
     [viewport, plan.image],
+  );
+
+  const onDraftUndo = useCallback(() => setDraft((d) => d.slice(0, -1)), []);
+
+  /** Toucher au croisement de deux lignes : mesure d'angle (TPA si ~ perpendiculaires), D65. */
+  const onAngleAt = useCallback(
+    (at: Point) => {
+      if (!toScreen) return false;
+      const hit = findAngleAt(plan, at, (q) => applyToPoint(toScreen, q));
+      if (!hit) return false;
+      const existing = existingAngleAt(plan, hit);
+      if (existing) {
+        setSelection(existing.id);
+        return true;
+      }
+      const o: PlanObject = {
+        id: crypto.randomUUID(),
+        layerId: activeLayerId,
+        label: hit.tpa ? TPA_LABEL : ANGLE_LABEL,
+        locked: false,
+        visible: true,
+        style: { color: "#F2C14E", strokeWidth: 2, labelVisible: true },
+        createdAt: new Date().toISOString(),
+        type: "angle2Lines",
+        line1: [hit.plateau[0], hit.plateau[1]],
+        line2: [hit.axis[0], hit.axis[1]],
+      };
+      dispatch({ type: "apply", fn: (p) => addObject(p, o) });
+      setSelection(o.id);
+      return true;
+    },
+    [toScreen, plan, activeLayerId, dispatch],
   );
   const ctx: ExtensionContext | null =
     viewport && toScreen
@@ -547,6 +579,8 @@ export function WorkshopEditor({
               onSelect={setSelection}
               draft={draft}
               onDraftPoint={onDraftPoint}
+              onDraftUndo={onDraftUndo}
+              onAngleAt={onAngleAt}
               onFinishArea={finishArea}
               hover={hover}
               onHover={setHover}
