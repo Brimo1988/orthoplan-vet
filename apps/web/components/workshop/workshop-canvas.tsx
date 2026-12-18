@@ -29,6 +29,7 @@ import {
 } from "@/lib/workshop/viewport";
 import { applyToPoint } from "@orthoplan/core";
 import { Handles, MeasureLabel, ObjectShape } from "./object-shapes";
+import { coincidesWithPlanLine } from "@/lib/workshop/angle-at";
 
 export interface CanvasProps {
   plan: Plan;
@@ -42,6 +43,13 @@ export interface CanvasProps {
   onSelect: (id: string | null) => void;
   draft: readonly Point[];
   onDraftPoint: (p: Point) => void;
+  /** Retire le dernier point du tracé en cours (appui relâché sans glisser). */
+  onDraftUndo: () => void;
+  /**
+   * Toucher à l'écran (sans glisser) : si deux lignes s'y croisent, l'éditeur crée ou sélectionne
+   * la mesure d'angle (TPA). Renvoie vrai si c'est le cas.
+   */
+  onAngleAt: (screen: Point) => boolean;
   onFinishArea: () => void;
   hover: Point | null;
   onHover: (p: Point | null) => void;
@@ -62,11 +70,30 @@ type Gesture =
   | { kind: "pinch"; dist: number; mid: Point; start: Viewport }
   | { kind: "move"; id: string; from: Point }
   | { kind: "handle"; id: string; key: string }
-  /** Tracé : doigt ou souris appuyé après la pose d'un point ; relâché plus loin = point suivant. */
-  | { kind: "draw"; start: Point; touch: boolean };
+  /**
+   * Tracé : doigt ou souris appuyé après la pose d'un point ; relâché plus loin = point suivant.
+   * `segment` : outil de ligne (le geste appuyer-glisser-relâcher trace toute la ligne) ;
+   * `fresh` : l'appui commençait une nouvelle ligne.
+   */
+  | { kind: "draw"; start: Point; touch: boolean; segment: boolean; fresh: boolean };
 
 /** Glissement minimal (pixels écran) pour qu'un relâchement pose le point suivant. */
 const DRAG_TO_DRAW_PX = 10;
+/** En deçà de ce déplacement (pixels écran), un appui-relâcher est un simple toucher. */
+const TAP_PX = 8;
+
+/**
+ * Outils de ligne (D65) : une ligne se trace d'un seul geste. Appuyer sur le premier point,
+ * glisser, relâcher sur le second ; relâcher sans avoir glissé n'ajoute rien.
+ */
+function isSegmentTool(tool: Tool): boolean {
+  return (
+    tool === "distance" ||
+    tool === "referenceLine" ||
+    tool === "calibrate" ||
+    tool === "angle2Lines"
+  );
+}
 
 export { filterCss };
 
@@ -76,6 +103,8 @@ export function WorkshopCanvas(p: CanvasProps) {
   const pointers = useRef(new Map<number, { pos: Point; type: string }>());
   const gesture = useRef<Gesture | null>(null);
   const penSeen = useRef(false);
+  /** Point d'appui du geste en cours et plus grand écart depuis (détection du simple toucher). */
+  const press = useRef<{ at: Point; moved: number } | null>(null);
   /** Loupe affichée pendant un tracé au doigt. */
   const [loupe, setLoupe] = useState(false);
 
@@ -114,10 +143,16 @@ export function WorkshopCanvas(p: CanvasProps) {
     pointers.current.set(evt.pointerId, { pos, type: evt.pointerType });
     if (evt.pointerType === "pen") penSeen.current = true;
 
+    if (pointers.current.size === 1) press.current = { at: pos, moved: 0 };
+    else press.current = null;
+
     if (pointers.current.size === 2) {
       // Deux doigts : pincement + déplacement. Un geste d'édition en cours est validé.
       if (gesture.current?.kind === "move" || gesture.current?.kind === "handle")
         p.dispatch({ type: "commit" });
+      // Le premier doigt d'une ligne commencée n'était pas un tracé : son point est retiré.
+      if (gesture.current?.kind === "draw" && gesture.current.segment) p.onDraftUndo();
+      p.onHover(null);
       setLoupe(false);
       const [a, b] = [...pointers.current.values()].map((x) => x.pos) as [Point, Point];
       gesture.current = {
@@ -150,12 +185,20 @@ export function WorkshopCanvas(p: CanvasProps) {
           return;
         }
       }
+      const segment = isSegmentTool(tool);
       const last = p.draft[p.draft.length - 1];
-      if (last && distancePx(s(last), pos) < 3) return; // double-clic : pas de point en double
+      // double-clic : pas de point en double
+      if (!segment && last && distancePx(s(last), pos) < 3) return;
       p.onDraftPoint(img);
-      // On peut aussi tracer d'un seul geste : appuyer sur le premier point, tirer la ligne,
-      // relâcher sur le second (comme sur papier). Le toucher-toucher reste possible.
-      gesture.current = { kind: "draw", start: pos, touch: evt.pointerType !== "mouse" };
+      // Lignes : appuyer sur le premier point, tirer la ligne, relâcher sur le second (comme sur
+      // papier) ; relâcher arrête le tracé. Autres outils : le toucher-toucher reste possible.
+      gesture.current = {
+        kind: "draw",
+        start: pos,
+        touch: evt.pointerType !== "mouse",
+        segment,
+        fresh: p.draft.length % 2 === 0,
+      };
       setLoupe(evt.pointerType === "touch");
       p.onHover(img);
       return;
@@ -184,6 +227,8 @@ export function WorkshopCanvas(p: CanvasProps) {
     const pos = local(evt, stage);
     const ptr = pointers.current.get(evt.pointerId);
     if (ptr) ptr.pos = pos;
+    if (ptr && press.current)
+      press.current.moved = Math.max(press.current.moved, distancePx(pos, press.current.at));
     const g = gesture.current;
 
     if (!g) {
@@ -241,24 +286,39 @@ export function WorkshopCanvas(p: CanvasProps) {
   }
 
   function onPointerUp(e: Konva.KonvaEventObject<PointerEvent>) {
-    pointers.current.delete(e.evt.pointerId);
+    const tracked = pointers.current.delete(e.evt.pointerId);
     const g = gesture.current;
+    const stage = e.target.getStage();
+    const pos = stage ? local(e.evt, stage) : (press.current?.at ?? { x: 0, y: 0 });
+    const cancelled = e.evt.type === "pointercancel";
+    const tap =
+      tracked &&
+      !cancelled &&
+      pointers.current.size === 0 &&
+      press.current !== null &&
+      Math.max(press.current.moved, distancePx(pos, press.current.at)) < TAP_PX;
+    if (pointers.current.size === 0) press.current = null;
     if (g?.kind === "move" || g?.kind === "handle") p.dispatch({ type: "commit" });
     if (g?.kind === "draw") {
-      const stage = e.target.getStage();
-      const pos = stage ? local(e.evt, stage) : g.start;
-      const needed = pointsNeeded(tool);
-      // `p.draft` contient déjà le point posé à l'appui (rendu entre-temps).
-      const room = needed === null || p.draft.length < needed;
-      if (
-        e.evt.type !== "pointercancel" &&
-        p.draft.length > 0 &&
-        room &&
-        distancePx(pos, g.start) >= DRAG_TO_DRAW_PX
-      )
-        p.onDraftPoint(toImage(pos));
+      const dragged = !cancelled && distancePx(pos, g.start) >= DRAG_TO_DRAW_PX;
+      if (g.segment) {
+        // Ligne : le relâcher termine le trait ; sans glisser, le point posé à l'appui est retiré.
+        if (dragged) p.onDraftPoint(toImage(pos));
+        else {
+          p.onDraftUndo();
+          // Un simple toucher sur le croisement de deux lignes affiche leur angle (TPA).
+          if (tap && g.fresh) p.onAngleAt(pos);
+        }
+      } else {
+        const needed = pointsNeeded(tool);
+        // `p.draft` contient déjà le point posé à l'appui (rendu entre-temps).
+        const room = needed === null || p.draft.length < needed;
+        if (dragged && p.draft.length > 0 && room) p.onDraftPoint(toImage(pos));
+      }
       if (g.touch) p.onHover(null);
       setLoupe(false);
+    } else if (tap && tool === "select") {
+      p.onAngleAt(pos);
     }
     if (pointers.current.size === 0) gesture.current = null;
     else if (g?.kind === "pinch") {
@@ -340,6 +400,11 @@ export function WorkshopCanvas(p: CanvasProps) {
             zoom={viewport.zoom}
             selected={o.id === p.selection}
             label={p.labelFor(o)}
+            hideLines={
+              o.type === "angle2Lines" &&
+              coincidesWithPlanLine(plan, o.line1) &&
+              coincidesWithPlanLine(plan, o.line2)
+            }
           />
         ))}
         {p.screenOverlays}
