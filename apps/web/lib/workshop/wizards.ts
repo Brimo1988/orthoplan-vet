@@ -10,6 +10,7 @@ import {
   circleFrom3Points,
   distancePx,
   lineSide,
+  orientTploLandmarks,
   pickSize,
   planAngularCorrection,
   planCcwo,
@@ -212,6 +213,24 @@ function upsertOsteotomy(
  * plateau depuis le centre. Une lame par défaut fixe (24 mm) débordait sur le fémur chez les
  * petits chiens (constaté sur des radiographies réelles).
  */
+/**
+ * Portée minimale de la lame TPLO depuis le centre (px) : au moins la longueur du plateau, et les
+ * deux points du plateau avec 10 % de marge. Une lame plus courte ne coupe qu'une partie de la tête
+ * tibiale (le bombement caudal et la partie crâniale restent attachés à la diaphyse).
+ */
+export const BLADE_REACH_MARGIN = 1.1;
+
+function plateauReachPx(center: Point, plateau: [Point, Point]): number {
+  return Math.max(
+    Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * BLADE_REACH_MARGIN,
+    distancePx(plateau[0], plateau[1]),
+  );
+}
+
+/**
+ * Lame retenue (mm) : la valeur saisie, sinon la plus petite lame générique qui englobe le plateau
+ * depuis le centre (null sans calibration ou si aucune lame générique ne suffit).
+ */
 export function tploBladeMm(
   plan: Plan,
   center: Point,
@@ -220,16 +239,19 @@ export function tploBladeMm(
 ): number | null {
   if (!plan.calibration) return null;
   if (bladeMm && bladeMm > 0) return bladeMm;
-  const reachMm =
-    Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) *
-    plan.calibration.mmPerPx;
+  const reachMm = plateauReachPx(center, plateau) * plan.calibration.mmPerPx;
   return pickSize(GENERIC_SIZES.tploBladeMm, reachMm, "up");
 }
 
+/**
+ * Rayon (px) de la coupe : la lame retenue, jamais plus petite que la portée du plateau, pour que
+ * la scie coupe toute la tête tibiale (une lame trop courte n'en coupait qu'une partie).
+ */
 function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
+  const reach = plateauReachPx(center, plateau);
   const mm = tploBladeMm(plan, center, plateau, bladeMm);
-  if (plan.calibration && mm) return mm / plan.calibration.mmPerPx;
-  return Math.max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * 1.1;
+  if (plan.calibration && mm) return Math.max(mm / plan.calibration.mmPerPx, reach);
+  return reach;
 }
 
 /** Bornes du rayon de lame réglable à la main (mm). */
@@ -276,11 +298,19 @@ export function syncBladeFromCut(plan: Plan, objectId: string): Plan {
   return setBladeRadius(plan, kind, o.cut.radiusPx * plan.calibration.mmPerPx);
 }
 
+/** Plateau et axe TPLO remis dans l'ordre [crânial, caudal] / [proximal, distal]. */
+export function tploLandmarks(input: WizardInput) {
+  const plateau = input.points.plateau ? two(input.points.plateau) : null;
+  const axis = input.points.axis ? two(input.points.axis) : null;
+  if (!plateau || !axis) return { plateau, axis };
+  const o = orientTploLandmarks(plateau, axis);
+  return { plateau: o.tibialPlateau, axis: o.mechanicalAxis };
+}
+
 /** Point de départ de la coupe TPLO : place l'ostéotomie dès la saisie du centre. */
 export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): Plan {
   const input = readWizard(plan, "tplo");
-  const plateau = input.points.plateau ? two(input.points.plateau) : null;
-  const axis = input.points.axis ? two(input.points.axis) : null;
+  const { plateau, axis } = tploLandmarks(input);
   const r = plateau
     ? arcRadiusPx(plan, center, plateau, input.params.bladeRadius)
     : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
@@ -309,19 +339,31 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
     needsCalibration: false,
     compute(input, plan) {
       const center = input.points.center![0]!;
-      const plateau = two(input.points.plateau);
-      const blade = tploBladeMm(plan, center, plateau, input.params.bladeRadius);
+      const oriented = orientTploLandmarks(two(input.points.plateau), two(input.points.axis));
+      const plateau = oriented.tibialPlateau;
+      const axis = oriented.mechanicalAxis;
+      const radiusPx = arcRadiusPx(plan, center, plateau, input.params.bladeRadius);
+      const blade = plan.calibration ? radiusPx * plan.calibration.mmPerPx : null;
       const r = planTploRotation({
         tibialPlateau: plateau,
-        mechanicalAxis: two(input.points.axis),
+        mechanicalAxis: axis,
         osteotomyCenter: center,
         targetTpaDeg: input.params.targetTpa,
         bladeRadiusMm: blade ?? undefined,
+        compensateEminence: true,
       });
       const warnings: string[] = [];
       if (!plan.calibration) warnings.push("noCalibrationChord");
-      if (Math.abs(r.predictedTpaDeg - r.targetTpaDeg) > 2) warnings.push("tploOffCenter");
+      if (Math.abs(r.predictedTpaDeg - r.targetTpaDeg) > 0.5) warnings.push("tploOffCenter");
       if (r.tpaDeg < r.targetTpaDeg) warnings.push("tpaBelowTarget");
+      const manual = input.params.bladeRadius;
+      if (
+        plan.calibration &&
+        manual &&
+        manual > 0 &&
+        manual / plan.calibration.mmPerPx < radiusPx - 1e-6
+      )
+        warnings.push("bladeEnlarged");
       return {
         rows: [
           { key: "tpa", value: r.tpaDeg, unit: "deg" },
@@ -342,7 +384,7 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
             center,
             arcRadiusPx(p, center, plateau, input.params.bladeRadius),
             plateau,
-            two(input.points.axis),
+            axis,
           );
           return upsertOsteotomy(p, kind, ctx, cut, r.transform, kind.toUpperCase());
         },
@@ -363,9 +405,13 @@ const ccwo: WizardDef = {
   ],
   needsCalibration: false,
   compute(input) {
+    const { tibialPlateau, mechanicalAxis } = orientTploLandmarks(
+      two(input.points.plateau),
+      two(input.points.axis),
+    );
     const r = planCcwo({
-      tibialPlateau: two(input.points.plateau),
-      mechanicalAxis: two(input.points.axis),
+      tibialPlateau,
+      mechanicalAxis,
       targetTpaDeg: input.params.targetTpa,
       cutLengthMm: input.params.cutLength ? input.params.cutLength : undefined,
     });

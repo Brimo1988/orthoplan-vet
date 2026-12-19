@@ -66,7 +66,7 @@ public struct WizardRow: Equatable, Sendable {
 public struct TploWizardResult: Equatable, Sendable {
     public let plan: TploPlan
     public let rows: [WizardRow]
-    /// Clés identiques au web : noCalibrationChord, tploOffCenter, tpaBelowTarget.
+    /// Clés identiques au web : noCalibrationChord, tploOffCenter, tpaBelowTarget, bladeEnlarged.
     public let warnings: [String]
     /// Coupe en arc à poser dans l'atelier.
     public let cut: OsteotomyCut
@@ -86,37 +86,57 @@ public struct TploWizardResult: Equatable, Sendable {
 public enum TploWizard {
     /// Lame effective : la valeur saisie, sinon la plus petite lame générique qui englobe le
     /// plateau depuis le centre (nil sans calibration ou si aucune lame générique ne suffit).
+    /// Portée minimale de la lame (identique au web) : la longueur du plateau, et ses deux points + 10 %.
+    public static let bladeReachMargin = 1.1
+
+    static func plateauReachPx(center: Point2D, plateau: [Point2D]) -> Double {
+        max(
+            max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * bladeReachMargin,
+            distancePx(plateau[0], plateau[1])
+        )
+    }
+
+    /// Lame retenue : la valeur saisie, sinon la plus petite lame générique qui englobe le
+    /// plateau depuis le centre (voir plateauReachPx) (nil sans calibration ou si aucune lame générique ne suffit).
     public static func bladeMm(mmPerPx: Double?, center: Point2D, plateau: [Point2D], bladeMm: Double? = nil) -> Double? {
         guard let mmPerPx, plateau.count == 2 else { return nil }
         if let bladeMm, bladeMm > 0 { return bladeMm }
-        let reachMm = max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * mmPerPx
+        let reachMm = plateauReachPx(center: center, plateau: plateau) * mmPerPx
         return pickSize(GenericSizes.tploBladeMm, reachMm, mode: .up)
     }
 
-    /// Rayon (px) de la coupe : rayon de lame si calibré, sinon 1,1 × la portée du plateau.
+    /// Rayon (px) de la coupe : la lame retenue, jamais plus petite que la portée du plateau.
     public static func arcRadiusPx(mmPerPx: Double?, center: Point2D, plateau: [Point2D], bladeMm: Double? = nil) -> Double {
+        let reach = plateauReachPx(center: center, plateau: plateau)
         if let mmPerPx, let mm = Self.bladeMm(mmPerPx: mmPerPx, center: center, plateau: plateau, bladeMm: bladeMm) {
-            return mm / mmPerPx
+            return max(mm / mmPerPx, reach)
         }
-        return max(distancePx(center, plateau[0]), distancePx(center, plateau[1])) * 1.1
+        return reach
     }
 
-    public static func compute(_ input: TploWizardInput, mmPerPx: Double?) throws -> TploWizardResult {
-        guard input.plateau.count == 2, input.axis.count == 2, let center = input.center else {
+    public static func compute(_ raw: TploWizardInput, mmPerPx: Double?) throws -> TploWizardResult {
+        guard raw.plateau.count == 2, raw.axis.count == 2, let center = raw.center else {
             throw GeometryError.invalidInput("saisie TPLO incomplète")
         }
-        let blade = bladeMm(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm)
+        var input = raw
+        (input.plateau, input.axis) = orientTploLandmarks(plateau: raw.plateau, axis: raw.axis)
+        let radiusPx = arcRadiusPx(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm)
+        let blade = mmPerPx.map { radiusPx * $0 }
         let r = try planTploRotation(TploPlanInput(
             tibialPlateau: Line2D(input.plateau[0], input.plateau[1]),
             mechanicalAxis: Line2D(input.axis[0], input.axis[1]),
             osteotomyCenter: center,
             targetTpaDeg: input.targetTpaDeg,
-            bladeRadiusMm: blade
+            bladeRadiusMm: blade,
+            compensateEminence: true
         ))
         var warnings: [String] = []
         if mmPerPx == nil { warnings.append("noCalibrationChord") }
-        if abs(r.predictedTpaDeg - r.targetTpaDeg) > 2 { warnings.append("tploOffCenter") }
+        if abs(r.predictedTpaDeg - r.targetTpaDeg) > 0.5 { warnings.append("tploOffCenter") }
         if r.tpaDeg < r.targetTpaDeg { warnings.append("tpaBelowTarget") }
+        if let mmPerPx, case let manual = input.bladeRadiusMm, manual > 0, manual / mmPerPx < radiusPx - 1e-6 {
+            warnings.append("bladeEnlarged")
+        }
         let rows = [
             WizardRow(key: "tpa", value: r.tpaDeg, unit: .deg),
             WizardRow(key: "targetTpa", value: r.targetTpaDeg, unit: .deg),
@@ -128,7 +148,7 @@ public enum TploWizard {
         ]
         let cut = tploBladeCut(
             center,
-            radiusPx: arcRadiusPx(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm),
+            radiusPx: radiusPx,
             plateau: input.plateau,
             axis: input.axis
         )
