@@ -214,4 +214,15 @@ final class WizardParityTests: XCTestCase {
         }
         XCTAssertGreaterThan(ref.plan.tpaDeg, 0)
     }
+
+    func testTploBladeCappedToTibialHead() throws {
+        let plateau = [Point2D(x: 450, y: 300), Point2D(x: 540, y: 340)]
+        let center = Point2D(x: 500, y: 330)
+        let r = try TploWizard.compute(
+            TploWizardInput(plateau: plateau, axis: [Point2D(x: 500, y: 310), Point2D(x: 490, y: 950)], center: center, targetTpaDeg: 5, bladeRadiusMm: 0),
+            mmPerPx: 0.015
+        )
+        XCTAssertTrue(r.warnings.contains("bladeCapped"))
+        XCTAssertLessThan(TploWizard.arcRadiusPx(mmPerPx: 0.015, center: center, plateau: plateau), 160)
+    }
 }

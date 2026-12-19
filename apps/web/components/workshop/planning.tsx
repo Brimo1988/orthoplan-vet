@@ -43,6 +43,7 @@ import {
   computeWizard,
   setBladeRadius,
   syncBladeFromCut,
+  arcRadiusPx,
   tploBladeMm,
   tploLandmarks,
   placeTploCenter,
@@ -509,9 +510,11 @@ function startBlade(ctx: ExtensionContext, t: T, setUi: Setter) {
         ),
       });
       const mmPerPx = plan.calibration?.mmPerPx;
-      const mm = plateau ? tploBladeMm(plan, center, plateau) : 24;
-      const radiusPx =
-        mmPerPx && mm ? mm / mmPerPx : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
+      const radiusPx = plateau
+        ? arcRadiusPx(plan, center, plateau)
+        : mmPerPx
+          ? 24 / mmPerPx
+          : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
       const o = buildOsteotomy(tploBladeCut(center, radiusPx, plateau, axis), {
         id: crypto.randomUUID(),
         now: new Date().toISOString(),
