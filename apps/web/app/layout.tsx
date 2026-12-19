@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { SiteLockGate } from "@/components/site-lock-gate";
 import { DataProviders } from "@/lib/data/repository-context";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,7 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>
-          <DataProviders>{children}</DataProviders>
+          <SiteLockGate>
+            <DataProviders>{children}</DataProviders>
+          </SiteLockGate>
           <ServiceWorkerRegister />
         </NextIntlClientProvider>
       </body>

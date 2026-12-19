@@ -754,5 +754,11 @@
     "deleted": "Toutes vos données ont été supprimées.",
     "deleteAccount": "Pour fermer aussi votre compte, contactez le responsable ci-dessus : la suppression du compte efface tout en cascade.",
     "error": "L'opération a échoué. Réessayez."
+  },
+  "siteLock": {
+    "title": "Accès protégé",
+    "label": "Mot de passe",
+    "submit": "Entrer",
+    "wrong": "Mot de passe incorrect."
   }
 }
