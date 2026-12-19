@@ -302,6 +302,46 @@ describe("TPA et TPLO", () => {
       expect(Math.abs(Math.abs(plan.rotationDeg) - (tpa - target))).toBeLessThan(1e-9);
     }
   });
+  it("compense l'éminence : TPA postopératoire = cible même centre décentré", () => {
+    const r = rng(21);
+    for (let k = 0; k < 200; k++) {
+      const tpa = 15 + r() * 25;
+      const target = r() * 8;
+      const pl = plateauFor(tpa);
+      const center = P(r() * 60 - 30, r() * 80 - 20);
+      const plan = planTploRotation({
+        tibialPlateau: pl,
+        mechanicalAxis: axis,
+        osteotomyCenter: center,
+        targetTpaDeg: target,
+        compensateEminence: true,
+      });
+      expect(plan.eminenceCompensated).toBe(true);
+      expect(Math.abs(plan.predictedTpaDeg - target)).toBeLessThan(1e-6);
+      expect(plan.transform.rotationDeg).toBe(plan.rotationDeg);
+    }
+  });
+  it("sans compensation : rotation classique et TPA prévu décalé si décentré", () => {
+    const plan = planTploRotation({
+      tibialPlateau: plateauFor(25),
+      mechanicalAxis: axis,
+      osteotomyCenter: P(0, 150),
+      targetTpaDeg: 5,
+    });
+    expect(plan.eminenceCompensated).toBe(false);
+    close(Math.abs(plan.rotationDeg), 20, 1e-9);
+    expect(plan.classicRotationDeg).toBe(plan.rotationDeg);
+    expect(Math.abs(plan.predictedTpaDeg - 5)).toBeGreaterThan(1);
+    const comp = planTploRotation({
+      tibialPlateau: plateauFor(25),
+      mechanicalAxis: axis,
+      osteotomyCenter: P(0, 150),
+      targetTpaDeg: 5,
+      compensateEminence: true,
+    });
+    close(comp.predictedTpaDeg, 5, 1e-6);
+    close(comp.classicRotationDeg, plan.rotationDeg, 1e-9);
+  });
   it("valide ses entrées", () => {
     const base = { tibialPlateau: plateauFor(25), mechanicalAxis: axis, osteotomyCenter: P(0, 20) };
     expect(code(() => planTploRotation({ ...base, targetTpaDeg: 95 }))).toBe("INVALID_INPUT");

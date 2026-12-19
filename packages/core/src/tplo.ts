@@ -64,6 +64,13 @@ export interface TploPlanInput {
   targetTpaDeg?: number;
   /** Rayon de la lame (mm), pour la corde et l'arc. */
   bladeRadiusMm?: number;
+  /**
+   * Compense le déplacement de l'éminence (défaut : non, méthode classique Δ = TPA − cible).
+   * Avec `true`, la rotation est résolue pour que le TPA mesuré sur l'axe POSTOPÉRATOIRE
+   * (éminence tournée → talus) soit exactement la cible, même si le centre n'est pas sur
+   * l'éminence.
+   */
+  compensateEminence?: boolean;
 }
 
 export interface TploPlan {
@@ -78,8 +85,12 @@ export interface TploPlan {
   transform: FragmentTransform;
   /** Plateau après rotation. */
   rotatedPlateau: [Point, Point];
-  /** TPA du plateau tourné, mesuré sur l'axe préopératoire (= cible, par construction). */
+  /** TPA du plateau tourné, mesuré sur l'axe préopératoire (= cible en méthode classique). */
   resultingTpaDeg: number;
+  /** Rotation de la méthode classique (Δ = TPA − cible), signée. */
+  classicRotationDeg: number;
+  /** Vrai si la rotation a été résolue en compensant le déplacement de l'éminence. */
+  eminenceCompensated: boolean;
   /**
    * TPA prédit en tenant compte du déplacement de l'éminence, qui appartient au fragment
    * proximal : l'axe fonctionnel postopératoire va de l'éminence TOURNÉE au talus. L'écart avec
@@ -108,7 +119,24 @@ export function planTploRotation(input: TploPlanInput): TploPlan {
     throw new GeometryError("DEGENERATE", "plateau tibial parallèle à l'axe fonctionnel");
   }
   const correction = tpa - target;
-  const rotationDeg = correction === 0 ? 0 : -s * correction;
+  const classic = correction === 0 ? 0 : -s * correction;
+
+  const predictedAt = (deg: number) => {
+    const m = rotationAbout(input.osteotomyCenter, deg);
+    return tibialPlateauAngleDeg(
+      [applyToPoint(m, cranial), applyToPoint(m, caudal)],
+      [applyToPoint(m, eminence), talus],
+    );
+  };
+  let rotationDeg = classic;
+  let compensated = false;
+  if (input.compensateEminence && correction !== 0) {
+    const solved = solveRotation(predictedAt, target, classic);
+    if (solved !== null) {
+      rotationDeg = solved;
+      compensated = true;
+    }
+  }
 
   const m = rotationAbout(input.osteotomyCenter, rotationDeg);
   const rotatedPlateau: [Point, Point] = [applyToPoint(m, cranial), applyToPoint(m, caudal)];
@@ -123,8 +151,35 @@ export function planTploRotation(input: TploPlanInput): TploPlan {
     transform: { pivot: input.osteotomyCenter, rotationDeg, translation: { x: 0, y: 0 } },
     rotatedPlateau,
     resultingTpaDeg: tibialPlateauAngleDeg(rotatedPlateau, input.mechanicalAxis),
+    classicRotationDeg: classic,
+    eminenceCompensated: compensated,
     predictedTpaDeg: tibialPlateauAngleDeg(rotatedPlateau, [rotatedEminence, talus]),
     chordMm: r === undefined ? null : rotationChordMm(rotationDeg, r),
     arcMm: r === undefined ? null : rotationArcMm(rotationDeg, r),
   };
+}
+
+/**
+ * Résout f(θ) = cible par la sécante, en partant de la rotation classique. Renvoie null si la
+ * solution n'est pas trouvée ou s'éloigne de plus de 30° de la rotation classique (géométrie
+ * aberrante : on garde alors la méthode classique).
+ */
+function solveRotation(f: (deg: number) => number, target: number, start: number): number | null {
+  let x0 = start;
+  let f0 = f(x0) - target;
+  if (Math.abs(f0) < 1e-10) return x0;
+  let x1 = start + (start >= 0 ? 1 : -1);
+  let f1 = f(x1) - target;
+  for (let k = 0; k < 40; k++) {
+    if (Math.abs(f1) < 1e-10) break;
+    const den = f1 - f0;
+    if (Math.abs(den) < 1e-14) return null;
+    const x2 = x1 - (f1 * (x1 - x0)) / den;
+    x0 = x1;
+    f0 = f1;
+    x1 = x2;
+    f1 = f(x1) - target;
+  }
+  if (!Number.isFinite(x1) || Math.abs(f1) > 1e-6 || Math.abs(x1 - start) > 30) return null;
+  return x1;
 }

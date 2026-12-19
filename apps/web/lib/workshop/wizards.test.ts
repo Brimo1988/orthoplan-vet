@@ -74,12 +74,11 @@ describe("assistant TPLO", () => {
       typeof cranial,
       typeof caudal,
     ];
-    expect(
-      tibialPlateauAngleDeg(moved, [
-        { x: 480, y: 310 },
-        { x: 480, y: 900 },
-      ]),
-    ).toBeCloseTo(5, 9);
+    // TPA mesuré comme sur la radio postopératoire : l'éminence a tourné avec le fragment.
+    const eminence = applyFragmentTransform(o.transform, { x: 480, y: 310 });
+    expect(tibialPlateauAngleDeg(moved, [eminence, { x: 480, y: 900 }])).toBeCloseTo(5, 6);
+    expect(r.rows.find((x) => x.key === "predictedTpa")!.value).toBeCloseTo(5, 6);
+    expect(r.warnings).not.toContain("tploOffCenter");
     // Le plan reste valide pour l'enregistrement.
     expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
     // Une seconde application réutilise la même ostéotomie.
@@ -115,17 +114,17 @@ describe("lame TPLO automatique", () => {
     expect(readWizard(plan, "tplo").params.bladeRadius).toBe(0);
     plan = placeTploCenter(plan, { x: 500, y: 300 }, ctx(plan));
     const r = computeWizard("tplo", plan)!;
-    expect(r.rows.find((x) => x.key === "suggestedBlade")!.value).toBe(15);
+    expect(r.rows.find((x) => x.key === "suggestedBlade")!.value).toBe(27);
     const o = findObject(plan, readWizard(plan, "tplo").objectId!);
-    expect(isOsteotomy(o) && o.cut.kind === "arc" && o.cut.radiusPx).toBeCloseTo(60, 6);
-    // Un rayon saisi reste prioritaire.
+    expect(isOsteotomy(o) && o.cut.kind === "arc" && o.cut.radiusPx).toBeCloseTo(108, 6);
+    // Un rayon saisi plus court que le plateau est agrandi à sa longueur. saisi reste prioritaire.
     plan = writeWizard(plan, "tplo", {
       ...readWizard(plan, "tplo"),
       params: { targetTpa: 5, bladeRadius: 24 },
     });
     const applied = computeWizard("tplo", plan)!.apply!(plan, ctx(plan)).plan;
     const o2 = findObject(applied, readWizard(applied, "tplo").objectId!);
-    expect(isOsteotomy(o2) && o2.cut.kind === "arc" && o2.cut.radiusPx).toBeCloseTo(96, 6);
+    expect(isOsteotomy(o2) && o2.cut.kind === "arc" && o2.cut.radiusPx).toBeCloseTo(100, 6);
     expect(() => Plan.parse(prepareForSave(applied))).not.toThrow();
   });
 });
@@ -161,7 +160,7 @@ describe("rayon de lame réglable", () => {
 
   it("le curseur redimensionne aussitôt la coupe, sans « Appliquer »", () => {
     let plan = calibrated();
-    expect(radius(plan)).toBeCloseTo(60, 6); // lame auto 15 mm
+    expect(radius(plan)).toBeCloseTo(108, 6); // lame auto 27 mm (≥ longueur du plateau)
     plan = setBladeRadius(plan, "tplo", 21);
     expect(readWizard(plan, "tplo").params.bladeRadius).toBe(21);
     expect(radius(plan)).toBeCloseTo(84, 6);
@@ -171,7 +170,7 @@ describe("rayon de lame réglable", () => {
     // Retour à la lame automatique.
     plan = setBladeRadius(plan, "tplo", 0);
     expect(readWizard(plan, "tplo").params.bladeRadius).toBe(0);
-    expect(radius(plan)).toBeCloseTo(60, 6);
+    expect(radius(plan)).toBeCloseTo(108, 6);
   });
 
   it("la poignée orange de l'arc règle le rayon et l'assistant le garde", () => {
@@ -185,6 +184,38 @@ describe("rayon de lame réglable", () => {
     expect(radius(plan)).toBeCloseTo(100, 6);
     const applied = computeWizard("tplo", plan)!.apply!(plan, ctx(plan)).plan;
     expect(radius(applied)).toBeCloseTo(100, 6);
+  });
+});
+
+describe("lame trop courte", () => {
+  it("est agrandie pour couper tout le plateau, avec un avertissement", () => {
+    let plan = setCalibration(base(), {
+      a: { x: 0, y: 0 },
+      b: { x: 100, y: 0 },
+      knownLengthMm: 25,
+      mmPerPx: 0.25,
+      method: "line",
+    });
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [
+          { x: 400, y: 300 },
+          { x: 600, y: 300 },
+        ],
+        axis: [
+          { x: 500, y: 300 },
+          { x: 500, y: 900 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 12 },
+    });
+    plan = placeTploCenter(plan, { x: 500, y: 300 }, ctx(plan));
+    const r = computeWizard("tplo", plan)!;
+    expect(r.warnings).toContain("bladeEnlarged");
+    const applied = r.apply!(plan, ctx(plan)).plan;
+    const o = findObject(applied, readWizard(applied, "tplo").objectId!);
+    // Au moins la longueur du plateau (200 px) : toute la tête tibiale est dans le fragment.
+    expect(isOsteotomy(o) && o.cut.kind === "arc" && o.cut.radiusPx).toBeCloseTo(200, 6);
   });
 });
 

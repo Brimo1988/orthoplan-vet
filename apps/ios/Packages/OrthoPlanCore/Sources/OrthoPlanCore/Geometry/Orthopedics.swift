@@ -71,14 +71,18 @@ public struct TploPlanInput: Equatable, Sendable {
     public var osteotomyCenter: Point2D
     public var targetTpaDeg: Double?
     public var bladeRadiusMm: Double?
+    /// Résout la rotation pour que le TPA mesuré sur l'axe postopératoire (éminence tournée) soit la cible.
+    public var compensateEminence: Bool
 
     public init(
         tibialPlateau: Line2D,
         mechanicalAxis: Line2D,
         osteotomyCenter: Point2D,
         targetTpaDeg: Double? = nil,
-        bladeRadiusMm: Double? = nil
+        bladeRadiusMm: Double? = nil,
+        compensateEminence: Bool = false
     ) {
+        self.compensateEminence = compensateEminence
         self.tibialPlateau = tibialPlateau
         self.mechanicalAxis = mechanicalAxis
         self.osteotomyCenter = osteotomyCenter
@@ -95,12 +99,37 @@ public struct TploPlan: Equatable, Sendable {
     public var rotationDeg: Double
     public var transform: FragmentTransform2D
     public var rotatedPlateau: Line2D
-    /// TPA du plateau tourné sur l'axe préopératoire (= cible).
+    /// TPA du plateau tourné sur l'axe préopératoire (= cible en méthode classique).
     public var resultingTpaDeg: Double
+    /// Rotation de la méthode classique (Δ = TPA − cible), signée.
+    public var classicRotationDeg: Double
+    /// Vrai si la rotation compense le déplacement de l'éminence.
+    public var eminenceCompensated: Bool
     /// TPA prédit avec l'éminence déplacée avec le fragment proximal.
     public var predictedTpaDeg: Double
     public var chordMm: Double?
     public var arcMm: Double?
+}
+
+/// Sécante depuis la rotation classique (identique au web) ; nil si non trouvée ou à plus de 30°.
+func solveTploRotation(_ f: (Double) -> Double, target: Double, start: Double) -> Double? {
+    var x0 = start
+    var f0 = f(x0) - target
+    if abs(f0) < 1e-10 { return x0 }
+    var x1 = start + (start >= 0 ? 1 : -1)
+    var f1 = f(x1) - target
+    for _ in 0..<40 {
+        if abs(f1) < 1e-10 { break }
+        let den = f1 - f0
+        if abs(den) < 1e-14 { return nil }
+        let x2 = x1 - f1 * (x1 - x0) / den
+        x0 = x1
+        f0 = f1
+        x1 = x2
+        f1 = f(x1) - target
+    }
+    if !x1.isFinite || !(abs(f1) <= 1e-6) || abs(x1 - start) > 30 { return nil }
+    return x1
 }
 
 /// Planifie la rotation TPLO pour atteindre le TPA cible (défaut 5°).
@@ -117,7 +146,23 @@ public func planTploRotation(_ input: TploPlanInput) throws -> TploPlan {
     guard side != 0 else { throw GeometryError.degenerate("plateau tibial parallèle à l'axe fonctionnel") }
     let s: Double = side > 0 ? 1 : -1
     let correction = tpa - target
-    let rotationDeg = correction == 0 ? 0 : -s * correction
+    let classic = correction == 0 ? 0 : -s * correction
+    var rotationDeg = classic
+    var compensated = false
+    if input.compensateEminence, correction != 0 {
+        let p = input.tibialPlateau, e = input.mechanicalAxis.a, talus = input.mechanicalAxis.b
+        let predictedAt: (Double) -> Double = { deg in
+            let m = rotationAbout(input.osteotomyCenter, deg: deg)
+            return (try? tibialPlateauAngleDeg(
+                tibialPlateau: Line2D(applyToPoint(m, p.a), applyToPoint(m, p.b)),
+                mechanicalAxis: Line2D(applyToPoint(m, e), talus)
+            )) ?? .nan
+        }
+        if let solved = solveTploRotation(predictedAt, target: target, start: classic) {
+            rotationDeg = solved
+            compensated = true
+        }
+    }
 
     let m = rotationAbout(input.osteotomyCenter, deg: rotationDeg)
     let rotatedPlateau = Line2D(applyToPoint(m, input.tibialPlateau.a), applyToPoint(m, input.tibialPlateau.b))
@@ -142,6 +187,8 @@ public func planTploRotation(_ input: TploPlanInput) throws -> TploPlan {
         transform: FragmentTransform2D(pivot: input.osteotomyCenter, rotationDeg: rotationDeg, translation: Point2D(x: 0, y: 0)),
         rotatedPlateau: rotatedPlateau,
         resultingTpaDeg: resulting,
+        classicRotationDeg: classic,
+        eminenceCompensated: compensated,
         predictedTpaDeg: predicted,
         chordMm: chord,
         arcMm: arc

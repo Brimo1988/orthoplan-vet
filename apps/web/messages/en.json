@@ -485,6 +485,7 @@
       "calibration": "This wizard needs a calibration.",
       "degenerate": "Degenerate geometry: redraw.",
       "noCalibrationChord": "Without calibration, chord and arc are in pixels.",
+      "bladeEnlarged": "The chosen blade did not reach the whole plateau: it is enlarged so the cut takes the whole tibial head.",
       "tploOffCenter": "The centre is far from the plateau/axis intersection: predicted TPA differs from the target.",
       "tpaBelowTarget": "Measured TPA is already below the target.",
       "ccwoSimplified": "Simplified convention: check the axis-shift correction.",

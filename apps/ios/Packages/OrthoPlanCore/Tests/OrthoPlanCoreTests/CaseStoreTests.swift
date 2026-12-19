@@ -36,7 +36,7 @@ final class CaseStoreTests: XCTestCase {
         let loaded = try store.load(a.id)
         XCTAssertEqual(loaded, a)
         XCTAssertEqual(loaded.mmPerPx ?? 0, 0.25, accuracy: 1e-12)
-        XCTAssertEqual(loaded.tploResult?.row("suggestedBlade"), 15)
+        XCTAssertEqual(loaded.tploResult?.row("suggestedBlade"), 30)
 
         let name = try store.storeImage(Data([1, 2, 3]), for: a.id, fileExtension: "png")
         XCTAssertEqual(name, "radiographie.png")
@@ -85,7 +85,7 @@ final class CaseStoreTests: XCTestCase {
         let tplo = try XCTUnwrap(report.sections.first { $0.title == "TPLO" })
         XCTAssertEqual(tplo.lines.first?.label, "Angle du plateau tibial (TPA)")
         XCTAssertEqual(tplo.lines.first?.value, "21,4°")
-        XCTAssertEqual(tplo.lines.last?.value, "15,0\u{00a0}mm")
+        XCTAssertEqual(tplo.lines.last?.value, "30,0\u{00a0}mm")
         let implants = try XCTUnwrap(report.sections.first { $0.title == "Implants (génériques)" })
         XCTAssertTrue(implants.lines.allSatisfy { $0.value.hasSuffix("chevauchement") })
         XCTAssertTrue(report.plainText.hasSuffix(PlanReport.disclaimer))
