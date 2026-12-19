@@ -1,4 +1,4 @@
-import { applyFragmentTransform, tibialPlateauAngleDeg } from "@orthoplan/core";
+import { applyFragmentTransform, fragmentPolygon, tibialPlateauAngleDeg } from "@orthoplan/core";
 import { Plan } from "@orthoplan/plan-schema";
 import { describe, expect, it } from "vitest";
 import { setHandle } from "./geometry-handles";
@@ -392,5 +392,36 @@ describe("assistants génériques", () => {
     expect(r.rows.find((x) => x.key === "canalWidth")!.value).toBeCloseTo(8, 9);
     const p = r.apply!(plan, ctx(plan)).plan;
     expect(p.objects.at(-1)!.type).toBe("circle");
+  });
+});
+
+describe("lame limitée à la tête tibiale (D69)", () => {
+  it("une calibration fausse ne fait plus tourner toute la radio", () => {
+    let plan = setCalibration(base(), {
+      mmPerPx: 0.015,
+      method: "manual",
+    } as unknown as NonNullable<Plan["calibration"]>);
+    const cranial = { x: 450, y: 300 };
+    const caudal = { x: 540, y: 340 };
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [cranial, caudal],
+        axis: [
+          { x: 500, y: 310 },
+          { x: 490, y: 950 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 0 },
+    });
+    plan = placeTploCenter(plan, { x: 500, y: 330 }, ctx(plan));
+    const r = computeWizard("tplo", plan)!;
+    expect(r.warnings).toContain("bladeCapped");
+    const applied = r.apply!(plan, ctx(plan)).plan;
+    const o = findObject(applied, readWizard(applied, "tplo").objectId!);
+    if (!isOsteotomy(o) || o.cut.kind !== "arc") throw new Error("arc attendu");
+    // Portée = longueur du plateau (≈ 98 px) ; rayon ≤ 1,5 × portée, loin des 800 px d'avant.
+    expect(o.cut.radiusPx).toBeLessThan(160);
+    const ys = fragmentPolygon(o.cut, 1000, 1000).map((p) => p.y);
+    expect(Math.max(...ys)).toBeLessThan(500);
   });
 });

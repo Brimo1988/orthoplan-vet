@@ -66,7 +66,7 @@ public struct WizardRow: Equatable, Sendable {
 public struct TploWizardResult: Equatable, Sendable {
     public let plan: TploPlan
     public let rows: [WizardRow]
-    /// Clés identiques au web : noCalibrationChord, tploOffCenter, tpaBelowTarget, bladeEnlarged.
+    /// Clés identiques au web : noCalibrationChord, tploOffCenter, tpaBelowTarget, bladeEnlarged, bladeCapped.
     public let warnings: [String]
     /// Coupe en arc à poser dans l'atelier.
     public let cut: OsteotomyCut
@@ -88,6 +88,8 @@ public enum TploWizard {
     /// plateau depuis le centre (nil sans calibration ou si aucune lame générique ne suffit).
     /// Portée minimale de la lame (identique au web) : la longueur du plateau, et ses deux points + 10 %.
     public static let bladeReachMargin = 1.1
+    /// Rayon maximal de la coupe en multiple de la portée (D69, identique au web).
+    public static let bladeMaxReach = 1.5
 
     static func plateauReachPx(center: Point2D, plateau: [Point2D]) -> Double {
         max(
@@ -109,9 +111,15 @@ public enum TploWizard {
     public static func arcRadiusPx(mmPerPx: Double?, center: Point2D, plateau: [Point2D], bladeMm: Double? = nil) -> Double {
         let reach = plateauReachPx(center: center, plateau: plateau)
         if let mmPerPx, let mm = Self.bladeMm(mmPerPx: mmPerPx, center: center, plateau: plateau, bladeMm: bladeMm) {
-            return max(mm / mmPerPx, reach)
+            return min(max(mm / mmPerPx, reach), reach * bladeMaxReach)
         }
         return reach
+    }
+
+    /// Vrai si la lame retenue dépasse largement la tête tibiale (souvent une calibration fausse).
+    public static func bladeCapped(mmPerPx: Double?, center: Point2D, plateau: [Point2D], bladeMm: Double? = nil) -> Bool {
+        guard let mmPerPx, let mm = Self.bladeMm(mmPerPx: mmPerPx, center: center, plateau: plateau, bladeMm: bladeMm) else { return false }
+        return mm / mmPerPx > plateauReachPx(center: center, plateau: plateau) * bladeMaxReach + 1e-6
     }
 
     public static func compute(_ raw: TploWizardInput, mmPerPx: Double?) throws -> TploWizardResult {
@@ -137,6 +145,7 @@ public enum TploWizard {
         if let mmPerPx, case let manual = input.bladeRadiusMm, manual > 0, manual / mmPerPx < radiusPx - 1e-6 {
             warnings.append("bladeEnlarged")
         }
+        if bladeCapped(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm) { warnings.append("bladeCapped") }
         let rows = [
             WizardRow(key: "tpa", value: r.tpaDeg, unit: .deg),
             WizardRow(key: "targetTpa", value: r.targetTpaDeg, unit: .deg),

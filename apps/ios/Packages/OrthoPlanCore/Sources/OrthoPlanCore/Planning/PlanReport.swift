@@ -30,6 +30,7 @@ public struct PlanReport: Equatable, Sendable {
     public static let warningLabels: [String: String] = [
         "noCalibrationChord": "Sans calibration, la corde et l'arc ne peuvent pas être calculés en millimètres.",
         "bladeEnlarged": "La lame choisie ne couvrait pas tout le plateau : elle est agrandie pour couper toute la tête tibiale.",
+        "bladeCapped": "La lame choisie dépasse largement la tête tibiale (vérifiez la calibration) : la coupe est limitée à la tête du tibia.",
         "tploOffCenter": "Le centre est loin de l'intersection plateau/axe : le TPA prévu s'écarte de la cible.",
         "tpaBelowTarget": "Le TPA mesuré est déjà inférieur à la cible.",
     ]

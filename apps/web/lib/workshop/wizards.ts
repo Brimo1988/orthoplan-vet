@@ -219,6 +219,12 @@ function upsertOsteotomy(
  * tibiale (le bombement caudal et la partie crâniale restent attachés à la diaphyse).
  */
 export const BLADE_REACH_MARGIN = 1.1;
+/**
+ * Rayon maximal de la coupe, en multiple de la portée du plateau (D69) : la lame ne prend que la
+ * tête tibiale. Une lame bien plus grande (calibration fausse, mauvais centre) coupait presque toute
+ * la radio, qui tournait alors d'un bloc.
+ */
+export const BLADE_MAX_REACH = 1.5;
 
 function plateauReachPx(center: Point, plateau: [Point, Point]): number {
   return Math.max(
@@ -247,11 +253,20 @@ export function tploBladeMm(
  * Rayon (px) de la coupe : la lame retenue, jamais plus petite que la portée du plateau, pour que
  * la scie coupe toute la tête tibiale (une lame trop courte n'en coupait qu'une partie).
  */
-function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
+export function arcRadiusPx(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
   const reach = plateauReachPx(center, plateau);
   const mm = tploBladeMm(plan, center, plateau, bladeMm);
-  if (plan.calibration && mm) return Math.max(mm / plan.calibration.mmPerPx, reach);
+  if (plan.calibration && mm) {
+    return Math.min(Math.max(mm / plan.calibration.mmPerPx, reach), reach * BLADE_MAX_REACH);
+  }
   return reach;
+}
+
+/** Vrai si la lame retenue dépasse largement la tête tibiale (souvent une calibration fausse). */
+function bladeCapped(plan: Plan, center: Point, plateau: [Point, Point], bladeMm?: number) {
+  const mm = tploBladeMm(plan, center, plateau, bladeMm);
+  if (!plan.calibration || !mm) return false;
+  return mm / plan.calibration.mmPerPx > plateauReachPx(center, plateau) * BLADE_MAX_REACH + 1e-6;
 }
 
 /** Bornes du rayon de lame réglable à la main (mm). */
@@ -276,9 +291,13 @@ export function setBladeRadius(plan: Plan, kind: BladeKind, mm: number): Plan {
   const o = cur.objectId ? findObject(next, cur.objectId) : undefined;
   if (!isOsteotomy(o) || o.cut.kind !== "arc" || !plan.calibration) return next;
   let radiusPx: number;
-  if (clamped > 0) radiusPx = clamped / plan.calibration.mmPerPx;
-  else {
-    const plateau = cur.points.plateau ? two(cur.points.plateau) : null;
+  const plateau = cur.points.plateau ? two(cur.points.plateau) : null;
+  if (clamped > 0) {
+    radiusPx = clamped / plan.calibration.mmPerPx;
+    // Jamais plus que la tête tibiale (D69), même avec une calibration fausse.
+    if (plateau)
+      radiusPx = Math.min(radiusPx, plateauReachPx(o.cut.center, plateau) * BLADE_MAX_REACH);
+  } else {
     if (!plateau) return next;
     radiusPx = arcRadiusPx(next, o.cut.center, plateau);
   }
@@ -364,6 +383,8 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
         manual / plan.calibration.mmPerPx < radiusPx - 1e-6
       )
         warnings.push("bladeEnlarged");
+      if (bladeCapped(plan, center, plateau, input.params.bladeRadius))
+        warnings.push("bladeCapped");
       return {
         rows: [
           { key: "tpa", value: r.tpaDeg, unit: "deg" },
