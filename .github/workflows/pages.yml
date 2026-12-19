@@ -37,6 +37,8 @@ jobs:
           NEXT_PUBLIC_STATIC_EXPORT: "1"
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_TELEMETRY_DISABLED: "1"
+          # Verrou d'accès (D66) : sel, itérations et empreinte PBKDF2, jamais le mot de passe.
+          NEXT_PUBLIC_SITE_LOCK: "15969750a505e9be9c28635db13eb8a9:600000:eb342e78b451b6c52480d1007ef91ced0c6a2c3bec394c504e590c9c3e4ae3ec"
         run: |
           pnpm turbo run build --filter=@orthoplan/web
           touch apps/web/out/.nojekyll
