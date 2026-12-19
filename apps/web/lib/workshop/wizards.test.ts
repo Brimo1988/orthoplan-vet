@@ -6,6 +6,8 @@ import { bladeCut, buildOsteotomy, isOsteotomy } from "./osteotomy";
 import { replaceObject } from "./plan-ops";
 import { addObject, createPlan, findObject, prepareForSave, setCalibration } from "./plan-ops";
 import {
+  bladeTpaAfter,
+  bladeTpaPlan,
   computeWizard,
   isComplete,
   maxBladeRadiusPx,
@@ -498,5 +500,67 @@ describe("lame manuelle bornée à la tête tibiale (D70)", () => {
       method: "manual",
     } as unknown as NonNullable<Plan["calibration"]>);
     expect(maxBladeRadiusPx(plan, { x: 500, y: 330 })).toBeLessThanOrEqual(40 / 0.3 + 1e-9);
+  });
+});
+
+describe("lame manuelle : rotation calculée pour le TPA cible (D71)", () => {
+  const line = (plan: Plan, id: string, a: { x: number; y: number }, b: { x: number; y: number }) =>
+    addObject(plan, {
+      id,
+      layerId: plan.layers[0]!.id,
+      type: "distance",
+      a,
+      b,
+      locked: false,
+      visible: true,
+      style: { color: "#A78BFA", strokeWidth: 2, labelVisible: true },
+      createdAt: "2026-01-01T00:00:00.000Z",
+    } as never);
+  const withBlade = (plan: Plan) => {
+    const o = buildOsteotomy(bladeCut({ x: 500, y: 340 }, 60, 90, 180), {
+      id: "lame",
+      now: "2026-01-01T00:00:00.000Z",
+      layerId: plan.layers[1]!.id,
+      imageW: plan.image.widthPx,
+      imageH: plan.image.heightPx,
+      label: "Lame",
+    });
+    return addObject(plan, o);
+  };
+  // Plateau incliné (~24°) et axe presque vertical, tracés à la main comme sur l'iPhone.
+  const drawn = () =>
+    withBlade(
+      line(
+        line(base(), "plateau", { x: 440, y: 300 }, { x: 560, y: 354 }),
+        "axe",
+        { x: 505, y: 280 },
+        { x: 495, y: 950 },
+      ),
+    );
+
+  it("sans tracé, pas de calcul", () => {
+    expect(
+      bladeTpaPlan(withBlade(base()), findObject(withBlade(base()), "lame") as never),
+    ).toBeNull();
+  });
+
+  it("la rotation amène le plateau tracé à 5° (éminence comprise)", () => {
+    const plan = drawn();
+    const o = findObject(plan, "lame");
+    if (!isOsteotomy(o)) throw new Error("ostéotomie attendue");
+    const aim = bladeTpaPlan(plan, o)!;
+    expect(aim.tpaDeg).toBeGreaterThan(20);
+    expect(aim.targetTpaDeg).toBe(5);
+    expect(bladeTpaAfter(plan, o, aim.rotationDeg)!).toBeCloseTo(5, 4);
+    expect(bladeTpaAfter(plan, o, 0)!).toBeCloseTo(aim.tpaDeg, 6);
+  });
+
+  it("suit le TPA cible de l'assistant", () => {
+    let plan = drawn();
+    plan = writeWizard(plan, "tplo", { points: {}, params: { targetTpa: 7, bladeRadius: 0 } });
+    const o = findObject(plan, "lame");
+    if (!isOsteotomy(o)) throw new Error("ostéotomie attendue");
+    const aim = bladeTpaPlan(plan, o)!;
+    expect(bladeTpaAfter(plan, o, aim.rotationDeg)!).toBeCloseTo(7, 4);
   });
 });

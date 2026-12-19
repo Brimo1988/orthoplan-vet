@@ -10,7 +10,16 @@ import { GeometryError } from "@orthoplan/core";
 import { arcSweepDeg } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import type { Context } from "konva/lib/Context";
-import { Check, CircleDashed, Crosshair, Minus, Plus, RotateCcw, Scissors } from "lucide-react";
+import {
+  Check,
+  CircleDashed,
+  Crosshair,
+  Minus,
+  Plus,
+  RotateCcw,
+  Scissors,
+  Target,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Circle, Group, Label, Line, Shape, Tag, Text } from "react-konva";
@@ -46,6 +55,8 @@ import {
   syncBladeFromCut,
   arcRadiusPx,
   maxBladeRadiusPx,
+  bladeTpaPlan,
+  bladeTpaAfter,
   tploBladeMm,
   tploLandmarks,
   placeTploCenter,
@@ -887,6 +898,10 @@ function SawControls({
   const rot = o.transform.rotationDeg;
   const travel = bladeTravelPx(o)!;
   const ticks = `blade-ticks-${o.id}`;
+  // Rotation calculée depuis le plateau et l'axe tracés pour viser le TPA cible (D71).
+  const aim = bladeTpaPlan(plan, o);
+  const aimRot = aim ? Math.max(-60, Math.min(60, Math.round(aim.rotationDeg * 10) / 10)) : null;
+  const tpaAfter = aim ? bladeTpaAfter(plan, o, rot) : null;
 
   if (phase === "blade")
     return (
@@ -985,7 +1000,10 @@ function SawControls({
         <p className="text-xs text-muted">{t("saw.bladeHelp")}</p>
         <button
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-success px-3 py-2 text-sm font-medium text-primary-fg hover:opacity-90"
-          onClick={() => setUi((u) => ({ ...u, cutting: [...u.cutting, o.id] }))}
+          onClick={() => {
+            if (aimRot !== null) rotate("apply", aimRot);
+            setUi((u) => ({ ...u, cutting: [...u.cutting, o.id] }));
+          }}
           data-testid="saw-start"
         >
           <Scissors size={16} /> {t("saw.start")}
@@ -1002,6 +1020,12 @@ function SawControls({
             ["rotation", `${nf.format(rot)}°`],
             ["arc", `${nf.format(toUnit(travel.arc))} ${unit}`],
             ["chord", `${nf.format(toUnit(travel.chord))} ${unit}`],
+            ...(aim
+              ? ([
+                  ["tpa", `${nf.format(aim.tpaDeg)}°`],
+                  ["tpaAfter", tpaAfter === null ? "—" : `${nf.format(tpaAfter)}°`],
+                ] as const)
+              : []),
           ] as const
         ).map(([k, v]) => (
           <div key={k} className="flex justify-between gap-2 px-2 py-1">
@@ -1044,6 +1068,20 @@ function SawControls({
           <Plus size={14} />
         </button>
       </div>
+      {aim && aimRot !== null ? (
+        <button
+          className={cn(btn, "w-full justify-center")}
+          onClick={() => rotate("apply", aimRot)}
+          disabled={Math.abs(rot - aimRot) < 0.05}
+          data-testid="saw-aim"
+        >
+          <Target size={14} /> {t("saw.aim", { deg: nf.format(aim.targetTpaDeg) })}
+        </button>
+      ) : (
+        <p className="text-xs text-warning" data-testid="saw-no-landmarks">
+          {t("saw.noLandmarks")}
+        </p>
+      )}
       <p className="text-xs text-muted">{t("saw.cutHelp")}</p>
       <div className="flex gap-2">
         <button

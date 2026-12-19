@@ -7,6 +7,8 @@
  */
 import {
   GeometryError,
+  angleBetweenLinesDeg,
+  applyToPoint,
   circleFrom3Points,
   distancePx,
   lineSide,
@@ -18,10 +20,13 @@ import {
   planTploRotation,
   planTta,
   rigidAlign,
+  rotationAbout,
+  tibialPlateauAngleDeg,
   type FragmentTransform,
+  type TploPlan,
 } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
-import { addObject, findObject, replaceObject } from "./plan-ops";
+import { addObject, findObject, isShown, replaceObject } from "./plan-ops";
 import { buildOsteotomy, isOsteotomy, tploBladeCut, withLimit, type Osteotomy } from "./osteotomy";
 
 export const WIZARD_KINDS = [
@@ -373,6 +378,99 @@ export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): P
     ? { ...existing.transform, pivot: center }
     : { pivot: center, rotationDeg: 0, translation: { x: 0, y: 0 } };
   return upsertOsteotomy(plan, "tplo", ctx, cut, transform, "TPLO").plan;
+}
+
+/* ------------------------------------------------- rotation de la lame (D71) */
+
+type Seg = [Point, Point];
+
+/**
+ * Plateau tibial et axe fonctionnel servant à viser le TPA d'une lame posée à la main : ceux de
+ * l'assistant TPLO s'ils sont saisis, sinon les deux lignes tracées (mesure « TPA » ou deux
+ * segments presque perpendiculaires) dont le croisement est le plus proche du centre de la lame.
+ * La plus courte des deux lignes est le plateau.
+ */
+export function bladeLandmarks(plan: Plan, center: Point): { plateau: Seg; axis: Seg } | null {
+  const w = readWizard(plan, "tplo");
+  const { plateau, axis } = tploLandmarks({
+    ...w,
+    points: Object.fromEntries(Object.entries(w.points).filter(([, p]) => p.length === 2)),
+  });
+  if (plateau && axis) return { plateau, axis };
+  const lines: Seg[] = [];
+  const pairs: [Seg, Seg][] = [];
+  for (const o of plan.objects) {
+    if (!isShown(plan, o)) continue;
+    if (o.type === "distance" || o.type === "referenceLine") lines.push([o.a, o.b]);
+    else if (o.type === "angle2Lines") pairs.push([[...o.line1], [...o.line2]] as [Seg, Seg]);
+  }
+  for (let i = 0; i < lines.length; i++)
+    for (let j = i + 1; j < lines.length; j++) pairs.push([lines[i]!, lines[j]!]);
+  let best: { plateau: Seg; axis: Seg; d: number } | null = null;
+  for (const [a, b] of pairs) {
+    const la = distancePx(a[0], a[1]);
+    const lb = distancePx(b[0], b[1]);
+    if (la < 1 || lb < 1) continue;
+    if (angleBetweenLinesDeg(a, b) < 45) continue;
+    const x = crossing(a, b);
+    if (!x) continue;
+    const d = distancePx(x, center);
+    // Le croisement doit être sur la tête tibiale, pas à l'autre bout de l'image.
+    if (d > Math.max(la, lb)) continue;
+    const [p, q] = la <= lb ? [a, b] : [b, a];
+    if (!best || d < best.d) best = { plateau: p, axis: q, d };
+  }
+  if (!best) return null;
+  const o = orientTploLandmarks(best.plateau, best.axis);
+  return { plateau: o.tibialPlateau, axis: o.mechanicalAxis };
+}
+
+function crossing(a: Seg, b: Seg): Point | null {
+  const r = { x: a[1].x - a[0].x, y: a[1].y - a[0].y };
+  const s = { x: b[1].x - b[0].x, y: b[1].y - b[0].y };
+  const den = r.x * s.y - r.y * s.x;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((b[0].x - a[0].x) * s.y - (b[0].y - a[0].y) * s.x) / den;
+  return { x: a[0].x + t * r.x, y: a[0].y + t * r.y };
+}
+
+/**
+ * Rotation d'une lame posée à la main pour amener le plateau tibial au TPA cible (celui de
+ * l'assistant, 5° par défaut), autour du centre de la lame, en tenant compte de l'éminence qui
+ * tourne avec le fragment. Null si aucun plateau ni axe n'est tracé.
+ */
+export function bladeTpaPlan(plan: Plan, o: Osteotomy): TploPlan | null {
+  if (o.cut.kind !== "arc") return null;
+  const lm = bladeLandmarks(plan, o.cut.center);
+  if (!lm) return null;
+  const target = readWizard(plan, "tplo").params.targetTpa ?? 5;
+  try {
+    return planTploRotation({
+      tibialPlateau: lm.plateau,
+      mechanicalAxis: lm.axis,
+      osteotomyCenter: o.cut.center,
+      targetTpaDeg: target,
+      compensateEminence: true,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** TPA prédit après une rotation donnée de la lame (éminence tournée avec le fragment). */
+export function bladeTpaAfter(plan: Plan, o: Osteotomy, rotationDeg: number): number | null {
+  if (o.cut.kind !== "arc") return null;
+  const lm = bladeLandmarks(plan, o.cut.center);
+  if (!lm) return null;
+  const m = rotationAbout(o.cut.center, rotationDeg);
+  try {
+    return tibialPlateauAngleDeg(
+      [applyToPoint(m, lm.plateau[0]), applyToPoint(m, lm.plateau[1])],
+      [applyToPoint(m, lm.axis[0]), lm.axis[1]],
+    );
+  } catch {
+    return null;
+  }
 }
 
 /* -------------------------------------------------------------- définitions */

@@ -529,8 +529,12 @@
         "size": "Blade",
         "rotation": "Rotation",
         "arc": "Travel along blade",
-        "chord": "Chord"
-      }
+        "chord": "Chord",
+        "tpa": "Measured TPA",
+        "tpaAfter": "TPA after rotation"
+      },
+      "aim": "Aim for a {deg}° TPA",
+      "noLandmarks": "Draw the tibial plateau line and the tibial axis (or run the TPLO wizard): the rotation will be computed to reach the target TPA."
     }
   },
   "implants": {

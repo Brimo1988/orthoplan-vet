@@ -59,6 +59,8 @@ export interface CanvasProps {
   imageOverlays?: ReactNode;
   /** Couches supplémentaires dans le repère écran. */
   screenOverlays?: ReactNode;
+  /** Calques affichés seuls dans la vue « sans tracés ». */
+  bareOverlays?: ReactNode;
   /** Poignées imposées par une extension (lame : étape « lame » ou « coupe »). */
   handlesFor?: (o: PlanObject) => Handle[] | null;
   /** Masque l'image de base (aperçu « après » d'une ostéotomie, par exemple). */
@@ -381,6 +383,10 @@ export function WorkshopCanvas(p: CanvasProps) {
           {p.imageOverlays}
         </Group>
       </Layer>
+      {p.bare && (
+        // « Voir sans tracés » : la radio et les implants seulement, sans lignes ni lame (D71).
+        <Layer listening={false}>{p.bareOverlays}</Layer>
+      )}
       <Layer visible={!p.bare} listening={!p.bare}>
         {plan.calibration && tool === "calibrate" && (
           <>
