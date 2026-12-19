@@ -85,6 +85,53 @@ describe("assistant TPLO", () => {
     const again = computeWizard("tplo", applied)!.apply!(applied, ctx(applied)).plan;
     expect(again.objects.filter((x) => x.type === "osteotomy")).toHaveLength(1);
   });
+
+  it("l'ordre des touchers ne change rien : le plateau s'aplatit toujours", () => {
+    const t = deg(24);
+    const cranial = { x: 500, y: 300 };
+    const caudal = { x: 500 - Math.cos(t) * 100, y: 300 + Math.sin(t) * 100 };
+    const eminence = { x: 480, y: 310 };
+    const talus = { x: 480, y: 900 };
+    const results = [
+      [
+        [cranial, caudal],
+        [eminence, talus],
+      ],
+      [
+        [caudal, cranial],
+        [eminence, talus],
+      ],
+      [
+        [cranial, caudal],
+        [talus, eminence],
+      ],
+      [
+        [caudal, cranial],
+        [talus, eminence],
+      ],
+    ].map(([plateau, axis]) => {
+      let plan = writeWizard(base(), "tplo", {
+        points: { plateau: plateau!, axis: axis! },
+        params: { targetTpa: 5, bladeRadius: 24 },
+      });
+      plan = placeTploCenter(plan, { x: 470, y: 340 }, ctx(plan));
+      const r = computeWizard("tplo", plan)!;
+      const o = findObject(r.apply!(plan, ctx(plan)).plan, readWizard(plan, "tplo").objectId!);
+      if (!isOsteotomy(o)) throw new Error("ostéotomie attendue");
+      return { r, o };
+    });
+    for (const { r, o } of results) {
+      expect(r.rows.find((x) => x.key === "tpa")!.value).toBeCloseTo(24, 9);
+      expect(r.rows.find((x) => x.key === "predictedTpa")!.value).toBeCloseTo(5, 6);
+      expect(r.warnings).not.toContain("tploOffCenter");
+      expect(o.transform.rotationDeg).toBeCloseTo(results[0]!.o.transform.rotationDeg, 9);
+      // Le point caudal remonte par rapport au point crânial (le fragment tourne vers le bas en
+      // avant, jamais vers le haut) : la pente diminue.
+      const [c, k] = [cranial, caudal].map((p) => applyFragmentTransform(o.transform, p));
+      expect(k!.y - c!.y).toBeLessThan(caudal.y - cranial.y);
+      expect(k!.y - c!.y).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe("lame TPLO automatique", () => {

@@ -114,10 +114,12 @@ public enum TploWizard {
         return reach
     }
 
-    public static func compute(_ input: TploWizardInput, mmPerPx: Double?) throws -> TploWizardResult {
-        guard input.plateau.count == 2, input.axis.count == 2, let center = input.center else {
+    public static func compute(_ raw: TploWizardInput, mmPerPx: Double?) throws -> TploWizardResult {
+        guard raw.plateau.count == 2, raw.axis.count == 2, let center = raw.center else {
             throw GeometryError.invalidInput("saisie TPLO incomplète")
         }
+        var input = raw
+        (input.plateau, input.axis) = orientTploLandmarks(plateau: raw.plateau, axis: raw.axis)
         let radiusPx = arcRadiusPx(mmPerPx: mmPerPx, center: center, plateau: input.plateau, bladeMm: input.bladeRadiusMm)
         let blade = mmPerPx.map { radiusPx * $0 }
         let r = try planTploRotation(TploPlanInput(

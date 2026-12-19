@@ -10,6 +10,7 @@ import {
   circleFrom3Points,
   distancePx,
   lineSide,
+  orientTploLandmarks,
   pickSize,
   planAngularCorrection,
   planCcwo,
@@ -297,11 +298,19 @@ export function syncBladeFromCut(plan: Plan, objectId: string): Plan {
   return setBladeRadius(plan, kind, o.cut.radiusPx * plan.calibration.mmPerPx);
 }
 
+/** Plateau et axe TPLO remis dans l'ordre [crânial, caudal] / [proximal, distal]. */
+export function tploLandmarks(input: WizardInput) {
+  const plateau = input.points.plateau ? two(input.points.plateau) : null;
+  const axis = input.points.axis ? two(input.points.axis) : null;
+  if (!plateau || !axis) return { plateau, axis };
+  const o = orientTploLandmarks(plateau, axis);
+  return { plateau: o.tibialPlateau, axis: o.mechanicalAxis };
+}
+
 /** Point de départ de la coupe TPLO : place l'ostéotomie dès la saisie du centre. */
 export function placeTploCenter(plan: Plan, center: Point, ctx: ApplyContext): Plan {
   const input = readWizard(plan, "tplo");
-  const plateau = input.points.plateau ? two(input.points.plateau) : null;
-  const axis = input.points.axis ? two(input.points.axis) : null;
+  const { plateau, axis } = tploLandmarks(input);
   const r = plateau
     ? arcRadiusPx(plan, center, plateau, input.params.bladeRadius)
     : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
@@ -330,12 +339,14 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
     needsCalibration: false,
     compute(input, plan) {
       const center = input.points.center![0]!;
-      const plateau = two(input.points.plateau);
+      const oriented = orientTploLandmarks(two(input.points.plateau), two(input.points.axis));
+      const plateau = oriented.tibialPlateau;
+      const axis = oriented.mechanicalAxis;
       const radiusPx = arcRadiusPx(plan, center, plateau, input.params.bladeRadius);
       const blade = plan.calibration ? radiusPx * plan.calibration.mmPerPx : null;
       const r = planTploRotation({
         tibialPlateau: plateau,
-        mechanicalAxis: two(input.points.axis),
+        mechanicalAxis: axis,
         osteotomyCenter: center,
         targetTpaDeg: input.params.targetTpa,
         bladeRadiusMm: blade ?? undefined,
@@ -373,7 +384,7 @@ function tploLike(kind: "tplo" | "cblo"): WizardDef {
             center,
             arcRadiusPx(p, center, plateau, input.params.bladeRadius),
             plateau,
-            two(input.points.axis),
+            axis,
           );
           return upsertOsteotomy(p, kind, ctx, cut, r.transform, kind.toUpperCase());
         },
@@ -394,9 +405,13 @@ const ccwo: WizardDef = {
   ],
   needsCalibration: false,
   compute(input) {
+    const { tibialPlateau, mechanicalAxis } = orientTploLandmarks(
+      two(input.points.plateau),
+      two(input.points.axis),
+    );
     const r = planCcwo({
-      tibialPlateau: two(input.points.plateau),
-      mechanicalAxis: two(input.points.axis),
+      tibialPlateau,
+      mechanicalAxis,
       targetTpaDeg: input.params.targetTpa,
       cutLengthMm: input.params.cutLength ? input.params.cutLength : undefined,
     });

@@ -22,7 +22,18 @@
 import type { Point } from "@orthoplan/plan-schema";
 import { GeometryError } from "./errors.js";
 import { type FragmentTransform, applyToPoint, rotationAbout } from "./transform.js";
-import { cross, degToRad, direction, dot, radToDeg, unit, type Line } from "./vec.js";
+import {
+  cross,
+  degToRad,
+  direction,
+  distancePx,
+  dot,
+  midpoint,
+  radToDeg,
+  sub,
+  unit,
+  type Line,
+} from "./vec.js";
 
 /**
  * TPA signé, en degrés dans [-90°, 90°].
@@ -35,6 +46,27 @@ export function tibialPlateauAngleDeg(tibialPlateau: Line, mechanicalAxis: Line)
   const along = dot(v, d); // > 0 : le point caudal est plus distal
   const across = Math.abs(cross(v, d));
   return radToDeg(Math.atan2(along, across));
+}
+
+/**
+ * Remet dans l'ordre attendu les repères posés à l'écran, quel que soit l'ordre des touchers :
+ *  - axe : [proximal, distal], le bout proximal étant le plus proche du plateau ;
+ *  - plateau : [crânial, caudal], le point caudal étant le plus distal le long de l'axe.
+ * Sans cela, un plateau posé « caudal puis crânial » ou un axe posé « talus puis éminence » donnait
+ * un TPA négatif et une rotation fausse (sur-correction ou fragment basculé vers le haut).
+ * Un plateau à pente crâniale (TPA négatif) n'existe pas en TPLO : le TPA ainsi obtenu est ≥ 0.
+ */
+export function orientTploLandmarks(
+  tibialPlateau: Line,
+  mechanicalAxis: Line,
+): { tibialPlateau: [Point, Point]; mechanicalAxis: [Point, Point] } {
+  const mid = midpoint(tibialPlateau[0], tibialPlateau[1]);
+  const [a, b] = mechanicalAxis;
+  const axis: [Point, Point] = distancePx(a, mid) <= distancePx(b, mid) ? [a, b] : [b, a];
+  const along = dot(sub(tibialPlateau[1], tibialPlateau[0]), direction(axis));
+  const plateau: [Point, Point] =
+    along >= 0 ? [tibialPlateau[0], tibialPlateau[1]] : [tibialPlateau[1], tibialPlateau[0]];
+  return { tibialPlateau: plateau, mechanicalAxis: axis };
 }
 
 /** Corde (mm) correspondant à une rotation de `rotationDeg` sur un cercle de rayon `radiusMm`. */

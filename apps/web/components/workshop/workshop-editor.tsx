@@ -4,6 +4,8 @@ import { GeometryError, applyToPoint } from "@orthoplan/core";
 import {
   ArrowLeft,
   Circle,
+  Eye,
+  EyeOff,
   Hand,
   Keyboard,
   Maximize,
@@ -37,6 +39,7 @@ import { useRepository } from "@/lib/data/repository-context";
 import type { RadiographRecord } from "@/lib/domain/case";
 import { translateObject, type Handle } from "@/lib/workshop/geometry-handles";
 import { canRedo, canUndo } from "@/lib/workshop/history";
+import { isMoved, isOsteotomy } from "@/lib/workshop/osteotomy";
 import { measureText, measuresOf } from "@/lib/workshop/measurements";
 import { ANGLE_LABEL, TPA_LABEL, existingAngleAt, findAngleAt } from "@/lib/workshop/angle-at";
 import {
@@ -169,7 +172,12 @@ export function WorkshopEditor({
   const locale = useLocale();
   const repo = useRepository();
   const [state, dispatch] = useReducer(editorReducer, initialPlan, initEditor);
+  /** Vue nette demandée (radio et fragments seuls, sans tracés). */
+  const [bareWanted, setBareWanted] = useState(false);
   const plan = state.history.present;
+  /** Une ostéotomie a été appliquée : la vue nette a un sens (avant, la radio seule suffit). */
+  const hasCut = plan.objects.some((o) => isOsteotomy(o) && isMoved(o.transform));
+  const bare = bareWanted && hasCut;
   const { status, saveNow } = useAutosave(
     repo,
     plan,
@@ -589,7 +597,25 @@ export function WorkshopEditor({
               imageOverlays={ctx && extension?.imageOverlays?.(ctx)}
               screenOverlays={ctx && extension?.screenOverlays?.(ctx)}
               handlesFor={extension?.handlesFor}
+              bare={bare}
             />
+          )}
+
+          {/* Après l'ostéotomie : voir la radio coupée sans tracés ni cercles qui cachent le membre. */}
+          {hasCut && (
+            <button
+              className={cn(
+                floating,
+                "absolute bottom-10 right-2 z-10 inline-flex h-10 items-center gap-2 px-3 text-sm font-medium text-fg",
+                bare && "bg-primary text-primary-fg",
+              )}
+              aria-pressed={bare}
+              onClick={() => setBareWanted((b) => !b)}
+              data-testid="bare-view"
+            >
+              {bare ? <Eye size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
+              {bare ? t("bareView.show") : t("bareView.hide")}
+            </button>
           )}
 
           {/* Barre d'outils flottante */}

@@ -267,6 +267,10 @@
     "zoomOut": "Zoom arrière",
     "fit": "Ajuster à l'écran (0)",
     "panel": "Panneau latéral",
+    "bareView": {
+      "hide": "Voir sans tracés",
+      "show": "Afficher les tracés"
+    },
     "shortcuts": "Raccourcis clavier (?)",
     "save": {
       "saved": "Enregistré",

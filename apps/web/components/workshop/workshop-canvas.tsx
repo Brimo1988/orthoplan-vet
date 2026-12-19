@@ -63,6 +63,11 @@ export interface CanvasProps {
   handlesFor?: (o: PlanObject) => Handle[] | null;
   /** Masque l'image de base (aperçu « après » d'une ostéotomie, par exemple). */
   renderBaseImage?: boolean;
+  /**
+   * Vue nette : seule la radio (avec les fragments déplacés) est dessinée, sans tracés, cercles,
+   * étiquettes ni implants. Le canevas ne sert alors qu'à déplacer et zoomer.
+   */
+  bare?: boolean;
 }
 
 type Gesture =
@@ -98,7 +103,8 @@ function isSegmentTool(tool: Tool): boolean {
 export { filterCss };
 
 export function WorkshopCanvas(p: CanvasProps) {
-  const { plan, viewport, size, tool } = p;
+  const { plan, viewport, size } = p;
+  const tool: Tool = p.bare ? "pan" : p.tool;
   const display = plan.image;
   const pointers = useRef(new Map<number, { pos: Point; type: string }>());
   const gesture = useRef<Gesture | null>(null);
@@ -375,7 +381,7 @@ export function WorkshopCanvas(p: CanvasProps) {
           {p.imageOverlays}
         </Group>
       </Layer>
-      <Layer>
+      <Layer visible={!p.bare} listening={!p.bare}>
         {plan.calibration && tool === "calibrate" && (
           <>
             <Line

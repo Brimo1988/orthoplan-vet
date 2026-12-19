@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  orientTploLandmarks,
   GeometryError,
   IDENTITY,
   add,
@@ -352,5 +353,28 @@ describe("TPA et TPLO", () => {
     expect(code(() => rotationArcMm(10, -3))).toBe("INVALID_INPUT");
     expect(code(() => tibialPlateauAngleDeg([P(0, 0), P(0, 0)], axis))).toBe("DEGENERATE");
     close(rotationArcMm(-180, 10), 10 * Math.PI);
+  });
+});
+
+describe("orientTploLandmarks", () => {
+  it("remet plateau [crânial, caudal] et axe [proximal, distal] quel que soit l'ordre", () => {
+    const P = (x: number, y: number) => ({ x, y });
+    const cranial = P(0, 0);
+    const caudal = P(-10, 5); // plus distal (y vers le bas)
+    const eminence = P(-4, 1);
+    const talus = P(-4, 100);
+    for (const plateau of [
+      [cranial, caudal],
+      [caudal, cranial],
+    ] as const) {
+      for (const axis of [
+        [eminence, talus],
+        [talus, eminence],
+      ] as const) {
+        const o = orientTploLandmarks(plateau, axis);
+        expect(o.tibialPlateau).toEqual([cranial, caudal]);
+        expect(o.mechanicalAxis).toEqual([eminence, talus]);
+      }
+    }
   });
 });

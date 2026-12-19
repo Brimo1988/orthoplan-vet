@@ -36,6 +36,18 @@ public func cora(proximalAxis: Line2D, distalAxis: Line2D) throws -> CoraResult?
 
 // MARK: - TPA et TPLO
 
+/// Remet dans l'ordre attendu les repères posés à l'écran, quel que soit l'ordre des touchers
+/// (identique au web) : axe [proximal, distal], le bout proximal étant le plus proche du plateau ;
+/// plateau [crânial, caudal], le point caudal étant le plus distal le long de l'axe (TPA ≥ 0).
+public func orientTploLandmarks(plateau: [Point2D], axis: [Point2D]) -> (plateau: [Point2D], axis: [Point2D]) {
+    guard plateau.count == 2, axis.count == 2 else { return (plateau, axis) }
+    let mid = midpoint(plateau[0], plateau[1])
+    let ax = distancePx(axis[0], mid) <= distancePx(axis[1], mid) ? [axis[0], axis[1]] : [axis[1], axis[0]]
+    let along = dot(plateau[1] - plateau[0], ax[1] - ax[0])
+    let pl = along >= 0 ? [plateau[0], plateau[1]] : [plateau[1], plateau[0]]
+    return (pl, ax)
+}
+
 /// TPA signé, dans [-90°, 90°].
 /// - Parameters:
 ///   - tibialPlateau: (point crânial, point caudal) du plateau tibial médial.

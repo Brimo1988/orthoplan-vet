@@ -44,6 +44,7 @@ import {
   setBladeRadius,
   syncBladeFromCut,
   tploBladeMm,
+  tploLandmarks,
   placeTploCenter,
   readWizard,
   writeWizard,
@@ -501,9 +502,12 @@ function startBlade(ctx: ExtensionContext, t: T, setUi: Setter) {
       const plan = ctx.plan;
       const center = pts[0]!;
       const wiz = readWizard(plan, "tplo");
-      const plateau =
-        wiz.points.plateau?.length === 2 ? (wiz.points.plateau as [Point, Point]) : null;
-      const axis = wiz.points.axis?.length === 2 ? (wiz.points.axis as [Point, Point]) : null;
+      const { plateau, axis } = tploLandmarks({
+        ...wiz,
+        points: Object.fromEntries(
+          Object.entries(wiz.points).filter(([, pts]) => pts.length === 2),
+        ),
+      });
       const mmPerPx = plan.calibration?.mmPerPx;
       const mm = plateau ? tploBladeMm(plan, center, plateau) : 24;
       const radiusPx =

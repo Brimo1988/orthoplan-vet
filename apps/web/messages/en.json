@@ -267,6 +267,10 @@
     "zoomOut": "Zoom out",
     "fit": "Fit to screen (0)",
     "panel": "Side panel",
+    "bareView": {
+      "hide": "View without drawings",
+      "show": "Show drawings"
+    },
     "shortcuts": "Keyboard shortcuts (?)",
     "save": {
       "saved": "Saved",

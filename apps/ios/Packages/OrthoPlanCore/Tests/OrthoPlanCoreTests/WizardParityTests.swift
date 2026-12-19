@@ -194,4 +194,24 @@ final class WizardParityTests: XCTestCase {
         )
         XCTAssertEqual(radiusPx, reach, accuracy: 1e-9)
     }
+
+    func testTploTapOrderDoesNotMatter() throws {
+        let cranial = Point2D(x: 400, y: 300), caudal = Point2D(x: 600, y: 340)
+        let eminence = Point2D(x: 500, y: 280), talus = Point2D(x: 500, y: 900)
+        let center = Point2D(x: 470, y: 360)
+        let ref = try TploWizard.compute(
+            TploWizardInput(plateau: [cranial, caudal], axis: [eminence, talus], center: center, targetTpaDeg: 5, bladeRadiusMm: 0),
+            mmPerPx: 0.25
+        )
+        for (plateau, axis) in [([caudal, cranial], [eminence, talus]), ([cranial, caudal], [talus, eminence]), ([caudal, cranial], [talus, eminence])] {
+            let r = try TploWizard.compute(
+                TploWizardInput(plateau: plateau, axis: axis, center: center, targetTpaDeg: 5, bladeRadiusMm: 0),
+                mmPerPx: 0.25
+            )
+            XCTAssertEqual(r.plan.tpaDeg, ref.plan.tpaDeg, accuracy: 1e-9)
+            XCTAssertEqual(r.plan.rotationDeg, ref.plan.rotationDeg, accuracy: 1e-9)
+            XCTAssertEqual(r.plan.predictedTpaDeg, 5, accuracy: 1e-6)
+        }
+        XCTAssertGreaterThan(ref.plan.tpaDeg, 0)
+    }
 }
