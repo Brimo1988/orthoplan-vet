@@ -183,6 +183,8 @@ export function useImplantExtension(): WorkshopExtension {
         ["implants", t("tab"), <ImplantsPanel key="i" ctx={ctx} catalog={catalog} />],
       ],
       screenOverlays: (ctx) => <ImplantOverlay ctx={ctx} byId={catalog.byId} />,
+      // « Voir sans tracés » garde les implants, sans étiquette ni sélection (D71).
+      bareOverlays: (ctx) => <ImplantOverlay ctx={ctx} byId={catalog.byId} bare />,
     }),
     [t, catalog],
   );
@@ -328,9 +330,12 @@ function drawMetalImplant(
 function ImplantOverlay({
   ctx,
   byId,
+  bare = false,
 }: {
   ctx: ExtensionContext;
   byId: (id: string) => Implant | undefined;
+  /** Vue sans tracés : implant seul, sans étiquette, poignée ni zone de saisie. */
+  bare?: boolean;
 }) {
   const { plan, s } = ctx;
   const items = useMemo(() => placeImplants(plan, byId), [plan, byId]);
@@ -339,10 +344,11 @@ function ImplantOverlay({
   return (
     <>
       {items.map(({ object: o, placed, rotateHandle, colliding }) => {
-        const selected = o.id === ctx.selection;
+        const selected = !bare && o.id === ctx.selection;
         const color = colliding ? COLLISION_COLOR : o.style.color;
         const pos = s(o.position);
         if (!placed) {
+          if (bare) return null;
           // Pas de calibration (ou implant introuvable) : simple repère cliquable.
           return (
             <Group key={o.id}>
@@ -432,7 +438,7 @@ function ImplantOverlay({
                 />
               </>
             )}
-            {o.style.labelVisible && (
+            {!bare && o.style.labelVisible && (
               // Étiquette à droite de l'implant (et non sur sa position) : lisible même empilé.
               <Label
                 x={Math.max(...outline.map((q) => q.x)) + 8}

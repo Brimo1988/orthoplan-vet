@@ -529,8 +529,12 @@
         "size": "Lame",
         "rotation": "Rotation",
         "arc": "Déplacement sur la lame",
-        "chord": "Corde"
-      }
+        "chord": "Corde",
+        "tpa": "TPA mesuré",
+        "tpaAfter": "TPA après rotation"
+      },
+      "aim": "Viser un TPA de {deg}°",
+      "noLandmarks": "Tracez la ligne du plateau tibial et l'axe du tibia (ou lancez l'assistant TPLO) : la rotation sera calculée pour atteindre le TPA cible."
     }
   },
   "implants": {

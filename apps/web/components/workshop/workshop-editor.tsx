@@ -96,6 +96,8 @@ export interface WorkshopExtension {
   panelTabs?: (ctx: ExtensionContext) => [string, string, ReactNode][];
   imageOverlays?: (ctx: ExtensionContext) => ReactNode;
   screenOverlays?: (ctx: ExtensionContext) => ReactNode;
+  /** Calques gardés dans la vue « sans tracés » (ex. implants). */
+  bareOverlays?: (ctx: ExtensionContext) => ReactNode;
   /** Poignées propres à certains objets (null : poignées par défaut). */
   handlesFor?: (o: PlanObject) => Handle[] | null;
   /** Boutons d'action ajoutés à la barre d'outils. */
@@ -117,6 +119,7 @@ export function combineExtensions(...exts: WorkshopExtension[]): WorkshopExtensi
       exts.map((e, i) => <Fragment key={i}>{e.imageOverlays?.(ctx)}</Fragment>),
     screenOverlays: (ctx) =>
       exts.map((e, i) => <Fragment key={i}>{e.screenOverlays?.(ctx)}</Fragment>),
+    bareOverlays: (ctx) => exts.map((e, i) => <Fragment key={i}>{e.bareOverlays?.(ctx)}</Fragment>),
     handlesFor: (o) => {
       for (const e of exts) {
         const h = e.handlesFor?.(o);
@@ -596,6 +599,7 @@ export function WorkshopEditor({
               labelFor={labelFor}
               imageOverlays={ctx && extension?.imageOverlays?.(ctx)}
               screenOverlays={ctx && extension?.screenOverlays?.(ctx)}
+              bareOverlays={bare && ctx ? extension?.bareOverlays?.(ctx) : null}
               handlesFor={extension?.handlesFor}
               bare={bare}
             />
