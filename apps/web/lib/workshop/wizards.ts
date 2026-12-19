@@ -22,7 +22,7 @@ import {
 } from "@orthoplan/core";
 import type { Plan, PlanObject, Point } from "@orthoplan/plan-schema";
 import { addObject, findObject, replaceObject } from "./plan-ops";
-import { buildOsteotomy, isOsteotomy, tploBladeCut, type Osteotomy } from "./osteotomy";
+import { buildOsteotomy, isOsteotomy, tploBladeCut, withLimit, type Osteotomy } from "./osteotomy";
 
 export const WIZARD_KINDS = [
   "tplo",
@@ -305,13 +305,47 @@ export function setBladeRadius(plan: Plan, kind: BladeKind, mm: number): Plan {
   return next;
 }
 
+/** Fraction maximale de l'axe mécanique du tibia pour le rayon de lame (D70). */
+export const BLADE_MAX_AXIS_FRACTION = 0.2;
+
 /**
- * Après un glisser de la poignée de rayon sur le canevas : reporte le nouveau rayon (arrondi au
- * demi-millimètre) dans l'assistant qui pilote cette ostéotomie, pour que « Appliquer » le garde.
+ * Rayon maximal (px) d'une lame posée en `center`, quel que soit le geste (poignée de rayon,
+ * curseur, tailles courantes, « Placer la lame ») : la lame ne doit prendre que la tête tibiale.
+ *  - plateau de l'assistant TPLO/CBLO connu : 1,5 × la portée du plateau (D69) ;
+ *  - axe connu : au plus 20 % de la longueur du tibia ;
+ *  - sinon la plus grande lame réglable (40 mm) si l'image est calibrée, ou un quart de l'image.
+ * Une lame sans borne englobait toute la radio, qui tournait alors d'un bloc (D70).
+ */
+export function maxBladeRadiusPx(plan: Plan, center: Point): number {
+  for (const k of BLADE_KINDS) {
+    const w = readWizard(plan, k);
+    const { plateau, axis } = tploLandmarks({
+      ...w,
+      points: Object.fromEntries(Object.entries(w.points).filter(([, p]) => p.length === 2)),
+    });
+    if (plateau) return plateauReachPx(center, plateau) * BLADE_MAX_REACH;
+    if (axis) return distancePx(axis[0], axis[1]) * BLADE_MAX_AXIS_FRACTION;
+  }
+  const quarter = Math.min(plan.image.widthPx, plan.image.heightPx) / 4;
+  return plan.calibration
+    ? Math.min(BLADE_RANGE_MM.max / plan.calibration.mmPerPx, quarter)
+    : quarter;
+}
+
+/**
+ * Après un glisser de la poignée de rayon (ou un réglage de taille) : borne le rayon à la tête
+ * tibiale (D70), puis reporte le nouveau rayon (arrondi au demi-millimètre) dans l'assistant qui
+ * pilote cette ostéotomie, pour que « Appliquer » le garde.
  */
 export function syncBladeFromCut(plan: Plan, objectId: string): Plan {
-  const o = findObject(plan, objectId);
-  if (!isOsteotomy(o) || o.cut.kind !== "arc" || !plan.calibration) return plan;
+  let o = findObject(plan, objectId);
+  if (!isOsteotomy(o) || o.cut.kind !== "arc") return plan;
+  const max = maxBladeRadiusPx(plan, o.cut.center);
+  if (o.cut.radiusPx > max) {
+    o = { ...o, cut: withLimit(o.cut, { ...o.cut, radiusPx: max }) };
+    plan = replaceObject(plan, o);
+  }
+  if (!plan.calibration || o.cut.kind !== "arc") return plan;
   const kind = BLADE_KINDS.find((k) => readWizard(plan, k).objectId === objectId);
   if (!kind) return plan;
   return setBladeRadius(plan, kind, o.cut.radiusPx * plan.calibration.mmPerPx);

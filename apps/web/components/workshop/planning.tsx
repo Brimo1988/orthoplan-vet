@@ -26,6 +26,7 @@ import {
   displayedPivot,
   isMoved,
   isOsteotomy,
+  moveBlade,
   movedOutlineOf,
   outlineOf,
   rotateHandlePoint,
@@ -44,6 +45,7 @@ import {
   setBladeRadius,
   syncBladeFromCut,
   arcRadiusPx,
+  maxBladeRadiusPx,
   tploBladeMm,
   tploLandmarks,
   placeTploCenter,
@@ -509,12 +511,27 @@ function startBlade(ctx: ExtensionContext, t: T, setUi: Setter) {
           Object.entries(wiz.points).filter(([, pts]) => pts.length === 2),
         ),
       });
+      // L'assistant a déjà sa lame : on la déplace au lieu d'en poser une seconde (deux cercles
+      // superposés, dont un seul coupait, prêtaient à confusion — D70).
+      const own = wiz.objectId ? findObject(plan, wiz.objectId) : undefined;
+      if (isOsteotomy(own) && own.cut.kind === "arc") {
+        ctx.dispatch({
+          type: "apply",
+          fn: (p) => syncBladeFromCut(replaceObject(p, moveBlade(own, center)), own.id),
+        });
+        setUi((u) => ({ ...u, cutting: u.cutting.filter((id) => id !== own.id) }));
+        ctx.onSelect(own.id);
+        return;
+      }
       const mmPerPx = plan.calibration?.mmPerPx;
-      const radiusPx = plateau
-        ? arcRadiusPx(plan, center, plateau)
-        : mmPerPx
-          ? 24 / mmPerPx
-          : Math.min(plan.image.widthPx, plan.image.heightPx) / 8;
+      const radiusPx = Math.min(
+        plateau
+          ? arcRadiusPx(plan, center, plateau)
+          : mmPerPx
+            ? 24 / mmPerPx
+            : Math.min(plan.image.widthPx, plan.image.heightPx) / 8,
+        maxBladeRadiusPx(plan, center),
+      );
       const o = buildOsteotomy(tploBladeCut(center, radiusPx, plateau, axis), {
         id: crypto.randomUUID(),
         now: new Date().toISOString(),
@@ -837,13 +854,14 @@ function SawControls({
   const mmPerPx = plan.calibration?.mmPerPx ?? null;
   const unit = mmPerPx ? "mm" : "px";
   const toUnit = (px: number) => (mmPerPx ? px * mmPerPx : px);
+  // Jamais plus grand que la tête tibiale (D70) : le curseur s'arrête à la lame maximale.
+  const maxPx = maxBladeRadiusPx(plan, cut.center);
   const sizeRange = mmPerPx
-    ? BLADE_RANGE_MM
-    : {
-        min: 10,
-        max: Math.round(Math.max(plan.image.widthPx, plan.image.heightPx) / 2),
-        step: 1,
-      };
+    ? {
+        ...BLADE_RANGE_MM,
+        max: Math.max(BLADE_RANGE_MM.min, Math.floor(maxPx * mmPerPx * 2) / 2),
+      }
+    : { min: 10, max: Math.max(10, Math.floor(maxPx)), step: 1 };
   const size = Math.round(toUnit(cut.radiusPx) * 2) / 2;
   const radiusFrom = (v: number) => (mmPerPx ? v / mmPerPx : v);
   const update = (mode: "preview" | "apply", fn: (p: Plan) => Plan) => dispatch({ type: mode, fn });
@@ -930,6 +948,7 @@ function SawControls({
                       size === mm && "bg-primary text-primary-fg",
                     )}
                     onClick={() => resize("apply", mm)}
+                    disabled={mm > sizeRange.max}
                     data-testid={`saw-preset-${mm}`}
                   >
                     {mm}
