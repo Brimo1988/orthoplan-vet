@@ -2,12 +2,13 @@ import { applyFragmentTransform, fragmentPolygon, tibialPlateauAngleDeg } from "
 import { Plan } from "@orthoplan/plan-schema";
 import { describe, expect, it } from "vitest";
 import { setHandle } from "./geometry-handles";
-import { isOsteotomy } from "./osteotomy";
+import { bladeCut, buildOsteotomy, isOsteotomy } from "./osteotomy";
 import { replaceObject } from "./plan-ops";
-import { createPlan, findObject, prepareForSave, setCalibration } from "./plan-ops";
+import { addObject, createPlan, findObject, prepareForSave, setCalibration } from "./plan-ops";
 import {
   computeWizard,
   isComplete,
+  maxBladeRadiusPx,
   placeTploCenter,
   readWizard,
   setBladeRadius,
@@ -423,5 +424,79 @@ describe("lame limitée à la tête tibiale (D69)", () => {
     expect(o.cut.radiusPx).toBeLessThan(160);
     const ys = fragmentPolygon(o.cut, 1000, 1000).map((p) => p.y);
     expect(Math.max(...ys)).toBeLessThan(500);
+  });
+});
+
+describe("lame manuelle bornée à la tête tibiale (D70)", () => {
+  const withWizard = () => {
+    let plan = setCalibration(base(), {
+      mmPerPx: 0.3,
+      method: "manual",
+    } as unknown as NonNullable<Plan["calibration"]>);
+    plan = writeWizard(plan, "tplo", {
+      points: {
+        plateau: [
+          { x: 450, y: 300 },
+          { x: 540, y: 340 },
+        ],
+        axis: [
+          { x: 500, y: 310 },
+          { x: 490, y: 950 },
+        ],
+      },
+      params: { targetTpa: 5, bladeRadius: 0 },
+    });
+    return plan;
+  };
+  const blade = (plan: Plan, radiusPx: number) => {
+    const o = buildOsteotomy(bladeCut({ x: 500, y: 330 }, radiusPx, 90, 180), {
+      id: "lame",
+      now: "2026-01-01T00:00:00.000Z",
+      layerId: plan.layers[1]!.id,
+      imageW: plan.image.widthPx,
+      imageH: plan.image.heightPx,
+      label: "Lame",
+    });
+    return addObject(plan, o);
+  };
+  const radius = (plan: Plan) => {
+    const o = findObject(plan, "lame");
+    if (!isOsteotomy(o) || o.cut.kind !== "arc") throw new Error("arc attendu");
+    return o.cut.radiusPx;
+  };
+
+  it("la poignée de rayon ne peut plus englober tout le tibia", () => {
+    let plan = blade(withWizard(), 40);
+    const o = findObject(plan, "lame")!;
+    // Glisser le point rouge très loin (comme sur l'iPhone) : 800 px au lieu de 40.
+    plan = syncBladeFromCut(
+      replaceObject(plan, setHandle(o, "cut.radius", { x: 500, y: 1130 })),
+      "lame",
+    );
+    const max = maxBladeRadiusPx(plan, { x: 500, y: 330 });
+    expect(max).toBeLessThan(160);
+    expect(radius(plan)).toBeCloseTo(max, 6);
+  });
+
+  it("sans plateau, l'axe borne la lame à 20 % du tibia", () => {
+    let plan = withWizard();
+    plan = writeWizard(plan, "tplo", {
+      ...readWizard(plan, "tplo"),
+      points: {
+        axis: [
+          { x: 500, y: 300 },
+          { x: 500, y: 900 },
+        ],
+      },
+    });
+    expect(maxBladeRadiusPx(plan, { x: 500, y: 330 })).toBeCloseTo(120, 6);
+  });
+
+  it("sans repère, la lame reste sous 40 mm", () => {
+    const plan = setCalibration(base(), {
+      mmPerPx: 0.3,
+      method: "manual",
+    } as unknown as NonNullable<Plan["calibration"]>);
+    expect(maxBladeRadiusPx(plan, { x: 500, y: 330 })).toBeLessThanOrEqual(40 / 0.3 + 1e-9);
   });
 });
