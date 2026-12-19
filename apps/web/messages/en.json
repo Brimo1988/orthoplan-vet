@@ -753,5 +753,11 @@
     "deleted": "All your data has been deleted.",
     "deleteAccount": "To also close your account, contact the person in charge above: deleting the account erases everything in cascade.",
     "error": "The operation failed. Try again."
+  },
+  "siteLock": {
+    "title": "Protected access",
+    "label": "Password",
+    "submit": "Enter",
+    "wrong": "Wrong password."
   }
 }
